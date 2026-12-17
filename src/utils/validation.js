@@ -74,7 +74,7 @@ export const InputValidation = {
         } else if (!Number.isInteger(prio)) {
           errors.push(`Baris #${rowNum} (${pid || 'Tanpa PID'}): Priority harus berupa bilangan bulat.`);
         } else if (prio < 1) {
-          errors.push(`Baris #${rowNum} (${pid || 'Tanpa PID'}): Priority minimal bernilai 1 (angka lebih kecil = prioritas lebih tinggi).`);
+          errors.push(`Baris #${rowNum} (${pid || 'Tanpa PID'}): Priority minimal bernilai 1.`);
         }
       }
     });

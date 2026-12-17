@@ -4,7 +4,7 @@
  * menampilkan label PID, penanda waktu mulai & selesai, serta visualisasi blok CPU IDLE.
  */
 
-import { getProcessColor, refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, escapeHtml, refreshIcons } from '../utils/helpers.js';
 
 export const GanttChartComponent = {
   getColor(pid) {
@@ -66,9 +66,9 @@ export const GanttChartComponent = {
                   ${clickAttr}
                   class="relative flex flex-col items-center justify-center border-r border-slate-900/60 transition-all hover:brightness-110 group select-none text-white shadow-sm ${ringCls} ${clickCls}"
                   style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: linear-gradient(180deg, ${color}DD 0%, ${color} 100%);"
-                  title="Proses ${item.pid} (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
+                  title="Proses ${escapeHtml(item.pid)} (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                 >
-                  <span class="text-xs font-bold font-mono tracking-wide drop-shadow-sm">${item.pid}</span>
+                  <span class="text-xs font-bold font-mono tracking-wide drop-shadow-sm">${escapeHtml(item.pid)}</span>
                   <span class="text-[10px] opacity-85 font-mono drop-shadow-sm">${item.duration}u</span>
                 </div>
               `;
@@ -130,7 +130,7 @@ export const GanttChartComponent = {
             return `
               <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono">
                 <span class="w-2 h-2 rounded-full" style="background-color: ${color}"></span>
-                <span>${pid}</span>
+                <span>${escapeHtml(pid)}</span>
               </span>
             `;
           }).join('')}

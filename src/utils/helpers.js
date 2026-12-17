@@ -175,6 +175,15 @@ export function getProcessColor(pid = '') {
   return PROCESS_COLORS[Math.abs(hash) % PROCESS_COLORS.length];
 }
 
+export function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export const Helpers = {
   processColors: PROCESS_COLORS,
 

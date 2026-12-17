@@ -5,7 +5,7 @@
  */
 
 import { InputValidation } from '../utils/validation.js';
-import { getProcessColor, refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, escapeHtml, refreshIcons } from '../utils/helpers.js';
 import { getAlgorithmMeta, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { SCENARIO_PRESETS, generateRandomProcesses } from '../data/scenario-presets.js';
 import { CSVUtils } from '../utils/csv.js';
@@ -237,7 +237,7 @@ export const ProcessTableComponent = {
           <input 
             type="text" 
             class="input-proc-pid w-16 bg-slate-900 border border-slate-700/80 rounded px-2 py-1 text-xs text-white font-mono uppercase focus:outline-none focus:border-blue-500" 
-            value="${proc.pid || ''}" 
+            value="${escapeHtml(proc.pid || '')}" 
             data-index="${index}"
             placeholder="P1"
           >
@@ -691,7 +691,7 @@ export const ProcessTableComponent = {
           <span>${config.title}</span>
         </div>
         <ul class="list-disc list-inside space-y-1 pl-1 text-[11px] leading-relaxed">
-          ${messages.map(msg => `<li>${msg}</li>`).join('')}
+          ${messages.map(msg => `<li>${escapeHtml(msg)}</li>`).join('')}
         </ul>
       </div>
     `;

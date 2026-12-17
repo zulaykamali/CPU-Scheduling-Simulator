@@ -5,7 +5,7 @@
  * serta integrasi klik untuk menyinkronkan posisi TimelinePlayer.
  */
 
-import { getProcessColor, refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, escapeHtml, refreshIcons } from '../utils/helpers.js';
 
 export const StepExplanationComponent = {
   /**
@@ -95,7 +95,7 @@ export const StepExplanationComponent = {
                     ${originalNum}
                   </span>
                   ${!isIdle && step.pid ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${getProcessColor(step.pid)}"></span>` : ''}
-                  <span class="text-xs font-bold text-white">${step.title}</span>
+                  <span class="text-xs font-bold text-white">${escapeHtml(step.title)}</span>
                 </div>
                 <div class="flex items-center space-x-1.5">
                   ${step.responseRatio !== undefined ? `
@@ -115,12 +115,12 @@ export const StepExplanationComponent = {
               </div>
 
               <p class="text-xs text-slate-300 leading-relaxed pl-7">
-                ${step.description}
+                ${escapeHtml(step.description)}
               </p>
 
               ${step.readyQueueState ? `
                 <div class="pl-7 text-[10px] font-mono text-slate-400">
-                  Antrean Siap: <span class="text-slate-200">[${step.readyQueueState}]</span>
+                  Antrean Siap: <span class="text-slate-200">[${escapeHtml(step.readyQueueState)}]</span>
                 </div>
               ` : ''}
 

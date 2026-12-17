@@ -8,7 +8,7 @@
 import { buildTimelineSnapshots } from '../utils/timeline-snapshots.js';
 import { GanttChartComponent } from './gantt-chart.js';
 import { VisualExport } from '../utils/export-visual.js';
-import { refreshIcons } from '../utils/helpers.js';
+import { escapeHtml, refreshIcons } from '../utils/helpers.js';
 
 export const TimelinePlayerComponent = {
   // Simpan state player per container ID agar tidak bentrok antar-tab & bebas memory leak
@@ -234,7 +234,7 @@ export const TimelinePlayerComponent = {
             `).join('')}
           </div>
           <select data-player-action="jump" aria-label="Lompat ke langkah" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-200 font-mono max-w-[130px] focus:outline-none focus:border-blue-500">
-            ${state.snapshots.map(s => `<option value="${s.index}" ${s.index === state.stepIndex ? 'selected' : ''}>#${s.index}: t=${s.time} (${s.activePid || s.status.toUpperCase()})</option>`).join('')}
+            ${state.snapshots.map(s => `<option value="${s.index}" ${s.index === state.stepIndex ? 'selected' : ''}>#${s.index}: t=${s.time} (${escapeHtml(s.activePid || s.status.toUpperCase())})</option>`).join('')}
           </select>
         </div>
       </div>
@@ -251,7 +251,7 @@ export const TimelinePlayerComponent = {
             <div class="flex items-center justify-between p-2.5 rounded-lg border border-white/10 shadow-sm" style="background: linear-gradient(135deg, ${activeColor}33 0%, ${activeColor}18 100%); border-color: ${activeColor}66;">
               <div class="flex items-center space-x-2">
                 <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background-color: ${activeColor}"></span>
-                <span class="font-mono font-bold text-sm text-white">${snap.activePid}</span>
+                <span class="font-mono font-bold text-sm text-white">${escapeHtml(snap.activePid)}</span>
               </div>
               <div class="text-right font-mono text-[10px] text-slate-200 tabular-nums">
                 <div>Durasi blok: <strong>${snap.activeDuration}u</strong></div>
@@ -278,7 +278,7 @@ export const TimelinePlayerComponent = {
                 <div class="inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-mono">
                   <span class="text-[9px] text-slate-500">#${qIdx + 1}</span>
                   <span class="w-2 h-2 rounded-full" style="background-color: ${qColor}"></span>
-                  <strong class="text-white">${q.pid}</strong>
+                  <strong class="text-white">${escapeHtml(q.pid)}</strong>
                   <span class="text-slate-400">Sisa:${q.remainingTime}u</span>
                   ${q.priority !== null ? `<span class="text-amber-400">P:${q.priority}</span>` : ''}
                 </div>
@@ -296,7 +296,7 @@ export const TimelinePlayerComponent = {
           <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mr-1">Belum Tiba:</span>
           ${(snap.upcomingProcesses || []).length > 0 ? snap.upcomingProcesses.map(u => `
             <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300 tabular-nums">
-              ${u.pid} <span class="text-slate-500">@t=${u.arrivalTime}</span>
+              ${escapeHtml(u.pid)} <span class="text-slate-500">@t=${u.arrivalTime}</span>
             </span>
           `).join('') : '<span class="text-slate-500 italic">Semua proses sudah tiba</span>'}
         </div>
@@ -305,7 +305,7 @@ export const TimelinePlayerComponent = {
           <span class="text-[10px] uppercase tracking-wider text-emerald-400/80 font-semibold mr-1">Selesai (${snap.completedPids.length}):</span>
           ${snap.completedPids.length > 0 ? snap.completedPids.map(pid => `
             <span class="px-2 py-0.5 rounded bg-emerald-950/50 border border-emerald-800/40 font-mono text-emerald-300">
-              ✔ ${pid}
+              ✔ ${escapeHtml(pid)}
             </span>
           `).join('') : '<span class="text-slate-500 italic">Belum ada</span>'}
         </div>
@@ -326,7 +326,7 @@ export const TimelinePlayerComponent = {
                   ? 'bg-emerald-950/40 border-emerald-800/40 text-emerald-400 line-through opacity-75'
                   : 'bg-slate-800/80 border-slate-700 text-slate-300'
             }">
-              ${pid}: ${rem}u
+              ${escapeHtml(pid)}: ${rem}u
             </span>
           `;
         }).join('')}
@@ -343,10 +343,10 @@ export const TimelinePlayerComponent = {
       <!-- Narasi Keputusan Langkah Aktif -->
       <div class="p-3 rounded-xl bg-blue-950/20 border border-blue-800/40 text-xs space-y-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-bold text-blue-300">${snap.title}</span>
+          <span class="font-bold text-blue-300">${escapeHtml(snap.title)}</span>
           <span class="text-[10px] font-mono text-slate-500">Klik blok Gantt atau gunakan tombol ← / → / Space</span>
         </div>
-        <p class="text-slate-300 leading-relaxed text-[11px]">${snap.description}</p>
+        <p class="text-slate-300 leading-relaxed text-[11px]">${escapeHtml(snap.description)}</p>
       </div>
     `;
 

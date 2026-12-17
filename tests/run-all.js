@@ -20,7 +20,7 @@ import { buildTimelineSnapshots } from '../src/utils/timeline-snapshots.js';
 import { LearningProgress } from '../src/utils/learning-progress.js';
 import { LearningMaterials } from '../src/data/learning-materials.js';
 import { QUIZ_QUESTIONS } from '../src/data/quiz-questions.js';
-import { getProcessColor } from '../src/utils/helpers.js';
+import { escapeHtml, getProcessColor } from '../src/utils/helpers.js';
 import { ComparisonChartComponent } from '../src/components/comparison-chart.js';
 import { GanttChartComponent } from '../src/components/gantt-chart.js';
 import { LearningHubComponent } from '../src/components/learning-hub.js';
@@ -502,6 +502,22 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   LearningHubComponent.internalState.quizSubmitted = prevSubmitted;
   LearningHubComponent.internalState.quizAnswers = prevAnswers;
   console.log('✔ Test 23: Transisi State Jawaban Kuis LULUS 100%');
+}
+
+// 24. Sanitasi Escaping HTML & Pesan Validasi Prioritas Netral
+{
+  const unsafe = '<img src=x onerror="alert(1)"> & \'test\'';
+  const safe = escapeHtml(unsafe);
+  assert(!safe.includes('<') && !safe.includes('>') && !safe.includes('"') && !safe.includes("'"));
+  assert(safe.includes('&lt;img') && safe.includes('&amp;'));
+
+  const badPrio = InputValidation.validateProcesses(
+    [{ pid: 'P1', arrivalTime: 0, burstTime: 3, priority: 0 }],
+    'priority-preemptive'
+  );
+  assert.strictEqual(badPrio.isValid, false);
+  assert(!badPrio.errors[0].includes('angka lebih kecil = prioritas lebih tinggi'));
+  console.log('✔ Test 24: Sanitasi Escaping HTML & Pesan Validasi Prioritas LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');
