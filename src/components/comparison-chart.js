@@ -126,23 +126,23 @@ export const ComparisonChartComponent = {
       this.chartInstances = {};
 
       el.innerHTML = `
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-zinc-950">
           <div>
-            <h2 class="text-xl md:text-2xl font-bold text-white">Algorithm Comparison</h2>
-            <p class="text-xs text-slate-400">Validasi dataset diperlukan sebelum menjalankan benchmark</p>
+            <h2 class="text-xl md:text-2xl font-extrabold text-zinc-950">Algorithm Comparison</h2>
+            <p class="text-xs text-zinc-700 font-medium">Validasi dataset diperlukan sebelum menjalankan benchmark</p>
           </div>
-          <button id="btn-compare-edit-data" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all">
+          <button id="btn-compare-edit-data" class="nb-btn px-4 py-2 bg-[#FFE14D] text-zinc-950 rounded-lg text-xs font-extrabold flex items-center space-x-1.5">
             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
             <span>Perbaiki Data Proses</span>
           </button>
         </div>
-        <div class="p-5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 space-y-2 text-xs">
-          <div class="flex items-center space-x-2 font-bold text-red-300">
+        <div class="p-5 rounded-lg bg-[#FECDD3] border-2 border-zinc-950 shadow-[4px_4px_0_#09090B] text-zinc-950 space-y-2 text-xs">
+          <div class="flex items-center space-x-2 font-extrabold">
             <i data-lucide="alert-circle" class="w-4 h-4"></i>
             <span>Dataset Proses Tidak Valid untuk Benchmark</span>
           </div>
-          <ul class="list-disc list-inside space-y-1 text-red-200/90">
-            ${validation.errors.map(err => `<li>${err}</li>`).join('')}
+          <ul class="list-disc list-inside space-y-1 font-medium">
+            ${validation.errors.map(err => `<li>${escapeHtml(err)}</li>`).join('')}
           </ul>
         </div>
       `;
@@ -172,27 +172,27 @@ export const ComparisonChartComponent = {
 
     el.innerHTML = `
       <!-- Header Section -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-zinc-950">
         <div>
-          <h2 class="text-xl font-bold text-white tracking-tight">Algorithm Comparison</h2>
-          <p class="text-xs text-zinc-400">Benchmark ${benchmarkResults.length} algoritma penjadwalan pada dataset yang identik</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-950 tracking-tight">Algorithm Comparison</h2>
+          <p class="text-xs text-zinc-700 font-medium">Benchmark ${benchmarkResults.length} algoritma penjadwalan pada dataset yang identik</p>
         </div>
 
         <!-- Tombol Aksi Cepat -->
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-compare-export-csv" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Unduh tabel perbandingan dan analisis quantum ke CSV">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <button id="btn-compare-export-csv" class="nb-btn px-3 py-1.5 bg-white hover:bg-[#DCFCE7] text-zinc-950 rounded-lg text-xs font-bold flex items-center space-x-1.5" title="Unduh tabel perbandingan dan analisis quantum ke CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>CSV</span>
           </button>
-          <button id="btn-compare-print" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Cetak atau Simpan Benchmark sebagai PDF">
-            <i data-lucide="printer" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <button id="btn-compare-print" class="nb-btn px-3 py-1.5 bg-white hover:bg-[#F3EFE4] text-zinc-950 rounded-lg text-xs font-bold flex items-center space-x-1.5" title="Cetak atau Simpan Benchmark sebagai PDF">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span>PDF</span>
           </button>
-          <button id="btn-compare-edit-data" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors">
-            <i data-lucide="edit" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <button id="btn-compare-edit-data" class="nb-btn px-3 py-1.5 bg-[#BFDBFE] hover:bg-[#93C5FD] text-zinc-950 rounded-lg text-xs font-bold flex items-center space-x-1.5">
+            <i data-lucide="edit" class="w-3.5 h-3.5"></i>
             <span>Edit Dataset</span>
           </button>
-          <button id="btn-compare-re-run" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors">
+          <button id="btn-compare-re-run" class="nb-btn px-3.5 py-1.5 bg-[#FFE14D] hover:bg-[#FFD426] text-zinc-950 rounded-lg text-xs font-extrabold flex items-center space-x-1.5">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>Hitung Ulang</span>
           </button>
@@ -202,13 +202,13 @@ export const ComparisonChartComponent = {
       <!-- Dataset & Parameter Banner -->
       <div class="dashboard-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Dataset Aktif</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-700">Dataset Aktif</span>
           <div class="flex flex-wrap items-center gap-1.5">
             ${processes.map(p => `
-              <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200">
-                <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${getProcessColor(p.pid)}"></span>
-                <strong class="text-white">${escapeHtml(p.pid)}</strong>
-                <span class="text-zinc-400 text-[11px]">AT:${p.arrivalTime} BT:${p.burstTime} P:${p.priority ?? 1}</span>
+              <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#FAF7F0] border-2 border-zinc-950 text-xs font-mono text-zinc-950">
+                <span class="w-2.5 h-2.5 rounded-full inline-block border border-zinc-950" style="background-color: ${getProcessColor(p.pid)}"></span>
+                <strong class="font-extrabold">${escapeHtml(p.pid)}</strong>
+                <span class="text-zinc-700 font-semibold text-[11px]">AT:${p.arrivalTime} BT:${p.burstTime} P:${p.priority ?? 1}</span>
               </span>
             `).join('')}
           </div>
@@ -216,30 +216,30 @@ export const ComparisonChartComponent = {
 
         <!-- Parameter Controls: Preset Skenario, Time Quantum (RR) & Skala Prioritas -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <div class="flex items-center space-x-2 bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-800">
-            <label for="compare-select-preset" class="text-[11px] font-medium text-zinc-400">Skenario:</label>
-            <select id="compare-select-preset" class="bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none focus:border-blue-500">
+          <div class="flex items-center space-x-2 bg-[#F3EFE4] px-2.5 py-1.5 rounded-lg border-2 border-zinc-950">
+            <label for="compare-select-preset" class="text-[11px] font-extrabold text-zinc-950">Skenario:</label>
+            <select id="compare-select-preset" class="bg-white border-2 border-zinc-950 rounded px-2 py-1 text-xs font-bold text-zinc-950 focus:outline-none">
               <option value="">-- Muat Preset --</option>
               ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
             </select>
           </div>
 
-          <div class="flex items-center space-x-2 bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-800">
-            <label for="compare-input-tq" class="text-[11px] font-medium text-zinc-400">Quantum:</label>
+          <div class="flex items-center space-x-2 bg-[#DBEAFE] px-2.5 py-1.5 rounded-lg border-2 border-zinc-950">
+            <label for="compare-input-tq" class="text-[11px] font-extrabold text-zinc-950">Quantum:</label>
             <input 
               type="number" 
               id="compare-input-tq" 
               min="1" 
               step="1" 
               value="${tq}" 
-              class="w-14 bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
+              class="w-14 bg-white border-2 border-zinc-950 rounded px-2 py-1 text-xs text-zinc-950 font-mono font-bold text-center focus:outline-none"
             >
-            <button id="btn-update-tq" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-[11px] font-semibold">Set</button>
+            <button id="btn-update-tq" class="px-2 py-1 bg-[#FFE14D] hover:bg-[#FFD426] border-2 border-zinc-950 text-zinc-950 rounded text-[11px] font-extrabold">Set</button>
           </div>
 
-          <div class="flex items-center space-x-2 bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-800">
-            <label for="compare-priority-order" class="text-[11px] font-medium text-zinc-400">Prioritas:</label>
-            <select id="compare-priority-order" class="bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none focus:border-blue-500">
+          <div class="flex items-center space-x-2 bg-[#FEF9C3] px-2.5 py-1.5 rounded-lg border-2 border-zinc-950">
+            <label for="compare-priority-order" class="text-[11px] font-extrabold text-zinc-950">Prioritas:</label>
+            <select id="compare-priority-order" class="bg-white border-2 border-zinc-950 rounded px-2 py-1 text-xs font-bold text-zinc-950 focus:outline-none">
               <option value="asc" ${priorityOrder === 'asc' ? 'selected' : ''}>Kecil = Tinggi</option>
               <option value="desc" ${priorityOrder === 'desc' ? 'selected' : ''}>Besar = Tinggi</option>
             </select>
@@ -249,68 +249,68 @@ export const ComparisonChartComponent = {
 
       <!-- Ringkasan Pemenang Metrik -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="dashboard-card p-4 space-y-1.5">
+        <div class="dashboard-card p-4 bg-[#FEF9C3] space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">AWT Terendah</span>
-            <span class="text-[10px] text-amber-400 font-mono font-bold">${minWT}u</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-950">AWT Terendah</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-zinc-950 text-[11px] text-zinc-950 font-mono font-extrabold">${minWT}u</span>
           </div>
-          <h4 class="text-sm font-bold text-white">${bestWTAlgo}</h4>
-          <p class="text-[11px] text-zinc-400">Rata-rata waktu tunggu paling minimal</p>
+          <h4 class="text-base font-extrabold text-zinc-950">${bestWTAlgo}</h4>
+          <p class="text-[11px] text-zinc-800 font-medium">Rata-rata waktu tunggu paling minimal</p>
         </div>
 
-        <div class="dashboard-card p-4 space-y-1.5">
+        <div class="dashboard-card p-4 bg-[#DCFCE7] space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">ATAT Terendah</span>
-            <span class="text-[10px] text-emerald-400 font-mono font-bold">${minTAT}u</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-950">ATAT Terendah</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-zinc-950 text-[11px] text-zinc-950 font-mono font-extrabold">${minTAT}u</span>
           </div>
-          <h4 class="text-sm font-bold text-white">${bestTATAlgo}</h4>
-          <p class="text-[11px] text-zinc-400">Siklus total paling cepat selesai</p>
+          <h4 class="text-base font-extrabold text-zinc-950">${bestTATAlgo}</h4>
+          <p class="text-[11px] text-zinc-800 font-medium">Siklus total paling cepat selesai</p>
         </div>
 
-        <div class="dashboard-card p-4 space-y-1.5">
+        <div class="dashboard-card p-4 bg-[#DBEAFE] space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">ART Terendah</span>
-            <span class="text-[10px] text-blue-400 font-mono font-bold">${minRT}u</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-950">ART Terendah</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-zinc-950 text-[11px] text-zinc-950 font-mono font-extrabold">${minRT}u</span>
           </div>
-          <h4 class="text-sm font-bold text-white">${bestRTAlgo}</h4>
-          <p class="text-[11px] text-zinc-400">Respons pertama CPU paling cepat</p>
+          <h4 class="text-base font-extrabold text-zinc-950">${bestRTAlgo}</h4>
+          <p class="text-[11px] text-zinc-800 font-medium">Respons pertama CPU paling cepat</p>
         </div>
       </div>
 
       <!-- Tabel Perbandingan Komprehensif -->
       <div class="dashboard-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-          <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-            <i data-lucide="table" class="w-4 h-4 text-blue-400"></i>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-zinc-950">
+          <h3 class="text-sm font-extrabold text-zinc-950 flex items-center space-x-2">
+            <i data-lucide="table" class="w-4 h-4"></i>
             <span>Tabel Perbandingan ${benchmarkResults.length} Algoritma</span>
           </h3>
           <div class="flex items-center space-x-2">
-            ${this.sortState.key !== 'default' ? `<button id="btn-compare-sort-reset" type="button" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 font-mono">Reset Urutan</button>` : ''}
-            <span class="text-[10px] text-slate-400 font-mono">Klik kolom metrik untuk urutkan</span>
+            ${this.sortState.key !== 'default' ? `<button id="btn-compare-sort-reset" type="button" class="text-[10px] px-2 py-0.5 rounded bg-[#FFE14D] text-zinc-950 border border-zinc-950 font-mono font-bold">Reset Urutan</button>` : ''}
+            <span class="text-[10px] text-zinc-700 font-mono font-semibold">Klik kolom metrik untuk urutkan</span>
           </div>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        <div class="overflow-x-auto rounded-lg border-2 border-zinc-950 bg-white">
           <table class="w-full text-left text-xs">
             <thead>
-              <tr class="bg-slate-800/70 text-slate-400 font-semibold border-b border-slate-800 text-[11px]">
+              <tr class="bg-[#F3EFE4] text-zinc-950 font-extrabold border-b-2 border-zinc-950 text-[11px]">
                 <th class="py-3 px-4">Algoritma</th>
                 <th class="py-3 px-3">Tipe Eksekusi</th>
                 <th class="py-3 px-3">Prinsip Penjadwalan</th>
                 ${[
-                  { key: 'awt', label: 'Avg WT', cls: 'text-amber-400' },
-                  { key: 'atat', label: 'Avg TAT', cls: 'text-emerald-400' },
-                  { key: 'art', label: 'Avg RT', cls: 'text-blue-400' },
-                  { key: 'cs', label: 'Context Switch', cls: 'text-cyan-400' },
-                  { key: 'total', label: 'Total Durasi', cls: 'text-slate-300' }
+                  { key: 'awt', label: 'Avg WT' },
+                  { key: 'atat', label: 'Avg TAT' },
+                  { key: 'art', label: 'Avg RT' },
+                  { key: 'cs', label: 'Context Switch' },
+                  { key: 'total', label: 'Total Durasi' }
                 ].map(col => {
                   const isSorted = this.sortState.key === col.key;
                   const arrow = isSorted ? (this.sortState.dir === 'asc' ? ' ▲' : ' ▼') : '';
-                  return `<th class="py-3 px-3 ${col.cls} text-center"><button type="button" data-compare-sort="${col.key}" class="inline-flex items-center justify-center hover:underline focus:outline-none ${isSorted ? 'underline font-bold' : ''}">${col.label}${arrow}</button></th>`;
+                  return `<th class="py-3 px-3 text-center"><button type="button" data-compare-sort="${col.key}" class="inline-flex items-center justify-center hover:underline focus:outline-none ${isSorted ? 'underline font-extrabold bg-[#FFE14D] px-1.5 py-0.5 rounded border border-zinc-950' : ''}">${col.label}${arrow}</button></th>`;
                 }).join('')}
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800/60 text-slate-200 text-xs">
+            <tbody class="divide-y-2 divide-zinc-200 text-zinc-950 text-xs">
               ${sortedRows.map(b => {
                 const isBestWT = b.result.averageWaitingTime === minWT;
                 const isBestTAT = b.result.averageTurnaroundTime === minTAT;
@@ -318,30 +318,30 @@ export const ComparisonChartComponent = {
                 const csCount = b.result.systemMetrics?.contextSwitches ?? 0;
 
                 return `
-                  <tr class="hover:bg-slate-800/40 transition-colors">
-                    <td class="py-3 px-4 font-bold text-white flex items-center space-x-2">
+                  <tr class="hover:bg-[#FAF7F0] transition-colors">
+                    <td class="py-3 px-4 font-extrabold text-zinc-950 flex items-center space-x-2">
                       <span>${b.name}</span>
                     </td>
                     <td class="py-3 px-3">
-                      <span class="badge-pill ${b.type === 'Preemptive' ? 'bg-blue-950 text-blue-400 border border-blue-800/40' : 'bg-slate-800 text-slate-400 border border-slate-700/60'} text-[10px]">
+                      <span class="badge-pill ${b.type === 'Preemptive' ? 'bg-[#DBEAFE] text-zinc-950' : 'bg-[#F3EFE4] text-zinc-950'} text-[10px]">
                         ${b.type}
                       </span>
                     </td>
-                    <td class="py-3 px-3 text-slate-400 text-[11px]">${b.special}</td>
-                    <td class="py-3 px-3 font-mono text-center ${isBestWT ? 'text-amber-400 font-bold bg-amber-500/10 rounded-lg' : 'text-slate-300'}">
+                    <td class="py-3 px-3 text-zinc-700 font-medium text-[11px]">${b.special}</td>
+                    <td class="py-3 px-3 font-mono text-center ${isBestWT ? 'bg-[#FEF9C3] font-extrabold text-zinc-950' : 'text-zinc-800 font-semibold'}">
                       <span>${b.result.averageWaitingTime}</span>
-                      ${isBestWT ? '<span class="text-[9px] ml-1 bg-amber-500/20 text-amber-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
+                      ${isBestWT ? '<span class="text-[9px] ml-1 bg-[#FFE14D] border border-zinc-950 text-zinc-950 px-1 py-0.5 rounded font-sans font-extrabold">Terbaik</span>' : ''}
                     </td>
-                    <td class="py-3 px-3 font-mono text-center ${isBestTAT ? 'text-emerald-400 font-bold bg-emerald-500/10 rounded-lg' : 'text-slate-300'}">
+                    <td class="py-3 px-3 font-mono text-center ${isBestTAT ? 'bg-[#DCFCE7] font-extrabold text-zinc-950' : 'text-zinc-800 font-semibold'}">
                       <span>${b.result.averageTurnaroundTime}</span>
-                      ${isBestTAT ? '<span class="text-[9px] ml-1 bg-emerald-500/20 text-emerald-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
+                      ${isBestTAT ? '<span class="text-[9px] ml-1 bg-[#4ADE80] border border-zinc-950 text-zinc-950 px-1 py-0.5 rounded font-sans font-extrabold">Terbaik</span>' : ''}
                     </td>
-                    <td class="py-3 px-3 font-mono text-center ${isBestRT ? 'text-blue-400 font-bold bg-blue-500/10 rounded-lg' : 'text-slate-300'}">
+                    <td class="py-3 px-3 font-mono text-center ${isBestRT ? 'bg-[#DBEAFE] font-extrabold text-zinc-950' : 'text-zinc-800 font-semibold'}">
                       <span>${b.result.averageResponseTime}</span>
-                      ${isBestRT ? '<span class="text-[9px] ml-1 bg-blue-500/20 text-blue-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
+                      ${isBestRT ? '<span class="text-[9px] ml-1 bg-[#60A5FA] border border-zinc-950 text-zinc-950 px-1 py-0.5 rounded font-sans font-extrabold">Terbaik</span>' : ''}
                     </td>
-                    <td class="py-3 px-3 font-mono text-center text-cyan-300">${csCount}x</td>
-                    <td class="py-3 px-3 font-mono text-center text-slate-400">${b.result.totalExecutionTime}u</td>
+                    <td class="py-3 px-3 font-mono font-bold text-center text-zinc-900">${csCount}x</td>
+                    <td class="py-3 px-3 font-mono font-semibold text-center text-zinc-700">${b.result.totalExecutionTime}u</td>
                   </tr>
                 `;
               }).join('')}
@@ -352,36 +352,36 @@ export const ComparisonChartComponent = {
 
       <!-- Perbandingan Visual Gantt Chart 7 Algoritma -->
       <div class="dashboard-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-zinc-950">
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-              <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+            <h3 class="text-sm font-extrabold text-zinc-950 flex items-center space-x-2">
+              <i data-lucide="layers" class="w-4 h-4"></i>
               <span>Perbandingan Visual Gantt Chart (${benchmarkResults.length} Algoritma)</span>
             </h3>
-            <p class="text-[11px] text-slate-400">Bandingkan pola eksekusi, preemption, dan celah IDLE antaralgoritma secara langsung</p>
+            <p class="text-[11px] text-zinc-700 font-medium">Bandingkan pola eksekusi, preemption, dan celah IDLE antaralgoritma secara langsung</p>
           </div>
-          <span class="text-[10px] text-slate-400 font-mono">Klik algoritma untuk membuka di Simulator</span>
+          <span class="text-[10px] text-zinc-800 font-mono font-bold">Klik algoritma untuk membuka di Simulator</span>
         </div>
 
         <div class="space-y-4">
           ${benchmarkResults.map(b => {
             const csCount = b.result.systemMetrics?.contextSwitches ?? 0;
             return `
-              <div class="p-3.5 rounded-xl bg-slate-900/55 border border-slate-800 space-y-2">
+              <div class="p-3.5 rounded-lg bg-[#FAF7F0] border-2 border-zinc-950 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center space-x-2">
-                    <button data-algo="${b.key}" class="text-xs font-bold text-white hover:text-blue-400 transition-colors flex items-center space-x-1.5">
+                    <button data-algo="${b.key}" class="text-xs font-extrabold text-zinc-950 hover:underline flex items-center space-x-1">
                       <span>${b.name}</span>
-                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                     </button>
-                    <span class="badge-pill ${b.type === 'Preemptive' ? 'bg-blue-950 text-blue-400 border border-blue-800/40' : 'bg-slate-800 text-slate-400 border border-slate-700/60'} text-[10px]">
+                    <span class="badge-pill ${b.type === 'Preemptive' ? 'bg-[#DBEAFE] text-zinc-950' : 'bg-white text-zinc-950'} text-[10px]">
                       ${b.type}
                     </span>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono tabular-nums">
-                    <span class="px-2 py-0.5 rounded bg-amber-950/40 border border-amber-800/40 text-amber-300">AWT: ${b.result.averageWaitingTime}u</span>
-                    <span class="px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-800/40 text-emerald-300">ATAT: ${b.result.averageTurnaroundTime}u</span>
-                    <span class="px-2 py-0.5 rounded bg-cyan-950/40 border border-cyan-800/40 text-cyan-300">CS: ${csCount}x</span>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono font-bold tabular-nums">
+                    <span class="px-2 py-0.5 rounded bg-[#FEF9C3] border border-zinc-950 text-zinc-950">AWT: ${b.result.averageWaitingTime}u</span>
+                    <span class="px-2 py-0.5 rounded bg-[#DCFCE7] border border-zinc-950 text-zinc-950">ATAT: ${b.result.averageTurnaroundTime}u</span>
+                    <span class="px-2 py-0.5 rounded bg-white border border-zinc-950 text-zinc-950">CS: ${csCount}x</span>
                   </div>
                 </div>
                 ${GanttChartComponent.renderTimelineTrack(b.result.ganttChart, b.result.totalExecutionTime)}
@@ -395,21 +395,21 @@ export const ComparisonChartComponent = {
       <div class="space-y-6">
         <!-- Grafik Multi-Metrik Konsolidasi (Chart.js) -->
         <div class="dashboard-card p-5 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-zinc-950">
             <div>
-              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-                <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i>
+              <h3 class="text-sm font-extrabold text-zinc-950 flex items-center space-x-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 <span>Grafik Perbandingan Metrik (AWT, ATAT, ART)</span>
               </h3>
-              <p class="text-[11px] text-slate-400">Visualisasi bar chart komparatif untuk setiap algoritma penjadwalan</p>
+              <p class="text-[11px] text-zinc-700 font-medium">Visualisasi bar chart komparatif untuk setiap algoritma penjadwalan</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
-              <span class="flex items-center space-x-1 text-amber-400"><span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span><span>Avg WT</span></span>
-              <span class="flex items-center space-x-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span><span>Avg TAT</span></span>
-              <span class="flex items-center space-x-1 text-blue-400"><span class="w-2.5 h-2.5 rounded bg-blue-500 inline-block"></span><span>Avg RT</span></span>
-              <button id="btn-export-comparison-png" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-sans text-[10px] font-semibold inline-flex items-center space-x-1">
-                <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
-                <span>Ekspor Grafik PNG</span>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono font-bold text-zinc-950">
+              <span class="flex items-center space-x-1"><span class="w-3 h-3 rounded bg-[#FFE14D] border border-zinc-950 inline-block"></span><span>Avg WT</span></span>
+              <span class="flex items-center space-x-1"><span class="w-3 h-3 rounded bg-[#4ADE80] border border-zinc-950 inline-block"></span><span>Avg TAT</span></span>
+              <span class="flex items-center space-x-1"><span class="w-3 h-3 rounded bg-[#60A5FA] border border-zinc-950 inline-block"></span><span>Avg RT</span></span>
+              <button id="btn-export-comparison-png" type="button" class="nb-btn px-2.5 py-1 rounded-md bg-white hover:bg-[#DCFCE7] text-zinc-950 font-sans text-[10px] font-extrabold inline-flex items-center space-x-1">
+                <i data-lucide="download" class="w-3 h-3"></i>
+                <span>Ekspor PNG</span>
               </button>
             </div>
           </div>
@@ -421,33 +421,30 @@ export const ComparisonChartComponent = {
 
         <!-- 3 Grafik Spesifik Per Metrik -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- Grafik 1: Average Waiting Time -->
-          <div class="dashboard-card p-4 space-y-3 border-t-2 border-t-amber-500">
+          <div class="dashboard-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold text-white uppercase tracking-wider text-amber-400">Grafik Avg Waiting Time</h4>
-              <span class="text-[10px] text-slate-400 font-mono">Nilai lebih kecil = Lebih baik</span>
+              <h4 class="text-xs font-extrabold text-zinc-950 uppercase tracking-wider">Grafik Avg Waiting Time</h4>
+              <span class="text-[10px] text-zinc-700 font-mono font-bold">Makin kecil = baik</span>
             </div>
             <div class="relative h-44 w-full">
               <canvas id="chart-awt"></canvas>
             </div>
           </div>
 
-          <!-- Grafik 2: Average Turnaround Time -->
-          <div class="dashboard-card p-4 space-y-3 border-t-2 border-t-emerald-500">
+          <div class="dashboard-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold text-white uppercase tracking-wider text-emerald-400">Grafik Avg Turnaround Time</h4>
-              <span class="text-[10px] text-slate-400 font-mono">Nilai lebih kecil = Lebih baik</span>
+              <h4 class="text-xs font-extrabold text-zinc-950 uppercase tracking-wider">Grafik Avg Turnaround Time</h4>
+              <span class="text-[10px] text-zinc-700 font-mono font-bold">Makin kecil = baik</span>
             </div>
             <div class="relative h-44 w-full">
               <canvas id="chart-atat"></canvas>
             </div>
           </div>
 
-          <!-- Grafik 3: Average Response Time -->
-          <div class="dashboard-card p-4 space-y-3 border-t-2 border-t-blue-500">
+          <div class="dashboard-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-bold text-white uppercase tracking-wider text-blue-400">Grafik Avg Response Time</h4>
-              <span class="text-[10px] text-slate-400 font-mono">Nilai lebih kecil = Lebih baik</span>
+              <h4 class="text-xs font-extrabold text-zinc-950 uppercase tracking-wider">Grafik Avg Response Time</h4>
+              <span class="text-[10px] text-zinc-700 font-mono font-bold">Makin kecil = baik</span>
             </div>
             <div class="relative h-44 w-full">
               <canvas id="chart-art"></canvas>
@@ -456,18 +453,18 @@ export const ComparisonChartComponent = {
         </div>
 
         <!-- Analisis Sensitivitas Time Quantum Round Robin -->
-        <div class="dashboard-card p-5 space-y-4 border-t-2 border-t-cyan-500">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div class="dashboard-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-zinc-950">
             <div>
-              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-                <i data-lucide="trending-up" class="w-4 h-4 text-cyan-400"></i>
+              <h3 class="text-sm font-extrabold text-zinc-950 flex items-center space-x-2">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
                 <span>Analisis Sensitivitas Time Quantum (Round Robin)</span>
               </h3>
-              <p class="text-[11px] text-slate-400">
+              <p class="text-[11px] text-zinc-700 font-medium">
                 Menunjukkan trade-off antara Avg WT, Avg RT, dan jumlah Context Switch untuk q = 1 s.d. ${quantumRows.length}
               </p>
             </div>
-            <span class="text-[11px] font-mono bg-cyan-950/60 border border-cyan-800/50 text-cyan-300 px-2.5 py-1 rounded-lg">
+            <span class="text-[11px] font-mono font-extrabold bg-[#FFE14D] border-2 border-zinc-950 text-zinc-950 px-2.5 py-1 rounded-md">
               AWT Terendah pada q=${bestQuantumWT.quantum} (${bestQuantumWT.awt}u)
             </span>
           </div>
@@ -476,25 +473,25 @@ export const ComparisonChartComponent = {
             <div class="lg:col-span-7 relative h-60 w-full">
               <canvas id="chart-quantum-sensitivity"></canvas>
             </div>
-            <div class="lg:col-span-5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+            <div class="lg:col-span-5 overflow-x-auto rounded-lg border-2 border-zinc-950 bg-white">
               <table class="w-full text-left text-[11px] font-mono tabular-nums">
                 <thead>
-                  <tr class="bg-slate-800/70 text-slate-400 border-b border-slate-800">
+                  <tr class="bg-[#F3EFE4] text-zinc-950 font-extrabold border-b-2 border-zinc-950">
                     <th class="py-2 px-2.5">q</th>
-                    <th class="py-2 px-2.5 text-amber-400">AWT</th>
-                    <th class="py-2 px-2.5 text-emerald-400">ATAT</th>
-                    <th class="py-2 px-2.5 text-blue-400">ART</th>
-                    <th class="py-2 px-2.5 text-cyan-400">CS</th>
+                    <th class="py-2 px-2.5">AWT</th>
+                    <th class="py-2 px-2.5">ATAT</th>
+                    <th class="py-2 px-2.5">ART</th>
+                    <th class="py-2 px-2.5">CS</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/60 text-slate-200">
+                <tbody class="divide-y-2 divide-zinc-200 text-zinc-950">
                   ${quantumRows.map(r => `
-                    <tr class="${r.quantum === tq ? 'bg-blue-600/15 font-bold' : 'hover:bg-slate-800/40'}">
-                      <td class="py-1.5 px-2.5 text-white">q=${r.quantum}${r.quantum === tq ? ' ★' : ''}</td>
-                      <td class="py-1.5 px-2.5 text-amber-300">${r.awt}</td>
-                      <td class="py-1.5 px-2.5 text-emerald-300">${r.atat}</td>
-                      <td class="py-1.5 px-2.5 text-blue-300">${r.art}</td>
-                      <td class="py-1.5 px-2.5 text-cyan-300">${r.contextSwitches}x</td>
+                    <tr class="${r.quantum === tq ? 'bg-[#FEF9C3] font-extrabold' : 'hover:bg-[#FAF7F0]'}">
+                      <td class="py-1.5 px-2.5 font-extrabold">q=${r.quantum}${r.quantum === tq ? ' ★' : ''}</td>
+                      <td class="py-1.5 px-2.5 font-bold">${r.awt}</td>
+                      <td class="py-1.5 px-2.5 font-bold">${r.atat}</td>
+                      <td class="py-1.5 px-2.5 font-bold">${r.art}</td>
+                      <td class="py-1.5 px-2.5 font-bold">${r.contextSwitches}x</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -535,32 +532,32 @@ export const ComparisonChartComponent = {
     const atatData = benchmarkResults.map(b => b.result.averageTurnaroundTime);
     const artData = benchmarkResults.map(b => b.result.averageResponseTime);
 
-    // Konfigurasi dasar tema dark mode untuk Chart.js
+    // Konfigurasi dasar tema Neubrutalism untuk Chart.js
     const commonChartOptions = {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          labels: { color: '#94A3B8', font: { family: 'Poppins', size: 11 } }
+          labels: { color: '#09090B', font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' } }
         },
         tooltip: {
-          backgroundColor: '#1E293B',
-          titleColor: '#F8FAFC',
-          bodyColor: '#94A3B8',
-          borderColor: '#334155',
-          borderWidth: 1,
+          backgroundColor: '#FFFFFF',
+          titleColor: '#09090B',
+          bodyColor: '#27272A',
+          borderColor: '#09090B',
+          borderWidth: 2,
           padding: 10
         }
       },
       scales: {
         x: {
-          grid: { color: 'rgba(51, 65, 85, 0.4)' },
-          ticks: { color: '#94A3B8', font: { family: 'Poppins', size: 10 } }
+          grid: { color: 'rgba(9, 9, 11, 0.08)' },
+          ticks: { color: '#09090B', font: { family: 'JetBrains Mono', size: 10, weight: '600' } }
         },
         y: {
           beginAtZero: true,
-          grid: { color: 'rgba(51, 65, 85, 0.4)' },
-          ticks: { color: '#94A3B8', font: { family: 'Poppins', size: 10 } }
+          grid: { color: 'rgba(9, 9, 11, 0.08)' },
+          ticks: { color: '#09090B', font: { family: 'JetBrains Mono', size: 10, weight: '600' } }
         }
       }
     };
@@ -576,26 +573,26 @@ export const ComparisonChartComponent = {
             {
               label: 'Avg Waiting Time (AWT)',
               data: awtData,
-              backgroundColor: 'rgba(245, 158, 11, 0.75)',
-              borderColor: '#F59E0B',
-              borderWidth: 1.5,
-              borderRadius: 6
+              backgroundColor: '#FFE14D',
+              borderColor: '#09090B',
+              borderWidth: 2,
+              borderRadius: 4
             },
             {
               label: 'Avg Turnaround Time (ATAT)',
               data: atatData,
-              backgroundColor: 'rgba(16, 185, 129, 0.75)',
-              borderColor: '#10B981',
-              borderWidth: 1.5,
-              borderRadius: 6
+              backgroundColor: '#4ADE80',
+              borderColor: '#09090B',
+              borderWidth: 2,
+              borderRadius: 4
             },
             {
               label: 'Avg Response Time (ART)',
               data: artData,
-              backgroundColor: 'rgba(59, 130, 246, 0.75)',
-              borderColor: '#3B82F6',
-              borderWidth: 1.5,
-              borderRadius: 6
+              backgroundColor: '#60A5FA',
+              borderColor: '#09090B',
+              borderWidth: 2,
+              borderRadius: 4
             }
           ]
         },
@@ -614,8 +611,10 @@ export const ComparisonChartComponent = {
           datasets: [{
             label: 'AWT',
             data: awtData,
-            backgroundColor: '#F59E0BDD',
-            borderRadius: 6
+            backgroundColor: '#FFE14D',
+            borderColor: '#09090B',
+            borderWidth: 2,
+            borderRadius: 4
           }]
         },
         options: {
@@ -635,8 +634,10 @@ export const ComparisonChartComponent = {
           datasets: [{
             label: 'ATAT',
             data: atatData,
-            backgroundColor: '#10B981DD',
-            borderRadius: 6
+            backgroundColor: '#4ADE80',
+            borderColor: '#09090B',
+            borderWidth: 2,
+            borderRadius: 4
           }]
         },
         options: {
@@ -656,8 +657,10 @@ export const ComparisonChartComponent = {
           datasets: [{
             label: 'ART',
             data: artData,
-            backgroundColor: '#3B82F6DD',
-            borderRadius: 6
+            backgroundColor: '#60A5FA',
+            borderColor: '#09090B',
+            borderWidth: 2,
+            borderRadius: 4
           }]
         },
         options: {
@@ -678,24 +681,27 @@ export const ComparisonChartComponent = {
             {
               label: 'Avg WT',
               data: quantumRows.map(r => r.awt),
-              borderColor: '#F59E0B',
-              backgroundColor: 'rgba(245, 158, 11, 0.2)',
-              tension: 0.25
+              borderColor: '#D97706',
+              backgroundColor: '#FFE14D',
+              borderWidth: 2.5,
+              tension: 0.2
             },
             {
               label: 'Avg RT',
               data: quantumRows.map(r => r.art),
-              borderColor: '#3B82F6',
-              backgroundColor: 'rgba(59, 130, 246, 0.2)',
-              tension: 0.25
+              borderColor: '#2563EB',
+              backgroundColor: '#60A5FA',
+              borderWidth: 2.5,
+              tension: 0.2
             },
             {
               label: 'Context Switches',
               data: quantumRows.map(r => r.contextSwitches),
-              borderColor: '#06B6D4',
-              backgroundColor: 'rgba(6, 182, 212, 0.2)',
+              borderColor: '#09090B',
+              backgroundColor: '#F3EFE4',
+              borderWidth: 2,
               borderDash: [4, 4],
-              tension: 0.25
+              tension: 0.2
             }
           ]
         },
