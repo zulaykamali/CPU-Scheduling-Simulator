@@ -97,6 +97,10 @@ export const ResultTableComponent = {
           </div>
         </div>
         <div class="flex items-center space-x-2">
+          <button id="btn-print-results" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Cetak atau Simpan sebagai PDF">
+            <i data-lucide="printer" class="w-3 h-3 text-blue-400"></i>
+            <span>Cetak / PDF</span>
+          </button>
           <button id="btn-export-results-csv" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Unduh hasil tabel ke CSV">
             <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
             <span>Ekspor CSV</span>
@@ -280,6 +284,15 @@ export const ResultTableComponent = {
       btnExport.addEventListener('click', () => {
         const slug = String(results.algorithm || 'simulasi').toLowerCase();
         CSVUtils.downloadCSV(`hasil-${slug}.csv`, CSVUtils.resultsToCSV(results));
+      });
+    }
+
+    const btnPrint = el.querySelector('#btn-print-results');
+    if (btnPrint) {
+      btnPrint.addEventListener('click', () => {
+        if (typeof window !== 'undefined' && typeof window.print === 'function') {
+          window.print();
+        }
       });
     }
   },

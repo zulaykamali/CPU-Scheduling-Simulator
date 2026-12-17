@@ -153,6 +153,10 @@ export const ComparisonChartComponent = {
 
         <!-- Tombol Aksi Cepat -->
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-compare-print" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Cetak atau Simpan Benchmark sebagai PDF">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Cetak / PDF</span>
+          </button>
           <button id="btn-compare-edit-data" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all">
             <i data-lucide="edit" class="w-3.5 h-3.5 text-blue-400"></i>
             <span>Edit Data Proses</span>
@@ -721,6 +725,16 @@ export const ComparisonChartComponent = {
       prioOrderSelect.addEventListener('change', (e) => {
         state.priorityOrder = e.target.value === 'desc' ? 'desc' : 'asc';
         self.render(container, state, callbacks);
+      });
+    }
+
+    // Cetak / Save-as-PDF
+    const btnComparePrint = container.querySelector('#btn-compare-print');
+    if (btnComparePrint) {
+      btnComparePrint.addEventListener('click', () => {
+        if (typeof window !== 'undefined' && typeof window.print === 'function') {
+          window.print();
+        }
       });
     }
 
