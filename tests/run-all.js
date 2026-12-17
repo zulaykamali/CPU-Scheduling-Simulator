@@ -491,4 +491,17 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 22: Diagnostik Simulasi Deterministik LULUS 100%');
 }
 
+// 23. Transisi State Kuis Saat Mengubah Jawaban Setelah Submit
+{
+  const prevSubmitted = LearningHubComponent.internalState.quizSubmitted;
+  const prevAnswers = { ...LearningHubComponent.internalState.quizAnswers };
+  LearningHubComponent.internalState.quizSubmitted = true;
+  LearningHubComponent.selectQuizAnswer('q1', '2');
+  assert.strictEqual(LearningHubComponent.internalState.quizAnswers.q1, 2);
+  assert.strictEqual(LearningHubComponent.internalState.quizSubmitted, false);
+  LearningHubComponent.internalState.quizSubmitted = prevSubmitted;
+  LearningHubComponent.internalState.quizAnswers = prevAnswers;
+  console.log('✔ Test 23: Transisi State Jawaban Kuis LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

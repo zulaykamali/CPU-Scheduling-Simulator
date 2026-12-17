@@ -888,6 +888,14 @@ export const LearningHubComponent = {
     });
   },
 
+  selectQuizAnswer(questionId, optionIndex) {
+    if (!questionId) return;
+    this.internalState.quizAnswers[questionId] = Number(optionIndex);
+    if (this.internalState.quizSubmitted) {
+      this.internalState.quizSubmitted = false;
+    }
+  },
+
   renderQuizView(progress) {
     const categories = ['Semua', ...Array.from(new Set(QUIZ_QUESTIONS.map(q => q.category)))];
     const difficulties = ['Semua', 'Dasar', 'Menengah', 'Lanjutan'];
@@ -1221,7 +1229,7 @@ export const LearningHubComponent = {
     container.querySelectorAll('[data-quiz-answer]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [qId, optIdx] = btn.getAttribute('data-quiz-answer').split(':');
-        self.internalState.quizAnswers[qId] = Number(optIdx);
+        self.selectQuizAnswer(qId, optIdx);
         self.render(container, appState, callbacks);
       });
     });

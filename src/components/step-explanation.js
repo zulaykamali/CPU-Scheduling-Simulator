@@ -5,7 +5,7 @@
  * serta integrasi klik untuk menyinkronkan posisi TimelinePlayer.
  */
 
-import { refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, refreshIcons } from '../utils/helpers.js';
 
 export const StepExplanationComponent = {
   /**
@@ -94,6 +94,7 @@ export const StepExplanationComponent = {
                   <span class="w-5 h-5 rounded-full ${badgeCls} flex items-center justify-center text-[10px] font-mono font-bold">
                     ${originalNum}
                   </span>
+                  ${!isIdle && step.pid ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${getProcessColor(step.pid)}"></span>` : ''}
                   <span class="text-xs font-bold text-white">${step.title}</span>
                 </div>
                 <div class="flex items-center space-x-1.5">
@@ -157,8 +158,11 @@ export const StepExplanationComponent = {
     });
 
     if (typeof options.onSelectStep === 'function') {
-      el.querySelectorAll('[data-step-card]').forEach(card => {
+      const cards = el.querySelectorAll('[data-step-card]');
+      cards.forEach(card => {
         card.addEventListener('click', () => {
+          cards.forEach(c => c.classList.remove('ring-2', 'ring-blue-500/70'));
+          card.classList.add('ring-2', 'ring-blue-500/70');
           const num = Number(card.getAttribute('data-step-card'));
           const stepObj = steps.find((s, i) => (s.stepNumber || i + 1) === num);
           if (stepObj) options.onSelectStep(stepObj);
