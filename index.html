@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPU Scheduling Simulator — Sistem Operasi</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'navy-bg': '#0F172A',
+            'navy-surface': '#1E293B',
+            'navy-hover': '#334155',
+            'navy-border': '#334155',
+            'brand-blue': '#2563EB',
+            'brand-blue-hover': '#1D4ED8',
+            'brand-slate': '#64748B',
+            'text-primary': '#F8FAFC',
+            'text-secondary': '#94A3B8'
+          },
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js CDN (Allowed by PRD for Comparison Charts) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#0F172A] text-[#F8FAFC] min-h-screen flex flex-col md:flex-row antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Mobile Top Bar -->
+  <header class="md:hidden flex items-center justify-between px-5 py-4 bg-[#1E293B] border-b border-slate-700/60 sticky top-0 z-40">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+        <i data-lucide="cpu" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-sm font-semibold tracking-wide text-white">CPU Simulator</h1>
+        <p class="text-[10px] text-slate-400">Sistem Operasi</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 focus:outline-none" aria-label="Toggle Navigation">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-50 w-72 bg-[#1E293B] border-r border-slate-800/80 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+    <div>
+      <!-- Brand Logo & Header -->
+      <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white">
+            <i data-lucide="cpu" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white tracking-tight">CPU Scheduler</h2>
+            <p class="text-xs text-slate-400 font-medium">Operating System Simulator</p>
+          </div>
+        </div>
+        <button id="sidebar-close-btn" class="md:hidden text-slate-400 hover:text-white p-1" aria-label="Close Sidebar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Main Navigation Links -->
+      <nav class="p-4 space-y-1.5" aria-label="Main Navigation">
+        <div class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Menu Navigasi</div>
+        
+        <button data-view="dashboard" class="nav-link active w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white group">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition-colors"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-view="simulation" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white group">
+          <i data-lucide="sliders" class="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition-colors"></i>
+          <span>Simulation Workspace</span>
+        </button>
+
+        <button data-view="comparison" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white group">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition-colors"></i>
+          <span>Algorithm Comparison</span>
+        </button>
+
+        <button data-view="learning" class="nav-link w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white group">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition-colors"></i>
+          <span>Media Pembelajaran</span>
+        </button>
+      </nav>
+
+      <!-- Algorithm Quick Links -->
+      <div class="px-4 py-3 mt-2 border-t border-slate-800/80">
+        <div class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Algoritma Tersedia</div>
+        <ul class="space-y-1 text-xs text-slate-300">
+          <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="fcfs">
+              <span>FCFS (FIFO)</span>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Non-P</span>
+            </button>
+          </li>
+          <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="sjf">
+              <span>Shortest Job First</span>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Non-P</span>
+            </button>
+          </li>
+          <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="priority">
+              <span>Priority Scheduling</span>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Non-P</span>
+            </button>
+          </li>
+          <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="round-robin">
+              <span>Round Robin</span>
+              <span class="text-[10px] bg-blue-950 text-blue-400 px-1.5 py-0.5 rounded border border-blue-800/50">Preemptive</span>
+            </button>
+          </li>
+          <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="hrn">
+              <span>HRN (Highest Response Ratio)</span>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Non-P</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-slate-800/80 bg-slate-900/40">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 border border-slate-700">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs">
+          <p class="font-medium text-slate-200">Sistem Operasi</p>
+          <p class="text-[11px] text-slate-400">Single CPU Core • v1.0.0</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay for Mobile Sidebar -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden backdrop-blur-sm transition-opacity"></div>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
+
+    <!-- Top Status Bar for Desktop -->
+    <div class="hidden md:flex items-center justify-between px-8 py-3.5 bg-[#1E293B]/70 border-b border-slate-800/80 backdrop-blur sticky top-0 z-30">
+      <div class="flex items-center space-x-2 text-xs text-slate-400">
+        <span>Aplikasi</span>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-600"></i>
+        <span id="breadcrumb-current" class="text-slate-200 font-medium capitalize">Dashboard Pembelajaran</span>
+      </div>
+      <div class="flex items-center space-x-4 text-xs">
+        <div class="flex items-center space-x-1.5 text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Simulator Aktif</span>
+        </div>
+        <div class="text-slate-400 border-l border-slate-700 pl-4">
+          Modul Perkuliahan Sistem Operasi
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD (Active by default) -->
+    <main id="view-dashboard" class="view-panel flex-1 p-6 md:p-8 space-y-8 fade-in">
+      
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 border border-slate-700/60 p-6 md:p-10 shadow-xl">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold uppercase tracking-wider">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Interactive Learning Platform</span>
+          </div>
+          <h1 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            CPU Scheduling <span class="gradient-text">Simulator</span>
+          </h1>
+          <p class="text-sm md:text-base text-slate-300 leading-relaxed">
+            Eksplorasi dan pahami mekanisme alokasi prosesor komputer secara interaktif. Dilengkapi simulasi 5 algoritma penjadwalan, visualisasi Gantt Chart proporsional, serta perhitungan otomatis Completion Time, Turnaround Time, Waiting Time, dan Response Time.
+          </p>
+          <div class="pt-3 flex flex-wrap items-center gap-3">
+            <button id="hero-start-btn" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm flex items-center space-x-2 shadow-lg shadow-blue-600/30 transition-all">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>Mulai Simulasi</span>
+            </button>
+            <button id="hero-compare-btn" class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium text-sm flex items-center space-x-2 transition-all">
+              <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+              <span>Bandingkan Algoritma</span>
+            </button>
+          </div>
+        </div>
+        <!-- Decorative Glow -->
+        <div class="absolute -right-10 -bottom-10 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      </section>
+
+      <!-- Fundamental Metrics Quick Explanation -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">Metrik Utama Penjadwalan</h2>
+            <p class="text-xs text-slate-400">Parameter evaluasi performa algoritma penjadwalan CPU</p>
+          </div>
+          <span class="text-xs bg-slate-800 text-slate-400 px-2.5 py-1 rounded-md border border-slate-700 font-mono">Formula Otomatis</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Metric 1: CT -->
+          <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-blue-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Completion Time</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-bold">CT</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Waktu total ketika suatu proses selesai dieksekusi secara keseluruhan oleh CPU.
+            </p>
+            <div class="pt-2 text-[11px] font-mono text-slate-400 border-t border-slate-800">
+              Waktu Selesai Eksekusi
+            </div>
+          </div>
+
+          <!-- Metric 2: TAT -->
+          <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-emerald-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Turnaround Time</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold">TAT</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Total durasi yang dihabiskan proses mulai dari saat tiba hingga selesai dieksekusi.
+            </p>
+            <div class="pt-2 text-[11px] font-mono text-emerald-400/90 border-t border-slate-800">
+              TAT = CT − Arrival Time
+            </div>
+          </div>
+
+          <!-- Metric 3: WT -->
+          <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-amber-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Waiting Time</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold">WT</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Total akumulasi waktu yang dihabiskan proses selama menunggu giliran di Ready Queue.
+            </p>
+            <div class="pt-2 text-[11px] font-mono text-amber-400/90 border-t border-slate-800">
+              WT = TAT − Burst Time
+            </div>
+          </div>
+
+          <!-- Metric 4: RT -->
+          <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-purple-500">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-purple-400">Response Time</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 font-bold">RT</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Waktu dari saat proses pertama kali tiba sampai CPU mulai mengeksekusinya untuk pertama kali.
+            </p>
+            <div class="pt-2 text-[11px] font-mono text-purple-400/90 border-t border-slate-800">
+              RT = First Start − Arrival Time
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 Algorithm Showcase Cards (FT-01 Core) -->
+      <section class="space-y-4">
+        <div>
+          <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">5 Algoritma CPU Scheduling</h2>
+          <p class="text-xs text-slate-400">Pilih algoritma untuk melihat ringkasan mekanisme dan langsung menjalankan simulasi</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+          <!-- Card 1: FCFS -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-slate-800 text-slate-300 border border-slate-700">Non-Preemptive</span>
+                <span class="font-mono text-xs text-blue-400 font-semibold">Algoritma 01</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-blue-400 transition-colors">FCFS (FIFO)</h3>
+                <p class="text-xs text-slate-400 font-medium">First-Come First-Served</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Mengeksekusi proses berdasarkan urutan waktu kedatangan murni. Proses yang tiba lebih awal dieksekusi terlebih dahulu sampai tuntas tanpa interupsi.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Sederhana</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Convoy Effect</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Tanpa Starvation</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-blue-600/10 hover:bg-blue-600 text-blue-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-blue-500/30" data-algo="fcfs">
+              <span>Buka Simulasi FCFS</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Card 2: SJF -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-slate-800 text-slate-300 border border-slate-700">Non-Preemptive</span>
+                <span class="font-mono text-xs text-emerald-400 font-semibold">Algoritma 02</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-emerald-400 transition-colors">Shortest Job First</h3>
+                <p class="text-xs text-slate-400 font-medium">SJF Non-Preemptive</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Memilih proses dengan durasi Burst Time terpendek dari seluruh proses yang sudah tiba di Ready Queue. Sekali proses berjalan, tidak dapat diinterupsi.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Minimal Waiting Time</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800/40">Potensi Starvation</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-emerald-600/10 hover:bg-emerald-600 text-emerald-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-emerald-500/30" data-algo="sjf">
+              <span>Buka Simulasi SJF</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Card 3: Priority -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-slate-800 text-slate-300 border border-slate-700">Non-Preemptive</span>
+                <span class="font-mono text-xs text-amber-400 font-semibold">Algoritma 03</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-amber-400 transition-colors">Priority Scheduling</h3>
+                <p class="text-xs text-slate-400 font-medium">Non-Preemptive</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Menjadwalkan proses berdasarkan tingkat kepentingan. Angka prioritas lebih kecil mengindikasikan prioritas lebih tinggi (misal prioritas 1 lebih tinggi dari 3).
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Prioritas Statis</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Tugas Kritis Utama</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-amber-600/10 hover:bg-amber-600 text-amber-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-amber-500/30" data-algo="priority">
+              <span>Buka Simulasi Priority</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Card 4: Round Robin -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-blue-950 text-blue-400 border border-blue-800">Preemptive</span>
+                <span class="font-mono text-xs text-blue-400 font-semibold">Algoritma 04</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-blue-400 transition-colors">Round Robin</h3>
+                <p class="text-xs text-slate-400 font-medium">Time-Slice Preemption</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Setiap proses diberikan jatah kuantum waktu CPU secara bergantian (*Time Quantum*). Jika proses belum tuntas, proses dipindahkan kembali ke ekor antrean siap.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Adil (Fair Share)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Time Quantum</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Responsif</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-blue-600/10 hover:bg-blue-600 text-blue-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-blue-500/30" data-algo="round-robin">
+              <span>Buka Simulasi Round Robin</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Card 5: HRN -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group md:col-span-2 lg:col-span-1">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-slate-800 text-slate-300 border border-slate-700">Non-Preemptive</span>
+                <span class="font-mono text-xs text-indigo-400 font-semibold">Algoritma 05</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-indigo-400 transition-colors">HRN (Highest Response Ratio)</h3>
+                <p class="text-xs text-slate-400 font-medium">Highest Response Ratio Next</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Memadukan keuntungan SJF dan FIFO dengan rumus <code class="font-mono text-indigo-400">RR = (WT + BT) / BT</code>. Semakin lama proses menunggu, nilai prioritasnya meningkat (mencegah *starvation*).
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Dynamic Aging</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Bebas Starvation</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-indigo-500/30" data-algo="hrn">
+              <span>Buka Simulasi HRN</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Key Features Highlights -->
+      <section class="dashboard-card p-6 space-y-4 bg-slate-900/50">
+        <h3 class="text-sm font-semibold text-slate-300 tracking-wide uppercase">Fitur Pendukung Pembelajaran</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="flex items-start space-x-3 p-3 rounded-lg bg-slate-800/40 border border-slate-700/50">
+            <div class="p-2 rounded-md bg-blue-500/10 text-blue-400 shrink-0">
+              <i data-lucide="bar-chart" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white">Gantt Chart Proporsional</h4>
+              <p class="text-slate-400 mt-1">Blok visual dengan panjang waktu proporsional dan blok CPU IDLE otomatis saat antrean kosong.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start space-x-3 p-3 rounded-lg bg-slate-800/40 border border-slate-700/50">
+            <div class="p-2 rounded-md bg-emerald-500/10 text-emerald-400 shrink-0">
+              <i data-lucide="list-checks" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white">Log Step-by-Step</h4>
+              <p class="text-slate-400 mt-1">Penjelasan langkah kronologis pengambilan keputusan CPU pada setiap interval waktu kedatangan.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start space-x-3 p-3 rounded-lg bg-slate-800/40 border border-slate-700/50">
+            <div class="p-2 rounded-md bg-purple-500/10 text-purple-400 shrink-0">
+              <i data-lucide="git-compare" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-white">Benchmark Komparasi</h4>
+              <p class="text-slate-400 mt-1">Bandingkan Average WT, Average TAT, dan Average RT ke-5 algoritma dengan input dataset yang identik.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- VIEW 2: SIMULATION WORKSPACE (Placeholder ready for Phase 2) -->
+    <section id="view-simulation" class="view-panel hidden flex-1 p-6 md:p-8 space-y-6 fade-in">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Simulation Workspace</h2>
+          <p class="text-xs text-slate-400">Atur parameter dan data proses untuk mensimulasikan algoritma penjadwalan</p>
+        </div>
+        
+        <!-- Algorithm Selector Tabs -->
+        <div id="sim-algo-selector" class="flex flex-wrap items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+          <button data-algo-tab="fcfs" class="algo-tab active px-3 py-1.5 rounded-lg font-medium text-white bg-blue-600 transition-all">FCFS</button>
+          <button data-algo-tab="sjf" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">SJF</button>
+          <button data-algo-tab="priority" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Priority</button>
+          <button data-algo-tab="round-robin" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Round Robin</button>
+          <button data-algo-tab="hrn" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">HRN</button>
+        </div>
+      </div>
+
+      <!-- Prepared Layout Structure for Components -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Input Process Form Container -->
+        <div id="process-input-container" class="lg:col-span-5 dashboard-card p-5 space-y-4">
+          <!-- Rendered dynamically by ProcessTableComponent -->
+        </div>
+
+        <!-- Right Column: Gantt Chart & Results Container -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Gantt Chart Area -->
+          <div id="gantt-chart-container" class="dashboard-card p-5 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="bar-chart-horizontal" class="w-4 h-4 text-emerald-400"></i>
+                <span>Visualisasi Gantt Chart</span>
+              </h3>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">Tahap 3</span>
+            </div>
+            <div class="py-10 text-center text-slate-400 text-xs space-y-2">
+              <p class="text-slate-500">Gantt Chart proporsional dengan blok IDLE akan dirender di sini setelah simulasi dijalankan.</p>
+            </div>
+          </div>
+
+          <!-- Calculation Results Area -->
+          <div id="results-table-container" class="dashboard-card p-5 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-purple-400"></i>
+                <span>Tabel Hasil & Metrik Rata-rata</span>
+              </h3>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">Tahap 3</span>
+            </div>
+            <div class="py-10 text-center text-slate-400 text-xs space-y-2">
+              <p class="text-slate-500">Tabel perhitungan CT, TAT, WT, RT dan statistik ringkasan.</p>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Explanation Area -->
+          <div id="step-explanation-container" class="dashboard-card p-5 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="help-circle" class="w-4 h-4 text-amber-400"></i>
+                <span>Penjelasan Langkah Perhitungan</span>
+              </h3>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">Tahap 4</span>
+            </div>
+            <div class="py-6 text-center text-slate-500 text-xs">
+              Log kronologis pemilihan proses di Ready Queue.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALGORITHM COMPARISON (Placeholder ready for Phase 4) -->
+    <section id="view-comparison" class="view-panel hidden flex-1 p-6 md:p-8 space-y-6 fade-in">
+      <div class="pb-4 border-b border-slate-800">
+        <h2 class="text-xl md:text-2xl font-bold text-white">Algorithm Comparison Benchmarking</h2>
+        <p class="text-xs text-slate-400">Bandingkan kinerja FCFS, SJF, Priority, Round Robin, dan HRN pada dataset proses yang sama</p>
+      </div>
+
+      <div class="dashboard-card p-8 text-center space-y-4">
+        <div class="w-16 h-16 rounded-2xl bg-blue-600/10 border border-blue-500/20 text-blue-400 mx-auto flex items-center justify-center">
+          <i data-lucide="bar-chart-2" class="w-8 h-8"></i>
+        </div>
+        <div class="max-w-md mx-auto space-y-2">
+          <h3 class="text-base font-bold text-white">Modul Komparasi Multi-Algoritma</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Halaman ini disiapkan untuk mengeksekusi kelima algoritma secara simultan menggunakan dataset yang sama, lalu menampilkan visualisasi perbandingan Average Waiting Time, Turnaround Time, dan Response Time.
+          </p>
+        </div>
+        <div class="pt-2">
+          <button class="nav-switch-to-sim px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold inline-flex items-center space-x-2 transition-all">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Buka Simulasi untuk Memasukkan Data</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MEDIA PEMBELAJARAN -->
+    <section id="view-learning" class="view-panel hidden flex-1 p-6 md:p-8 space-y-6 fade-in">
+      <!-- Rendered dynamically by LearningHubComponent -->
+    </section>
+
+  </div>
+
+  <!-- Modular Utilities, Algorithms & Components (Vanilla JS - Cross-Protocol Support) -->
+  <script src="src/utils/calculations.js"></script>
+  <script src="src/utils/validation.js"></script>
+  <script src="src/utils/learning-progress.js"></script>
+  <script src="src/data/learning-materials.js"></script>
+  <script src="src/algorithms/fcfs.js"></script>
+  <script src="src/algorithms/sjf.js"></script>
+  <script src="src/algorithms/priority.js"></script>
+  <script src="src/algorithms/round-robin.js"></script>
+  <script src="src/algorithms/hrn.js"></script>
+  <script src="src/components/gantt-chart.js"></script>
+  <script src="src/components/result-table.js"></script>
+  <script src="src/components/step-explanation.js"></script>
+  <script src="src/components/process-table.js"></script>
+  <script src="src/components/comparison-chart.js"></script>
+  <script src="src/components/learning-hub.js"></script>
+
+  <!-- Main JavaScript Controller -->
+  <script src="script.js"></script>
+</body>
+</html>

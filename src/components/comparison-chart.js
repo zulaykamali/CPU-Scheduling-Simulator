@@ -1,0 +1,513 @@
+/**
+ * CPU Scheduling Simulator - Algorithm Comparison View & Chart Component
+ * Tanggung jawab: Mengeksekusi kelima algoritma penjadwalan sekaligus pada dataset proses yang sama,
+ * merender tabel komparasi metrik, ringkasan algoritma terbaik, dan visualisasi grafik performa (Chart.js / CSS Bar).
+ */
+
+const ComparisonChartComponent = {
+  chartInstances: {},
+
+  // Dataset benchmark default
+  defaultBenchmarkData: [
+    { pid: 'P1', arrivalTime: 0, burstTime: 6, priority: 3 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 4, priority: 1 },
+    { pid: 'P3', arrivalTime: 2, burstTime: 2, priority: 2 },
+    { pid: 'P4', arrivalTime: 3, burstTime: 5, priority: 4 }
+  ],
+
+  /**
+   * Menjalankan seluruh 5 algoritma CPU Scheduling pada kumpulan proses yang sama
+   * @param {Array} processes - Dataset proses
+   * @param {number} timeQuantum - Nilai Time Quantum
+   */
+  runAllBenchmarks(processes, timeQuantum = 2) {
+    const fcfs = (typeof window !== 'undefined' && window.runFCFS) ? window.runFCFS(processes) : require('../algorithms/fcfs.js')(processes);
+    const sjf = (typeof window !== 'undefined' && window.runSJF) ? window.runSJF(processes) : require('../algorithms/sjf.js')(processes);
+    const prio = (typeof window !== 'undefined' && window.runPriority) ? window.runPriority(processes) : require('../algorithms/priority.js')(processes);
+    const rr = (typeof window !== 'undefined' && window.runRoundRobin) ? window.runRoundRobin(processes, timeQuantum) : require('../algorithms/round-robin.js')(processes, timeQuantum);
+    const hrn = (typeof window !== 'undefined' && window.runHRN) ? window.runHRN(processes) : require('../algorithms/hrn.js')(processes);
+
+    return [
+      { key: 'fcfs', name: 'FCFS (FIFO)', type: 'Non-Preemptive', special: 'Urutan Kedatangan', result: fcfs },
+      { key: 'sjf', name: 'SJF Non-Preemptive', type: 'Non-Preemptive', special: 'Burst Time Terkecil', result: sjf },
+      { key: 'priority', name: 'Priority Scheduling', type: 'Non-Preemptive', special: 'Angka Prioritas', result: prio },
+      { key: 'round-robin', name: `Round Robin (q=${timeQuantum})`, type: 'Preemptive', special: `Time Quantum = ${timeQuantum}`, result: rr },
+      { key: 'hrn', name: 'HRN', type: 'Non-Preemptive', special: 'Highest Response Ratio', result: hrn }
+    ];
+  },
+
+  /**
+   * Render seluruh halaman perbandingan algoritma
+   * @param {string|HTMLElement} container - Target container (#view-comparison)
+   * @param {Object} state - State aplikasi (AppState)
+   */
+  render(container, state) {
+    const el = typeof container === 'string' ? document.getElementById(container) : container;
+    if (!el) return;
+
+    // Pastikan minimal ada proses yang tersedia
+    let processes = state.processes;
+    if (!processes || processes.length === 0) {
+      processes = this.defaultBenchmarkData;
+      state.processes = JSON.parse(JSON.stringify(this.defaultBenchmarkData));
+    }
+    const tq = Math.max(1, parseInt(state.timeQuantum, 10) || 2);
+
+    // Jalankan seluruh 5 algoritma
+    const benchmarkResults = this.runAllBenchmarks(processes, tq);
+
+    // Cari nilai terbaik (terkecil) untuk masing-masing metrik
+    const minWT = Math.min(...benchmarkResults.map(b => b.result.averageWaitingTime));
+    const minTAT = Math.min(...benchmarkResults.map(b => b.result.averageTurnaroundTime));
+    const minRT = Math.min(...benchmarkResults.map(b => b.result.averageResponseTime));
+
+    const bestWTAlgo = benchmarkResults.filter(b => b.result.averageWaitingTime === minWT).map(b => b.name).join(', ');
+    const bestTATAlgo = benchmarkResults.filter(b => b.result.averageTurnaroundTime === minTAT).map(b => b.name).join(', ');
+    const bestRTAlgo = benchmarkResults.filter(b => b.result.averageResponseTime === minRT).map(b => b.name).join(', ');
+
+    el.innerHTML = `
+      <!-- Header Section -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[11px] font-semibold uppercase">
+              Benchmarking Engine
+            </span>
+            <span class="text-xs text-slate-400">• 5 Algoritma Unik</span>
+          </div>
+          <h2 class="text-xl md:text-2xl font-bold text-white mt-1">Algorithm Comparison</h2>
+          <p class="text-xs text-slate-400">Evaluasi performa FCFS, SJF, Priority, Round Robin, dan HRN pada dataset proses yang identik</p>
+        </div>
+
+        <!-- Tombol Aksi Cepat -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-compare-edit-data" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i data-lucide="edit" class="w-3.5 h-3.5 text-blue-400"></i>
+            <span>Edit Data Proses</span>
+          </button>
+          <button id="btn-compare-re-run" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow-lg shadow-blue-600/25 transition-all">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Jalankan Ulang Benchmark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dataset & Parameter Banner -->
+      <div class="dashboard-card p-4 bg-slate-900/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dataset Aktif yang Dibandingkan:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            ${processes.map(p => `
+              <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
+                <strong class="text-blue-400">${p.pid}</strong>
+                <span class="text-slate-400 text-[11px]">(AT:${p.arrivalTime}, BT:${p.burstTime}, Prio:${p.priority ?? 1})</span>
+              </span>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Parameter Time Quantum Control untuk Round Robin -->
+        <div class="flex items-center space-x-2 shrink-0 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+          <label for="compare-input-tq" class="text-xs font-semibold text-blue-300">Time Quantum (RR):</label>
+          <input 
+            type="number" 
+            id="compare-input-tq" 
+            min="1" 
+            step="1" 
+            value="${tq}" 
+            class="w-16 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
+          >
+          <button id="btn-update-tq" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-medium">Update</button>
+        </div>
+      </div>
+
+      <!-- Kartu Ringkasan Algoritma Terbaik (Highlight Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Best Waiting Time Card -->
+        <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-amber-500 relative overflow-hidden group">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center space-x-1.5">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              <span>Paling Minim Waktu Tunggu</span>
+            </span>
+            <span class="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-mono font-bold">AWT Terbaik</span>
+          </div>
+          <div>
+            <h4 class="text-base font-extrabold text-white group-hover:text-amber-400 transition-colors">${bestWTAlgo}</h4>
+            <p class="text-xs text-slate-400">Rata-rata Waktu Tunggu: <strong class="text-amber-400 font-mono text-sm">${minWT}</strong> unit waktu</p>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+            Algoritma ini paling efisien dalam mengurangi waktu tunggu proses di Ready Queue.
+          </div>
+        </div>
+
+        <!-- Best Turnaround Time Card -->
+        <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-emerald-500 relative overflow-hidden group">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Total Siklus Tercepat</span>
+            </span>
+            <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono font-bold">ATAT Terbaik</span>
+          </div>
+          <div>
+            <h4 class="text-base font-extrabold text-white group-hover:text-emerald-400 transition-colors">${bestTATAlgo}</h4>
+            <p class="text-xs text-slate-400">Rata-rata Turnaround Time: <strong class="text-emerald-400 font-mono text-sm">${minTAT}</strong> unit waktu</p>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+            Algoritma ini menyelesaikan seluruh siklus proses (dari tiba hingga selesai) paling cepat.
+          </div>
+        </div>
+
+        <!-- Best Response Time Card -->
+        <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-blue-500 relative overflow-hidden group">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-400 flex items-center space-x-1.5">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Paling Cepat Merespons</span>
+            </span>
+            <span class="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded font-mono font-bold">ART Terbaik</span>
+          </div>
+          <div>
+            <h4 class="text-base font-extrabold text-white group-hover:text-blue-400 transition-colors">${bestRTAlgo}</h4>
+            <p class="text-xs text-slate-400">Rata-rata Response Time: <strong class="text-blue-400 font-mono text-sm">${minRT}</strong> unit waktu</p>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+            Algoritma ini mengalokasikan CPU pertama kali kepada proses dengan penundaan paling minimal.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Perbandingan Komprehensif -->
+      <div class="dashboard-card p-5 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+            <i data-lucide="table" class="w-4 h-4 text-blue-400"></i>
+            <span>Tabel Perbandingan 5 Algoritma</span>
+          </h3>
+          <span class="text-[10px] text-slate-400 font-mono">Dataset Identik</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-slate-800/70 text-slate-400 font-semibold border-b border-slate-800 text-[11px]">
+                <th class="py-3 px-4">Algoritma</th>
+                <th class="py-3 px-3">Tipe Eksekusi</th>
+                <th class="py-3 px-3">Prinsip Penjadwalan</th>
+                <th class="py-3 px-3 text-amber-400 text-center">Avg Waiting Time (AWT)</th>
+                <th class="py-3 px-3 text-emerald-400 text-center">Avg Turnaround Time (ATAT)</th>
+                <th class="py-3 px-3 text-blue-400 text-center">Avg Response Time (ART)</th>
+                <th class="py-3 px-3 text-slate-300 text-center">Total Durasi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 text-slate-200 text-xs">
+              ${benchmarkResults.map(b => {
+                const isBestWT = b.result.averageWaitingTime === minWT;
+                const isBestTAT = b.result.averageTurnaroundTime === minTAT;
+                const isBestRT = b.result.averageResponseTime === minRT;
+
+                return `
+                  <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3 px-4 font-bold text-white flex items-center space-x-2">
+                      <span>${b.name}</span>
+                    </td>
+                    <td class="py-3 px-3">
+                      <span class="badge-pill ${b.type === 'Preemptive' ? 'bg-blue-950 text-blue-400 border border-blue-800/40' : 'bg-slate-800 text-slate-400 border border-slate-700/60'} text-[10px]">
+                        ${b.type}
+                      </span>
+                    </td>
+                    <td class="py-3 px-3 text-slate-400 text-[11px]">${b.special}</td>
+                    <td class="py-3 px-3 font-mono text-center ${isBestWT ? 'text-amber-400 font-bold bg-amber-500/10 rounded-lg' : 'text-slate-300'}">
+                      <span>${b.result.averageWaitingTime}</span>
+                      ${isBestWT ? '<span class="text-[9px] ml-1 bg-amber-500/20 text-amber-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
+                    </td>
+                    <td class="py-3 px-3 font-mono text-center ${isBestTAT ? 'text-emerald-400 font-bold bg-emerald-500/10 rounded-lg' : 'text-slate-300'}">
+                      <span>${b.result.averageTurnaroundTime}</span>
+                      ${isBestTAT ? '<span class="text-[9px] ml-1 bg-emerald-500/20 text-emerald-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
+                    </td>
+                    <td class="py-3 px-3 font-mono text-center ${isBestRT ? 'text-blue-400 font-bold bg-blue-500/10 rounded-lg' : 'text-slate-300'}">
+                      <span>${b.result.averageResponseTime}</span>
+                      ${isBestRT ? '<span class="text-[9px] ml-1 bg-blue-500/20 text-blue-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
+                    </td>
+                    <td class="py-3 px-3 font-mono text-center text-slate-400">${b.result.totalExecutionTime}u</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section Visualisasi Grafik Perbandingan -->
+      <div class="space-y-6">
+        <!-- Grafik Multi-Metrik Konsolidasi (Chart.js) -->
+        <div class="dashboard-card p-5 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i>
+                <span>Grafik Perbandingan Metrik (AWT, ATAT, ART)</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">Visualisasi bar chart komparatif untuk setiap algoritma penjadwalan</p>
+            </div>
+            <div class="flex items-center space-x-3 text-[11px] font-mono">
+              <span class="flex items-center space-x-1 text-amber-400"><span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span><span>Avg WT</span></span>
+              <span class="flex items-center space-x-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span><span>Avg TAT</span></span>
+              <span class="flex items-center space-x-1 text-blue-400"><span class="w-2.5 h-2.5 rounded bg-blue-500 inline-block"></span><span>Avg RT</span></span>
+            </div>
+          </div>
+          
+          <div class="relative h-72 w-full">
+            <canvas id="consolidated-comparison-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- 3 Grafik Spesifik Per Metrik -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Grafik 1: Average Waiting Time -->
+          <div class="dashboard-card p-4 space-y-3 border-t-2 border-t-amber-500">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider text-amber-400">Grafik Avg Waiting Time</h4>
+              <span class="text-[10px] text-slate-400 font-mono">Nilai lebih kecil = Lebih baik</span>
+            </div>
+            <div class="relative h-44 w-full">
+              <canvas id="chart-awt"></canvas>
+            </div>
+          </div>
+
+          <!-- Grafik 2: Average Turnaround Time -->
+          <div class="dashboard-card p-4 space-y-3 border-t-2 border-t-emerald-500">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider text-emerald-400">Grafik Avg Turnaround Time</h4>
+              <span class="text-[10px] text-slate-400 font-mono">Nilai lebih kecil = Lebih baik</span>
+            </div>
+            <div class="relative h-44 w-full">
+              <canvas id="chart-atat"></canvas>
+            </div>
+          </div>
+
+          <!-- Grafik 3: Average Response Time -->
+          <div class="dashboard-card p-4 space-y-3 border-t-2 border-t-blue-500">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider text-blue-400">Grafik Avg Response Time</h4>
+              <span class="text-[10px] text-slate-400 font-mono">Nilai lebih kecil = Lebih baik</span>
+            </div>
+            <div class="relative h-44 w-full">
+              <canvas id="chart-art"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Pasang Event Listeners pada Halaman Komparasi
+    this.attachEventListeners(el, state);
+
+    // Inisialisasi Grafik Chart.js
+    this.renderCharts(benchmarkResults);
+
+    // Refresh ikon Lucide
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  },
+
+  /**
+   * Menggambar grafik perbandingan menggunakan Chart.js (dengan fallback visual)
+   */
+  renderCharts(benchmarkResults) {
+    if (typeof Chart === 'undefined') {
+      console.warn('Library Chart.js tidak ditemukan, grafik dilewati.');
+      return;
+    }
+
+    // Bersihkan instance chart lama agar tidak overlap saat re-render
+    Object.values(this.chartInstances).forEach(chart => {
+      if (chart && typeof chart.destroy === 'function') chart.destroy();
+    });
+    this.chartInstances = {};
+
+    const labels = benchmarkResults.map(b => b.name);
+    const awtData = benchmarkResults.map(b => b.result.averageWaitingTime);
+    const atatData = benchmarkResults.map(b => b.result.averageTurnaroundTime);
+    const artData = benchmarkResults.map(b => b.result.averageResponseTime);
+
+    // Konfigurasi dasar tema dark mode untuk Chart.js
+    const commonChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#94A3B8', font: { family: 'Poppins', size: 11 } }
+        },
+        tooltip: {
+          backgroundColor: '#1E293B',
+          titleColor: '#F8FAFC',
+          bodyColor: '#94A3B8',
+          borderColor: '#334155',
+          borderWidth: 1,
+          padding: 10
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(51, 65, 85, 0.4)' },
+          ticks: { color: '#94A3B8', font: { family: 'Poppins', size: 10 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(51, 65, 85, 0.4)' },
+          ticks: { color: '#94A3B8', font: { family: 'Poppins', size: 10 } }
+        }
+      }
+    };
+
+    // 1. Chart Konsolidasi Multi-Metrik
+    const consolidatedCanvas = document.getElementById('consolidated-comparison-chart');
+    if (consolidatedCanvas) {
+      this.chartInstances.consolidated = new Chart(consolidatedCanvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Avg Waiting Time (AWT)',
+              data: awtData,
+              backgroundColor: 'rgba(245, 158, 11, 0.75)',
+              borderColor: '#F59E0B',
+              borderWidth: 1.5,
+              borderRadius: 6
+            },
+            {
+              label: 'Avg Turnaround Time (ATAT)',
+              data: atatData,
+              backgroundColor: 'rgba(16, 185, 129, 0.75)',
+              borderColor: '#10B981',
+              borderWidth: 1.5,
+              borderRadius: 6
+            },
+            {
+              label: 'Avg Response Time (ART)',
+              data: artData,
+              backgroundColor: 'rgba(59, 130, 246, 0.75)',
+              borderColor: '#3B82F6',
+              borderWidth: 1.5,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: commonChartOptions
+      });
+    }
+
+    // 2. Chart Spesifik AWT
+    const awtCanvas = document.getElementById('chart-awt');
+    if (awtCanvas) {
+      this.chartInstances.awt = new Chart(awtCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['FCFS', 'SJF', 'Priority', 'RR', 'HRN'],
+          datasets: [{
+            label: 'AWT',
+            data: awtData,
+            backgroundColor: '#F59E0BDD',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          ...commonChartOptions,
+          plugins: { ...commonChartOptions.plugins, legend: { display: false } }
+        }
+      });
+    }
+
+    // 3. Chart Spesifik ATAT
+    const atatCanvas = document.getElementById('chart-atat');
+    if (atatCanvas) {
+      this.chartInstances.atat = new Chart(atatCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['FCFS', 'SJF', 'Priority', 'RR', 'HRN'],
+          datasets: [{
+            label: 'ATAT',
+            data: atatData,
+            backgroundColor: '#10B981DD',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          ...commonChartOptions,
+          plugins: { ...commonChartOptions.plugins, legend: { display: false } }
+        }
+      });
+    }
+
+    // 4. Chart Spesifik ART
+    const artCanvas = document.getElementById('chart-art');
+    if (artCanvas) {
+      this.chartInstances.art = new Chart(artCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['FCFS', 'SJF', 'Priority', 'RR', 'HRN'],
+          datasets: [{
+            label: 'ART',
+            data: artData,
+            backgroundColor: '#3B82F6DD',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          ...commonChartOptions,
+          plugins: { ...commonChartOptions.plugins, legend: { display: false } }
+        }
+      });
+    }
+  },
+
+  /**
+   * Setup event listeners interaktif pada halaman komparasi
+   */
+  attachEventListeners(container, state) {
+    const self = this;
+
+    // Tombol Edit Data: Pindah ke Workspace Simulasi
+    const btnEdit = container.querySelector('#btn-compare-edit-data');
+    if (btnEdit) {
+      btnEdit.addEventListener('click', () => {
+        if (typeof window.switchView === 'function') {
+          window.switchView('simulation');
+        }
+      });
+    }
+
+    // Tombol Jalankan Ulang Benchmark
+    const btnReRun = container.querySelector('#btn-compare-re-run');
+    if (btnReRun) {
+      btnReRun.addEventListener('click', () => {
+        self.render(container, state);
+      });
+    }
+
+    // Update Time Quantum khusus Round Robin
+    const btnUpdateTQ = container.querySelector('#btn-update-tq');
+    const inputTQ = container.querySelector('#compare-input-tq');
+    if (btnUpdateTQ && inputTQ) {
+      btnUpdateTQ.addEventListener('click', () => {
+        const val = parseInt(inputTQ.value, 10);
+        if (!isNaN(val) && val > 0) {
+          state.timeQuantum = val;
+          self.render(container, state);
+        }
+      });
+    }
+  }
+};
+
+// Ekspor untuk environment Node.js testing dan browser window
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = ComparisonChartComponent;
+}
+if (typeof window !== 'undefined') {
+  window.ComparisonChartComponent = ComparisonChartComponent;
+}
