@@ -378,6 +378,7 @@ export const ProcessTableComponent = {
           priority: nextNum
         });
         if (state.simulationResult) state.isResultStale = true;
+        WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
         self.clearAlert(container);
       });
@@ -390,6 +391,7 @@ export const ProcessTableComponent = {
         state.processes = JSON.parse(JSON.stringify(self.sampleData));
         state.timeQuantum = 2;
         if (state.simulationResult) state.isResultStale = true;
+        WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
         self.showAlert(container, 'success', [
           'Data contoh berhasil dimuat (P1: AT 0, BT 5; P2: AT 1, BT 3; P3: AT 2, BT 4).'
@@ -407,6 +409,10 @@ export const ProcessTableComponent = {
         state.timeQuantum = 2;
         state.simulationResult = null;
         state.isResultStale = false;
+        WorkspaceStorage.saveWorkspace(state);
+        if (typeof window !== 'undefined' && window.location.hash.startsWith('#sim=')) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
 
         // Reset dan bersihkan hasil visualisasi lama
         TimelinePlayerComponent.destroy('gantt-chart-container');
@@ -433,6 +439,7 @@ export const ProcessTableComponent = {
       btnRandom.addEventListener('click', () => {
         state.processes = generateRandomProcesses(Math.max(3, Math.min(6, state.processes.length || 4)));
         if (state.simulationResult) state.isResultStale = true;
+        WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
         self.showAlert(container, 'info', [`Dataset acak (${state.processes.length} proses) berhasil dibuat. Klik Hitung Simulasi untuk melihat hasilnya.`]);
       });
@@ -447,6 +454,7 @@ export const ProcessTableComponent = {
         state.processes = JSON.parse(JSON.stringify(preset.processes));
         if (preset.timeQuantum) state.timeQuantum = preset.timeQuantum;
         if (state.simulationResult) state.isResultStale = true;
+        WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
         self.showAlert(container, 'success', [`Preset "${preset.label}" dimuat (${preset.processes.length} proses). Rekomendasi: uji pada ${preset.recommendedAlgo.toUpperCase()}.`]);
       });

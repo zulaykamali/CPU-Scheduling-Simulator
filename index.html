@@ -539,10 +539,15 @@
       </div>
 
       <!-- Prepared Layout Structure for Components -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Column: Input Process Form Container -->
-        <div id="process-input-container" class="lg:col-span-5 dashboard-card p-5 space-y-4">
-          <!-- Rendered dynamically by ProcessTableComponent -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Input Process Form + Ringkasan Algoritma Aktif -->
+        <div class="lg:col-span-5 space-y-6">
+          <div id="process-input-container" class="dashboard-card p-5 space-y-4">
+            <!-- Rendered dynamically by ProcessTableComponent -->
+          </div>
+          <div id="algo-guide-container" class="dashboard-card p-5 space-y-3">
+            <!-- Rendered dynamically by renderAlgoGuide() -->
+          </div>
         </div>
 
         <!-- Right Column: Gantt Chart & Results Container -->

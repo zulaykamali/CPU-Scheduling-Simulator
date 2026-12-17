@@ -5,6 +5,7 @@
  */
 
 import { refreshIcons } from './utils/helpers.js';
+import { getAlgorithmMeta } from './data/algorithms-meta.js';
 import { WorkspaceStorage } from './utils/workspace-storage.js';
 import { ProcessTableComponent } from './components/process-table.js';
 import { GanttChartComponent } from './components/gantt-chart.js';
@@ -139,8 +140,9 @@ export function selectAlgorithm(algoKey) {
     }
   });
 
-  // Re-render form input proses agar kolom kondisional (Priority / Time Quantum) otomatis menyesuaikan
+  // Re-render form input proses & panduan ringkas algoritma aktif
   ProcessTableComponent.render('process-input-container', AppState);
+  renderAlgoGuide('algo-guide-container', algoKey);
 
   // Sinkronkan panel hasil di sebelah kanan
   if (AppState.simulationResult && AppState.simulationResult.algorithm === algoKey) {
@@ -270,7 +272,62 @@ function setupEventDelegation() {
       switchView('comparison');
       return;
     }
+
+    // 8. Tombol "Pelajari Materi Lengkap" dari kartu panduan cepat algoritma di Simulation Workspace
+    const learnModBtn = e.target.closest('[data-learn-module]');
+    if (learnModBtn) {
+      e.preventDefault();
+      const modId = learnModBtn.getAttribute('data-learn-module');
+      if (modId) {
+        LearningHubComponent.internalState.subView = 'materials';
+        LearningHubComponent.internalState.activeModuleId = modId;
+        switchView('learning');
+      }
+      return;
+    }
   });
+}
+
+/**
+ * Merender kartu panduan ringkas algoritma aktif di Simulation Workspace
+ */
+export function renderAlgoGuide(containerId, algoKey) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const meta = getAlgorithmMeta(algoKey);
+  const isPreemptive = meta.type === 'Preemptive';
+
+  el.innerHTML = `
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="book-open" class="w-4 h-4 text-blue-400"></i>
+        <h3 class="text-xs font-bold text-white uppercase tracking-wider">Panduan Cepat: ${meta.shortName}</h3>
+      </div>
+      <span class="badge-pill ${isPreemptive ? 'bg-blue-950 text-blue-400 border border-blue-800/50' : 'bg-slate-800 text-slate-300 border border-slate-700'} text-[10px]">
+        ${meta.type}
+      </span>
+    </div>
+    <p class="text-xs text-slate-300 leading-relaxed">${meta.summary}</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+      <div class="p-2.5 rounded-lg bg-emerald-950/20 border border-emerald-800/30 space-y-1">
+        <span class="font-bold text-emerald-400 block text-[10px] uppercase">Kelebihan</span>
+        <ul class="space-y-1 text-slate-300">
+          ${meta.pros.map(p => `<li class="flex items-start space-x-1"><span class="text-emerald-400">•</span><span>${p}</span></li>`).join('')}
+        </ul>
+      </div>
+      <div class="p-2.5 rounded-lg bg-rose-950/20 border border-rose-800/30 space-y-1">
+        <span class="font-bold text-rose-400 block text-[10px] uppercase">Kekurangan</span>
+        <ul class="space-y-1 text-slate-300">
+          ${meta.cons.map(c => `<li class="flex items-start space-x-1"><span class="text-rose-400">•</span><span>${c}</span></li>`).join('')}
+        </ul>
+      </div>
+    </div>
+    <button data-learn-module="${meta.moduleId}" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all">
+      <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+      <span>Buka Materi Lengkap di Media Pembelajaran</span>
+    </button>
+  `;
+  refreshIcons();
 }
 
 /**
