@@ -7,6 +7,7 @@
 
 import { buildTimelineSnapshots } from '../utils/timeline-snapshots.js';
 import { GanttChartComponent } from './gantt-chart.js';
+import { VisualExport } from '../utils/export-visual.js';
 import { refreshIcons } from '../utils/helpers.js';
 
 export const TimelinePlayerComponent = {
@@ -125,7 +126,15 @@ export const TimelinePlayerComponent = {
           </div>
         </div>
 
-        <div class="flex items-center space-x-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-player-export="svg" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1" title="Unduh Gantt Chart sebagai SVG">
+            <i data-lucide="image" class="w-3 h-3 text-cyan-400"></i>
+            <span>SVG</span>
+          </button>
+          <button data-player-export="png" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1" title="Unduh Gantt Chart sebagai PNG">
+            <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
+            <span>PNG</span>
+          </button>
           <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${badge.cls}">
             ${badge.label}
           </span>
@@ -315,6 +324,26 @@ export const TimelinePlayerComponent = {
           this.startPlayback(state);
         } else {
           this.renderUI(state);
+        }
+      });
+    });
+
+    el.querySelectorAll('[data-player-export]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const format = btn.getAttribute('data-player-export');
+        const slug = String(state.result.algorithm || 'gantt').toLowerCase();
+        const { svg, width, height } = VisualExport.generateGanttSVG(
+          state.result.ganttChart,
+          state.result.totalExecutionTime,
+          {
+            title: `Gantt Chart — ${state.result.algorithmName}`,
+            getColor: (pid) => GanttChartComponent.getColor(pid)
+          }
+        );
+        if (format === 'svg') {
+          VisualExport.downloadSVG(`gantt-${slug}.svg`, svg);
+        } else if (format === 'png') {
+          VisualExport.downloadPNGFromSVG(`gantt-${slug}.png`, svg, width, height);
         }
       });
     });

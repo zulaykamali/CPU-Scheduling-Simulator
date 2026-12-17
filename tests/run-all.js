@@ -14,6 +14,7 @@ import { runAlgorithmByKey } from '../src/data/algorithms-meta.js';
 import { InputValidation } from '../src/utils/validation.js';
 import { MetricCalculations } from '../src/utils/calculations.js';
 import { CSVUtils } from '../src/utils/csv.js';
+import { VisualExport } from '../src/utils/export-visual.js';
 import { buildTimelineSnapshots } from '../src/utils/timeline-snapshots.js';
 import { LearningProgress } from '../src/utils/learning-progress.js';
 import { LearningMaterials } from '../src/data/learning-materials.js';
@@ -281,6 +282,23 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   }
   assert(verifiedCount >= 7, 'Minimal 7 soal perhitungan kuis terverifikasi engine');
   console.log(`✔ Test 12: Verifikasi ${verifiedCount} Soal Kuis terhadap Engine Algoritma LULUS 100%`);
+}
+
+// 13. Visual Export SVG Generator
+{
+  const srtf = runSRTF([
+    { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 2, burstTime: 2 }
+  ]);
+  const exported = VisualExport.generateGanttSVG(srtf.ganttChart, srtf.totalExecutionTime, {
+    title: 'Test SRTF SVG'
+  });
+  assert(exported.svg.includes('<svg'));
+  assert(exported.svg.includes('Test SRTF SVG'));
+  assert(exported.svg.includes('P1'));
+  assert(exported.svg.includes('P2'));
+  assert(exported.width >= 480);
+  console.log('✔ Test 13: Visual Export SVG Generator LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

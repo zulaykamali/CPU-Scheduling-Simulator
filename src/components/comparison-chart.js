@@ -6,6 +6,7 @@
 
 import { ALGORITHMS_META } from '../data/algorithms-meta.js';
 import { InputValidation } from '../utils/validation.js';
+import { VisualExport } from '../utils/export-visual.js';
 import { refreshIcons } from '../utils/helpers.js';
 
 export const ComparisonChartComponent = {
@@ -294,10 +295,14 @@ export const ComparisonChartComponent = {
               </h3>
               <p class="text-[11px] text-slate-400">Visualisasi bar chart komparatif untuk setiap algoritma penjadwalan</p>
             </div>
-            <div class="flex items-center space-x-3 text-[11px] font-mono">
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
               <span class="flex items-center space-x-1 text-amber-400"><span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span><span>Avg WT</span></span>
               <span class="flex items-center space-x-1 text-emerald-400"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span><span>Avg TAT</span></span>
               <span class="flex items-center space-x-1 text-blue-400"><span class="w-2.5 h-2.5 rounded bg-blue-500 inline-block"></span><span>Avg RT</span></span>
+              <button id="btn-export-comparison-png" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-sans text-[10px] font-semibold inline-flex items-center space-x-1">
+                <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
+                <span>Ekspor Grafik PNG</span>
+              </button>
             </div>
           </div>
           
@@ -541,6 +546,15 @@ export const ComparisonChartComponent = {
           state.timeQuantum = val;
           self.render(container, state, callbacks);
         }
+      });
+    }
+
+    // Ekspor Grafik Konsolidasi ke PNG
+    const btnExportPng = container.querySelector('#btn-export-comparison-png');
+    if (btnExportPng) {
+      btnExportPng.addEventListener('click', () => {
+        const canvas = container.querySelector('#consolidated-comparison-chart');
+        VisualExport.downloadCanvasPNG('comparison-chart.png', canvas);
       });
     }
   }
