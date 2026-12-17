@@ -552,6 +552,8 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert(html.includes('id="top-navbar"'), 'Top navigation bar harus tersedia');
   assert(html.includes('id="mobile-menu-btn"'), 'Tombol hamburger menu mobile harus tersedia');
   assert(html.includes('id="mobile-nav-drawer"'), 'Drawer menu navigasi mobile harus tersedia');
+  assert(html.includes('id="group-identity-section"'), 'Bagian identitas Kelompok 3 harus tersedia');
+  assert(html.includes('4253250057') && html.includes('4253250001') && html.includes('4251250014') && html.includes('4253250029'));
   assert(html.includes('id="sim-output-tabs"'), 'Output sub-tabs simulasi harus tersedia');
   assert(html.includes('data-sim-tab="results"'));
   assert(html.includes('data-sim-tab="steps"'));
