@@ -144,6 +144,7 @@ export const ProcessTableComponent = {
             <span>Impor / Ekspor CSV</span>
           </span>
           <div class="flex items-center space-x-1.5">
+            <button id="btn-csv-ai-prompt" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-medium border border-slate-700" title="Salin prompt AI untuk konversi tabel soal menjadi CSV">Salin Prompt AI</button>
             <button id="btn-csv-template" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-slate-700">Template</button>
             <button id="btn-csv-export-input" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[10px] font-medium border border-slate-700">Ekspor Data</button>
           </div>
@@ -430,6 +431,25 @@ export const ProcessTableComponent = {
       btnCsvTemplate.addEventListener('click', () => {
         const isPriority = getAlgorithmMeta(state.selectedAlgorithm).requiresPriority;
         CSVUtils.downloadCSV('processqueue-template.csv', CSVUtils.getTemplateCSV(isPriority));
+      });
+    }
+
+    const btnCsvAiPrompt = container.querySelector('#btn-csv-ai-prompt');
+    if (btnCsvAiPrompt) {
+      btnCsvAiPrompt.addEventListener('click', async () => {
+        const meta = getAlgorithmMeta(state.selectedAlgorithm);
+        const promptText = CSVUtils.buildAIPrompt(meta.name, meta.requiresPriority);
+        try {
+          if (navigator?.clipboard?.writeText) {
+            await navigator.clipboard.writeText(promptText);
+            btnCsvAiPrompt.textContent = 'Tersalin!';
+            setTimeout(() => { btnCsvAiPrompt.textContent = 'Salin Prompt AI'; }, 1800);
+          } else {
+            self.showAlert(container, 'info', [promptText]);
+          }
+        } catch {
+          self.showAlert(container, 'info', [promptText]);
+        }
       });
     }
 

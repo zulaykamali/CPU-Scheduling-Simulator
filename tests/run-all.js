@@ -245,6 +245,12 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   const dupCsv = CSVUtils.parseProcessCSV('pid,arrival,burst\nP1,0,5\nP1,1,3\n', false);
   assert.strictEqual(dupCsv.ok, false);
 
+  const aiPromptPrio = CSVUtils.buildAIPrompt('Priority Scheduling (P)', true);
+  assert(aiPromptPrio.includes('pid,arrival,burst,priority'));
+  const aiPromptNoPrio = CSVUtils.buildAIPrompt('FCFS (FIFO)', false);
+  assert(aiPromptNoPrio.includes('pid,arrival,burst'));
+  assert(!aiPromptNoPrio.includes('pid,arrival,burst,priority'));
+
   const rrProcs = [
     { pid: 'P1', arrivalTime: 0, burstTime: 5 },
     { pid: 'P2', arrivalTime: 1, burstTime: 3 },

@@ -159,6 +159,26 @@ export const CSVUtils = {
   },
 
   /**
+   * Menghasilkan prompt siap pakai bagi pengguna untuk meminta AI mengonversi tabel soal (PDF/gambar/teks) menjadi CSV
+   */
+  buildAIPrompt(algorithmName = 'CPU Scheduling', includePriority = false) {
+    const example = this.getTemplateCSV(includePriority).trim();
+    const cols = includePriority ? 'pid,arrival,burst,priority' : 'pid,arrival,burst';
+    const prioNote = includePriority
+      ? '\n- priority: bilangan bulat >= 1 (angka lebih kecil = prioritas lebih tinggi)'
+      : '\nJangan sertakan kolom priority karena algoritma ini tidak menggunakan prioritas.';
+
+    return `Ubah data proses yang saya berikan menjadi tabel CSV untuk CPU Scheduling Simulator.\n` +
+      `Algoritma yang dipilih: ${algorithmName}.\n` +
+      `Gunakan kolom persis: ${cols}\n` +
+      `- pid: nama proses unik (misal P1, P2, P3)\n` +
+      `- arrival: waktu kedatangan (bilangan bulat >= 0)\n` +
+      `- burst: lama eksekusi CPU (bilangan bulat > 0)${prioNote}\n` +
+      `Contoh format:\n${example}\n\n` +
+      `Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`;
+  },
+
+  /**
    * Memicu unduhan file CSV di browser
    */
   downloadCSV(filename, content) {
