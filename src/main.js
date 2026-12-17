@@ -129,8 +129,10 @@ export function switchView(viewId) {
  * Memilih algoritma aktif pada ruang kerja simulasi
  * @param {string} algoKey - 'fcfs' | 'sjf' | 'priority' | 'round-robin' | 'hrn'
  */
-export function selectAlgorithm(algoKey) {
+export function selectAlgorithm(algoKey, options = {}) {
   if (!algoKey) return;
+  const hadActiveResult = Boolean(AppState.simulationResult);
+  const changedAlgo = AppState.selectedAlgorithm !== algoKey;
   AppState.selectedAlgorithm = algoKey;
   WorkspaceStorage.saveWorkspace(AppState);
 
@@ -150,6 +152,14 @@ export function selectAlgorithm(algoKey) {
   // Re-render form input proses & panduan ringkas algoritma aktif
   ProcessTableComponent.render('process-input-container', AppState);
   renderAlgoGuide('algo-guide-container', algoKey);
+
+  // Jika pengguna sedang melihat hasil simulasi lalu berpindah algoritma (atau datang dari Comparison), hitung otomatis
+  const inputContainer = document.getElementById('process-input-container');
+  const shouldAutoRun = options.autoRun === true || (hadActiveResult && changedAlgo && options.autoRun !== false);
+  if (shouldAutoRun && inputContainer) {
+    ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
+    return;
+  }
 
   // Sinkronkan panel hasil di sebelah kanan
   if (AppState.simulationResult && AppState.simulationResult.algorithm === algoKey) {
@@ -236,14 +246,15 @@ function setupEventDelegation() {
       return;
     }
 
-    // 2. Klik tombol shortcut algoritma (data-algo pada dashboard, sidebar, atau media pembelajaran)
+    // 2. Klik tombol shortcut algoritma (data-algo pada dashboard, sidebar, atau halaman komparasi)
     const algoBtn = e.target.closest('[data-algo]');
     if (algoBtn) {
       e.preventDefault();
       const algo = algoBtn.getAttribute('data-algo');
       if (algo) {
-        selectAlgorithm(algo);
+        const fromComparison = AppState.currentView === 'comparison';
         switchView('simulation');
+        selectAlgorithm(algo, { autoRun: fromComparison || Boolean(AppState.simulationResult) });
       }
       return;
     }

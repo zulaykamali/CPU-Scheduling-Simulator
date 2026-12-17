@@ -10,7 +10,7 @@ import { runPriority } from '../src/algorithms/priority.js';
 import { runPriorityPreemptive } from '../src/algorithms/priority-preemptive.js';
 import { runRoundRobin } from '../src/algorithms/round-robin.js';
 import { runHRN } from '../src/algorithms/hrn.js';
-import { runAlgorithmByKey } from '../src/data/algorithms-meta.js';
+import { ALGORITHMS_META, runAlgorithmByKey } from '../src/data/algorithms-meta.js';
 import { InputValidation } from '../src/utils/validation.js';
 import { MetricCalculations } from '../src/utils/calculations.js';
 import { CSVUtils } from '../src/utils/csv.js';
@@ -518,6 +518,27 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert.strictEqual(badPrio.isValid, false);
   assert(!badPrio.errors[0].includes('angka lebih kecil = prioritas lebih tinggi'));
   console.log('✔ Test 24: Sanitasi Escaping HTML & Pesan Validasi Prioritas LULUS 100%');
+}
+
+// 25. Invarian Formula Inspector & Metadata untuk Seluruh 7 Algoritma
+{
+  const sample = ComparisonChartComponent.defaultBenchmarkData;
+  ALGORITHMS_META.forEach(meta => {
+    const res = runAlgorithmByKey(meta.key, sample, 2, { priorityOrder: 'asc' });
+    assert.strictEqual(res.processResults.length, sample.length);
+    res.processResults.forEach((row, idx) => {
+      assert(Number.isFinite(row.firstStartTime), `${meta.key} kehilangan firstStartTime pada ${row.pid}`);
+      const tatInfo = ResultTableComponent.getFormulaInfo(res, idx, 'turnaroundTime');
+      const wtInfo = ResultTableComponent.getFormulaInfo(res, idx, 'waitingTime');
+      const rtInfo = ResultTableComponent.getFormulaInfo(res, idx, 'responseTime');
+      assert(tatInfo && tatInfo.substitution.includes(`= ${row.turnaroundTime}`));
+      assert(wtInfo && wtInfo.substitution.includes(`= ${row.waitingTime}`));
+      assert(rtInfo && rtInfo.substitution.includes(`= ${row.responseTime}`));
+    });
+    const avgWt = ResultTableComponent.getFormulaInfo(res, 'avg', 'waitingTime');
+    assert(avgWt && avgWt.substitution.includes(`= ${res.averageWaitingTime}`));
+  });
+  console.log('✔ Test 25: Invarian Formula Inspector 7 Algoritma LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');
