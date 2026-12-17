@@ -182,6 +182,12 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
     stats
   );
   assert(dashboardHtml.includes('Progress Belajar Anda'));
+  const tipsHtml = LearningHubComponent.renderTipsView();
+  assert(tipsHtml.includes('Tips &amp; Trik Pengerjaan Soal CPU Scheduling'));
+  LearningHubComponent.internalState.quizDifficulty = 'Lanjutan';
+  const lanjutanQuiz = LearningHubComponent.getFilteredQuizQuestions();
+  assert(lanjutanQuiz.length >= 2 && lanjutanQuiz.every(q => q.difficulty === 'Lanjutan'));
+  LearningHubComponent.internalState.quizDifficulty = 'Semua';
   delete globalThis.localStorage;
   console.log('✔ Test 9: Media Pembelajaran (7 Modul A-G) & Progress LocalStorage LULUS 100%');
 }

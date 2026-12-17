@@ -23,6 +23,7 @@ export const LearningHubComponent = {
     quizAnswers: {},
     quizSubmitted: false,
     quizFilter: 'Semua',
+    quizDifficulty: 'Semua',
     stepAlgoKey: 'round-robin',
     stepUseAppData: false,
     stepQuantum: 2
@@ -878,11 +879,18 @@ export const LearningHubComponent = {
   /**
    * 4. LATIHAN SOAL / KUIS INTERAKTIF (Tahap 4)
    */
+  getFilteredQuizQuestions() {
+    return QUIZ_QUESTIONS.filter(q => {
+      const catOk = this.internalState.quizFilter === 'Semua' || q.category === this.internalState.quizFilter;
+      const diffOk = this.internalState.quizDifficulty === 'Semua' || q.difficulty === this.internalState.quizDifficulty;
+      return catOk && diffOk;
+    });
+  },
+
   renderQuizView(progress) {
     const categories = ['Semua', ...Array.from(new Set(QUIZ_QUESTIONS.map(q => q.category)))];
-    const filtered = this.internalState.quizFilter === 'Semua'
-      ? QUIZ_QUESTIONS
-      : QUIZ_QUESTIONS.filter(q => q.category === this.internalState.quizFilter);
+    const difficulties = ['Semua', 'Dasar', 'Menengah', 'Lanjutan'];
+    const filtered = this.getFilteredQuizQuestions();
 
     const answeredCount = filtered.filter(q => this.internalState.quizAnswers[q.id] !== undefined).length;
     const correctCount = this.internalState.quizSubmitted
@@ -901,14 +909,26 @@ export const LearningHubComponent = {
             <p class="text-xs text-slate-400 mt-1">Pilih jawaban terbaik untuk setiap soal. Skor dan pembahasan lengkap langsung muncul setelah dikoreksi.</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            ${categories.map(cat => `
-              <button data-quiz-filter="${cat}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
-                this.internalState.quizFilter === cat
-                  ? 'bg-emerald-600 text-white border-emerald-500'
-                  : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'
-              }">${cat}</button>
-            `).join('')}
+          <div class="flex flex-col items-end gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${categories.map(cat => `
+                <button data-quiz-filter="${cat}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                  this.internalState.quizFilter === cat
+                    ? 'bg-emerald-600 text-white border-emerald-500'
+                    : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'
+                }">${cat}</button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] text-slate-500 mr-1">Level:</span>
+              ${difficulties.map(diff => `
+                <button data-quiz-diff="${diff}" class="px-2 py-0.5 rounded-md text-[10px] font-medium border transition-all ${
+                  this.internalState.quizDifficulty === diff
+                    ? 'bg-blue-600 text-white border-blue-500'
+                    : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'
+                }">${diff}</button>
+              `).join('')}
+            </div>
           </div>
         </div>
 
@@ -926,6 +946,11 @@ export const LearningHubComponent = {
         ` : ''}
       </div>
 
+      ${filtered.length === 0 ? `
+        <div class="dashboard-card p-8 text-center text-xs text-slate-400">
+          Tidak ada soal untuk kombinasi filter <strong>${this.internalState.quizFilter}</strong> + <strong>${this.internalState.quizDifficulty}</strong>.
+        </div>
+      ` : `
       <div class="space-y-4">
         ${filtered.map((q, idx) => {
           const selected = this.internalState.quizAnswers[q.id];
@@ -960,8 +985,16 @@ export const LearningHubComponent = {
               </div>
 
               ${this.internalState.quizSubmitted ? `
-                <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-950/30 border-emerald-800/50 text-emerald-200' : 'bg-amber-950/30 border-amber-800/50 text-amber-200'} border text-xs space-y-1">
-                  <div class="font-bold">${isCorrect ? '✔ Jawaban Anda Benar' : `✘ Kurang Tepat — Jawaban benar: ${String.fromCharCode(65 + q.correctIndex)}`}</div>
+                <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-950/30 border-emerald-800/50 text-emerald-200' : 'bg-amber-950/30 border-amber-800/50 text-amber-200'} border text-xs space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold">${isCorrect ? '✔ Jawaban Anda Benar' : `✘ Kurang Tepat — Jawaban benar: ${String.fromCharCode(65 + q.correctIndex)}`}</span>
+                    ${q.verifyPreset ? `
+                      <button data-quiz-try="${q.id}" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all">
+                        <i data-lucide="play" class="w-3 h-3"></i>
+                        <span>Uji Kasus di Simulator</span>
+                      </button>
+                    ` : ''}
+                  </div>
                   <p class="text-[11px] leading-relaxed text-slate-300">${q.explanation}</p>
                 </div>
               ` : ''}
@@ -969,8 +1002,9 @@ export const LearningHubComponent = {
           `;
         }).join('')}
       </div>
+      `}
 
-      ${!this.internalState.quizSubmitted ? `
+      ${!this.internalState.quizSubmitted && filtered.length > 0 ? `
         <div class="flex items-center justify-between dashboard-card p-4">
           <span class="text-xs text-slate-400">Terjawab: <strong class="text-white font-mono">${answeredCount} / ${filtered.length}</strong> soal</span>
           <button id="btn-quiz-submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition-all">
@@ -1137,6 +1171,28 @@ export const LearningHubComponent = {
       });
     });
 
+    container.querySelectorAll('[data-quiz-diff]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        self.internalState.quizDifficulty = btn.getAttribute('data-quiz-diff') || 'Semua';
+        self.internalState.quizSubmitted = false;
+        self.render(container, appState, callbacks);
+      });
+    });
+
+    container.querySelectorAll('[data-quiz-try]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qId = btn.getAttribute('data-quiz-try');
+        const q = QUIZ_QUESTIONS.find(item => item.id === qId);
+        if (q?.verifyPreset && typeof callbacks.onTrySimulator === 'function') {
+          callbacks.onTrySimulator({
+            algorithm: q.verifyPreset.algorithm,
+            timeQuantum: q.verifyPreset.timeQuantum || 2,
+            processes: q.verifyPreset.processes
+          });
+        }
+      });
+    });
+
     container.querySelectorAll('[data-quiz-answer]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [qId, optIdx] = btn.getAttribute('data-quiz-answer').split(':');
@@ -1146,9 +1202,7 @@ export const LearningHubComponent = {
     });
 
     container.querySelector('#btn-quiz-submit')?.addEventListener('click', () => {
-      const filtered = self.internalState.quizFilter === 'Semua'
-        ? QUIZ_QUESTIONS
-        : QUIZ_QUESTIONS.filter(q => q.category === self.internalState.quizFilter);
+      const filtered = self.getFilteredQuizQuestions();
       const correctCount = filtered.filter(q => self.internalState.quizAnswers[q.id] === q.correctIndex).length;
       self.internalState.quizSubmitted = true;
       LearningProgress.recordQuizScore('all', correctCount, filtered.length);
