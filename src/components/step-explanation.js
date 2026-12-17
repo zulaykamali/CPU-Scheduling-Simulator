@@ -1,7 +1,8 @@
 /**
  * CPU Scheduling Simulator - Step-by-Step Explanation Component
- * Tanggung jawab: Menampilkan kronologi dan penalaran algoritma saat memilih proses untuk dieksekusi,
- * termasuk peristiwa CPU IDLE dan perhitungan waktu secara detail.
+ * Menampilkan kronologi dan penalaran algoritma saat memilih proses untuk dieksekusi,
+ * termasuk filter tipe event (Eksekusi/Preempt/IDLE), badge Ready Queue & Response Ratio,
+ * serta integrasi klik untuk menyinkronkan posisi TimelinePlayer.
  */
 
 import { refreshIcons } from '../utils/helpers.js';
@@ -12,8 +13,9 @@ export const StepExplanationComponent = {
    * @param {string|HTMLElement} container - Target container
    * @param {Array} steps - Array of step decision objects
    * @param {string} algorithmName - Nama algoritma
+   * @param {Object} options - { onSelectStep?: (step) => void, activeFilter?: string }
    */
-  render(container, steps = [], algorithmName = 'FCFS (FIFO)') {
+  render(container, steps = [], algorithmName = 'FCFS (FIFO)', options = {}) {
     const el = typeof container === 'string' ? document.getElementById(container) : container;
     if (!el) return;
 
@@ -22,9 +24,25 @@ export const StepExplanationComponent = {
       return;
     }
 
+    const activeFilter = options.activeFilter || 'ALL';
+    const hasIdle = steps.some(s => s.type === 'IDLE');
+    const hasPreempt = steps.some(s => s.type === 'PREEMPT');
+    const filteredSteps = activeFilter === 'ALL' ? steps : steps.filter(s => s.type === activeFilter);
+
+    const filterBtns = [
+      { key: 'ALL', label: `Semua (${steps.length})` },
+      { key: 'EXECUTE', label: `Eksekusi (${steps.filter(s => s.type === 'EXECUTE').length})` }
+    ];
+    if (hasPreempt) {
+      filterBtns.push({ key: 'PREEMPT', label: `Preempt (${steps.filter(s => s.type === 'PREEMPT').length})` });
+    }
+    if (hasIdle) {
+      filterBtns.push({ key: 'IDLE', label: `IDLE (${steps.filter(s => s.type === 'IDLE').length})` });
+    }
+
     el.innerHTML = `
       <!-- Header Step-by-Step -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
         <div class="flex items-center space-x-2">
           <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
             <i data-lucide="help-circle" class="w-4 h-4"></i>
@@ -34,33 +52,76 @@ export const StepExplanationComponent = {
             <p class="text-[11px] text-slate-400">Log Pengambilan Keputusan CPU • <span class="text-amber-400 font-semibold">${algorithmName}</span></p>
           </div>
         </div>
-        <span class="text-[10px] bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded font-mono">
-          ${steps.length} Langkah
-        </span>
+
+        <div class="flex flex-wrap items-center gap-1 text-[10px]">
+          ${filterBtns.map(b => `
+            <button data-step-filter="${b.key}" class="px-2 py-1 rounded-lg border font-mono transition-all ${
+              activeFilter === b.key
+                ? 'bg-amber-600/25 border-amber-500/60 text-amber-200 font-bold'
+                : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+            }">${b.label}</button>
+          `).join('')}
+        </div>
       </div>
 
       <!-- Timeline Langkah-langkah -->
       <div class="space-y-3 pt-2">
-        ${steps.map((step, idx) => {
+        ${filteredSteps.map((step) => {
           const isIdle = step.type === 'IDLE';
+          const isPreempt = step.type === 'PREEMPT';
+          const originalNum = step.stepNumber || (steps.indexOf(step) + 1);
+
+          const cardCls = isIdle
+            ? 'bg-slate-900/80 border-slate-700/80'
+            : isPreempt
+              ? 'bg-rose-950/15 border-rose-800/40'
+              : 'bg-slate-900/60 border-slate-800';
+
+          const badgeCls = isIdle
+            ? 'bg-slate-700 text-slate-300'
+            : isPreempt
+              ? 'bg-rose-600/20 text-rose-300 border border-rose-500/40'
+              : 'bg-blue-600/20 text-blue-400 border border-blue-500/30';
 
           return `
-            <div class="p-3.5 rounded-xl border ${isIdle ? 'bg-slate-900/80 border-slate-700/80' : 'bg-slate-900/60 border-slate-800'} space-y-2">
-              <div class="flex items-center justify-between">
+            <div 
+              data-step-card="${originalNum}"
+              class="p-3.5 rounded-xl border ${cardCls} space-y-2 transition-all ${typeof options.onSelectStep === 'function' ? 'cursor-pointer hover:border-blue-500/50' : ''}"
+              title="${typeof options.onSelectStep === 'function' ? 'Klik untuk menyinkronkan ke Timeline Player' : ''}"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center space-x-2">
-                  <span class="w-5 h-5 rounded-full ${isIdle ? 'bg-slate-700 text-slate-300' : 'bg-blue-600/20 text-blue-400 border border-blue-500/30'} flex items-center justify-center text-[10px] font-mono font-bold">
-                    ${idx + 1}
+                  <span class="w-5 h-5 rounded-full ${badgeCls} flex items-center justify-center text-[10px] font-mono font-bold">
+                    ${originalNum}
                   </span>
                   <span class="text-xs font-bold text-white">${step.title}</span>
                 </div>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded ${isIdle ? 'bg-slate-800 text-slate-400' : 'bg-blue-950 text-blue-400 border border-blue-800/40'}">
-                  t = ${step.time}
-                </span>
+                <div class="flex items-center space-x-1.5">
+                  ${step.responseRatio !== undefined ? `
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950/60 text-indigo-300 border border-indigo-700/40">
+                      RR=${step.responseRatio}
+                    </span>
+                  ` : ''}
+                  ${isPreempt ? `
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-700/40">
+                      Preempt
+                    </span>
+                  ` : ''}
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded ${isIdle ? 'bg-slate-800 text-slate-400' : 'bg-blue-950 text-blue-400 border border-blue-800/40'}">
+                    t = ${step.time}${step.end !== undefined ? `–${step.end}` : ''}
+                  </span>
+                </div>
               </div>
 
               <p class="text-xs text-slate-300 leading-relaxed pl-7">
                 ${step.description}
               </p>
+
+              ${step.readyQueueState ? `
+                <div class="pl-7 text-[10px] font-mono text-slate-400">
+                  Antrean Siap: <span class="text-slate-200">[${step.readyQueueState}]</span>
+                </div>
+              ` : ''}
 
               ${!isIdle && step.ct !== undefined ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-7 pt-1 font-mono text-[11px]">
@@ -87,6 +148,23 @@ export const StepExplanationComponent = {
         }).join('')}
       </div>
     `;
+
+    el.querySelectorAll('[data-step-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextFilter = btn.getAttribute('data-step-filter') || 'ALL';
+        this.render(el, steps, algorithmName, { ...options, activeFilter: nextFilter });
+      });
+    });
+
+    if (typeof options.onSelectStep === 'function') {
+      el.querySelectorAll('[data-step-card]').forEach(card => {
+        card.addEventListener('click', () => {
+          const num = Number(card.getAttribute('data-step-card'));
+          const stepObj = steps.find((s, i) => (s.stepNumber || i + 1) === num);
+          if (stepObj) options.onSelectStep(stepObj);
+        });
+      });
+    }
 
     refreshIcons();
   },

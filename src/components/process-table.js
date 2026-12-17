@@ -145,12 +145,16 @@ export const ProcessTableComponent = {
         </button>
       </div>
 
-      <!-- Preset Skenario Edukatif -->
+      <!-- Preset Skenario Edukatif & Sort AT -->
       <div class="flex items-center gap-2 pt-0.5">
         <select id="select-scenario-preset" aria-label="Pilih Preset Skenario Edukatif" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-blue-500">
           <option value="">-- Muat Preset Skenario Edukatif --</option>
           ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
         </select>
+        <button id="btn-sort-at" type="button" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-[11px] font-semibold flex items-center space-x-1 transition-all shrink-0" title="Urutkan tabel berdasarkan Arrival Time (AT) menaik">
+          <i data-lucide="arrow-up-narrow-wide" class="w-3.5 h-3.5 text-blue-400"></i>
+          <span>Urut AT</span>
+        </button>
         <button id="btn-load-sample" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg text-[11px] font-semibold flex items-center space-x-1 transition-all shrink-0" title="Muat Data Contoh PRD (P1, P2, P3)">
           <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
           <span>Contoh</span>
@@ -523,6 +527,28 @@ export const ProcessTableComponent = {
       });
     }
 
+    // Enter di input tabel menjalankan simulasi langsung
+    container.querySelectorAll('.input-proc-pid, .input-proc-at, .input-proc-bt, .input-proc-priority, #input-time-quantum').forEach(inp => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          self.handleRunSimulation(container, state);
+        }
+      });
+    });
+
+    // Tombol Urutkan berdasarkan Arrival Time
+    const btnSortAt = container.querySelector('#btn-sort-at');
+    if (btnSortAt) {
+      btnSortAt.addEventListener('click', () => {
+        state.processes.sort((a, b) => (Number(a.arrivalTime) || 0) - (Number(b.arrivalTime) || 0));
+        if (state.simulationResult) state.isResultStale = true;
+        WorkspaceStorage.saveWorkspace(state);
+        self.render(container, state);
+        self.showAlert(container, 'info', ['Baris proses diurutkan berdasarkan Arrival Time (AT) menaik.']);
+      });
+    }
+
     // 11. Tombol Bagikan Tautan Simulasi (#sim=...)
     const btnShare = container.querySelector('#btn-share-sim');
     if (btnShare) {
@@ -558,7 +584,11 @@ export const ProcessTableComponent = {
       title: 'Visualisasi Gantt Chart & Pemutar Simulasi'
     });
     ResultTableComponent.render('results-table-container', result);
-    StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
+    StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName, {
+      onSelectStep: (step) => {
+        TimelinePlayerComponent.seekToStepMatch('gantt-chart-container', step);
+      }
+    });
     this.showAlert(container, 'success', alertMessages);
   },
 

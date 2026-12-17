@@ -24,6 +24,30 @@ export const TimelinePlayerComponent = {
   },
 
   /**
+   * Melompat ke snapshot yang cocok dengan step tertentu (dari StepExplanationComponent)
+   */
+  seekToStepMatch(containerId, step) {
+    const state = this.instances.get(containerId);
+    if (!state || !step) return false;
+    this.stopPlayback(state);
+
+    const targetTime = step.start ?? step.time;
+    const isIdle = step.type === 'IDLE';
+    let idx = state.snapshots.findIndex(s =>
+      s.time === targetTime && (isIdle ? s.status === 'idle' : s.activePid === step.pid)
+    );
+    if (idx === -1) {
+      idx = state.snapshots.findIndex(s =>
+        !isIdle && s.activePid === step.pid && targetTime >= s.time && (s.endTime === undefined || targetTime < s.endTime)
+      );
+    }
+    if (idx === -1) return false;
+    state.stepIndex = idx;
+    this.renderUI(state);
+    return true;
+  },
+
+  /**
    * Render Timeline Player ke container target
    * @param {string|HTMLElement} container
    * @param {Array} processes

@@ -150,7 +150,11 @@ export function selectAlgorithm(algoKey) {
       title: 'Visualisasi Gantt Chart & Pemutar Simulasi'
     });
     ResultTableComponent.render('results-table-container', res);
-    StepExplanationComponent.render('step-explanation-container', res.steps, res.algorithmName);
+    StepExplanationComponent.render('step-explanation-container', res.steps, res.algorithmName, {
+      onSelectStep: (step) => {
+        TimelinePlayerComponent.seekToStepMatch('gantt-chart-container', step);
+      }
+    });
   } else {
     // Kosongkan hasil lama jika algoritma yang dipilih berbeda
     TimelinePlayerComponent.destroy('gantt-chart-container');
