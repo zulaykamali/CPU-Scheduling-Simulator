@@ -836,7 +836,9 @@ export const LearningHubComponent = {
               <i data-lucide="clipboard-check" class="w-5 h-5"></i>
               <span>Latihan Soal &amp; Evaluasi Pemahaman</span>
             </h3>
-            <p class="text-xs text-zinc-700 font-medium mt-1">Pilih jawaban terbaik untuk setiap soal. Skor dan pembahasan lengkap langsung muncul setelah dikoreksi.</p>
+            <p class="text-xs text-zinc-700 font-medium mt-1">
+              Menampilkan <strong class="font-mono text-zinc-950">${filtered.length}</strong> dari <strong class="font-mono text-zinc-950">${QUIZ_QUESTIONS.length}</strong> soal tersedia. Pilih jawaban terbaik untuk melihat koreksi dan pembahasan lengkap.
+            </p>
           </div>
 
           <div class="flex flex-col items-end gap-2">

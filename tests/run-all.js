@@ -288,8 +288,13 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
 
 // 12. Verifikasi Matematis Bank Soal Kuis terhadap Engine Algoritma
 {
+  assert(QUIZ_QUESTIONS.length >= 30, `Minimal 30 soal kuis tersedia (saat ini: ${QUIZ_QUESTIONS.length})`);
+  const seenIds = new Set();
   let verifiedCount = 0;
   for (const q of QUIZ_QUESTIONS) {
+    assert(!seenIds.has(q.id), `Duplikat ID soal kuis: ${q.id}`);
+    seenIds.add(q.id);
+    assert(q.correctIndex >= 0 && q.correctIndex < q.options.length, `correctIndex valid untuk ${q.id}`);
     if (!q.verifyPreset) continue;
     verifiedCount++;
     const p = q.verifyPreset;
@@ -311,8 +316,8 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
       assert.strictEqual(proc[p.expectedProcessField], p.expectedValue, `Quiz ${q.id} proc ${p.expectedProcessPid}`);
     }
   }
-  assert(verifiedCount >= 13, 'Minimal 13 soal perhitungan kuis terverifikasi engine');
-  console.log(`✔ Test 12: Verifikasi ${verifiedCount} Soal Kuis terhadap Engine Algoritma LULUS 100%`);
+  assert(verifiedCount >= 22, `Minimal 22 soal perhitungan kuis terverifikasi engine (saat ini: ${verifiedCount})`);
+  console.log(`✔ Test 12: Verifikasi ${verifiedCount} Soal Kuis (dari total ${QUIZ_QUESTIONS.length} soal) terhadap Engine Algoritma LULUS 100%`);
 }
 
 // 13. Visual Export SVG Generator
