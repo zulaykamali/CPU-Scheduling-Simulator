@@ -4,6 +4,7 @@
  * merender tabel komparasi metrik, ringkasan algoritma terbaik, dan visualisasi grafik performa (Chart.js / CSS Bar).
  */
 
+import Chart from 'chart.js/auto';
 import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { InputValidation } from '../utils/validation.js';
 import { VisualExport } from '../utils/export-visual.js';
