@@ -541,7 +541,7 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 25: Invarian Formula Inspector 7 Algoritma LULUS 100%');
 }
 
-// 26. Struktur Simulator-First Workspace & Output Sub-Tabs
+// 26. Struktur Landing Page Neubrutalism & Output Tabs Simulator
 {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert(html.includes('id="top-navbar"'), 'Top navigation bar harus tersedia');
@@ -549,8 +549,8 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert(html.includes('data-sim-tab="results"'));
   assert(html.includes('data-sim-tab="steps"'));
   assert(html.includes('data-sim-tab="guide"'));
-  assert(html.includes('<section id="view-simulation" class="view-panel flex-1'), 'Simulation workspace harus menjadi default view');
-  console.log('✔ Test 26: Struktur Simulator-First & Output Tabs LULUS 100%');
+  assert(html.includes('<main id="view-dashboard" class="view-panel flex-1'), 'Landing page (#view-dashboard) harus menjadi default view');
+  console.log('✔ Test 26: Struktur Landing Neubrutalism & Output Tabs LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

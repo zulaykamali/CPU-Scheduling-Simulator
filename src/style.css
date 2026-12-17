@@ -1,114 +1,170 @@
 /* ==========================================================================
-   CPU Scheduling Simulator - Stylesheet (Vite Entry)
-   Design System: Calm Carbon / Zinc Precision Workspace
-   Fonts: Plus Jakarta Sans + JetBrains Mono
+   CPU Scheduling Simulator - Neubrutalism Stylesheet (Vite Entry)
+   Design System: Warm Paper Canvas (#FAF7F0) + Crisp Ink Borders (#09090B) + Hard Offset Shadows
+   Fonts: Space Grotesk (Display), Plus Jakarta Sans (UI), JetBrains Mono (Telemetry)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-primary: #3B82F6;
-  --color-primary-hover: #2563EB;
-  --color-bg: #09090B;
-  --color-surface: #111114;
-  --color-surface-elevated: #18181B;
-  --color-border: #27272A;
-  --color-text-primary: #FAFAFA;
-  --color-text-secondary: #A1A1AA;
-  --color-text-muted: #71717A;
+  --nb-paper: #FAF7F0;
+  --nb-cream: #F3EFE4;
+  --nb-surface: #FFFFFF;
+  --nb-ink: #09090B;
+  --nb-muted: #52525B;
+  --nb-yellow: #FFE14D;
+  --nb-blue: #60A5FA;
+  --nb-mint: #4ADE80;
+  --nb-coral: #FB7185;
+  --nb-lavender: #C084FC;
 }
 
 @layer base {
   body {
-    background-color: var(--color-bg);
-    color: var(--color-text-primary);
+    background-color: var(--nb-paper);
+    background-image:
+      linear-gradient(to right, rgba(9, 9, 11, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(9, 9, 11, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--nb-ink);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     line-height: 1.5;
   }
 
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    color: var(--nb-ink);
+  }
+
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid rgba(59, 130, 246, 0.75);
+    outline: 2px solid #2563EB;
     outline-offset: 2px;
   }
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090B;
+  background: var(--nb-cream);
+  border-left: 1px solid #D4D4D8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272A;
-  border-radius: 9999px;
+  background: #09090B;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3F3F46;
+  background: #27272A;
 }
 
 .font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Restrained surface panel */
+/* Core Neubrutalist Card */
 .dashboard-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  background-color: var(--nb-surface);
+  border: 2px solid var(--nb-ink);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0px var(--nb-ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.dashboard-card:hover {
-  border-color: #3F3F46;
+/* Tactile Neubrutalist Interactive Button */
+.nb-btn {
+  border: 2px solid var(--nb-ink);
+  box-shadow: 3px 3px 0px var(--nb-ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
 }
 
-/* Top navigation items */
+.nb-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--nb-ink);
+}
+
+.nb-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--nb-ink);
+}
+
+/* Top Navigation Links */
 .nav-link {
-  color: #A1A1AA;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  color: #27272A;
+  border: 2px solid transparent;
+  transition: all 0.14s ease;
   cursor: pointer;
 }
 
 .nav-link:hover:not(.active) {
-  color: #FAFAFA;
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: #FFFFFF;
+  border-color: var(--nb-ink);
+  color: var(--nb-ink);
 }
 
 .nav-link.active {
-  background-color: #27272A !important;
-  color: #FAFAFA !important;
-  font-weight: 600 !important;
+  background-color: var(--nb-yellow) !important;
+  color: var(--nb-ink) !important;
+  border: 2px solid var(--nb-ink) !important;
+  box-shadow: 2px 2px 0px var(--nb-ink) !important;
+  font-weight: 700 !important;
 }
 
 .nav-link.active i,
 .nav-link.active svg {
-  color: #60A5FA !important;
+  color: var(--nb-ink) !important;
+}
+
+/* Algorithm Tabs & Sub-Tabs */
+.algo-tab {
+  border: 2px solid transparent;
+  transition: all 0.12s ease;
+}
+
+.algo-tab:hover:not(.active) {
+  background-color: #FFFFFF;
+  border-color: var(--nb-ink);
+  color: var(--nb-ink);
 }
 
 .algo-tab.active {
-  background-color: #2563EB;
-  color: #FFFFFF;
+  background-color: var(--nb-yellow) !important;
+  color: var(--nb-ink) !important;
+  border: 2px solid var(--nb-ink) !important;
+  box-shadow: 2px 2px 0px var(--nb-ink) !important;
+  font-weight: 700 !important;
 }
 
-/* Subtle transition */
+.sim-output-tab {
+  border: 2px solid transparent;
+}
+
+.sim-output-tab.active-tab {
+  background-color: var(--nb-yellow);
+  color: var(--nb-ink);
+  border-color: var(--nb-ink);
+  box-shadow: 2px 2px 0px var(--nb-ink);
+  font-weight: 700;
+}
+
+/* Animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -117,17 +173,18 @@
 }
 
 .fade-in {
-  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .badge-pill {
   display: inline-flex;
   align-items: center;
   padding: 0.18rem 0.55rem;
-  border-radius: 9999px;
+  border-radius: 6px;
+  border: 1.5px solid var(--nb-ink);
   font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.015em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 /* Print / Save-as-PDF Stylesheet */
@@ -147,19 +204,9 @@
   body,
   .dashboard-card {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #09090b !important;
     box-shadow: none !important;
-    border-color: #cbd5e1 !important;
-  }
-
-  .text-white,
-  .text-slate-200,
-  .text-slate-300,
-  .text-slate-400,
-  .text-zinc-100,
-  .text-zinc-300,
-  .text-zinc-400 {
-    color: #1e293b !important;
+    border: 1px solid #09090b !important;
   }
 
   .view-panel:not(.hidden),
