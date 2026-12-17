@@ -325,4 +325,17 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 14: Konvensi Skala Prioritas (asc vs desc) LULUS 100%');
 }
 
+// 15. Round Robin Quantum Sensitivity Analyzer
+{
+  const qRows = ComparisonChartComponent.analyzeQuantumSensitivity(
+    ComparisonChartComponent.defaultBenchmarkData,
+    8
+  );
+  assert(qRows.length >= 6);
+  assert.strictEqual(qRows[0].quantum, 1);
+  // Quantum kecil (q=1) selalu punya context switch >= quantum besar
+  assert(qRows[0].contextSwitches >= qRows[qRows.length - 1].contextSwitches);
+  console.log('✔ Test 15: Quantum Sensitivity Analyzer LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

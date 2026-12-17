@@ -4,7 +4,7 @@
  * merender tabel komparasi metrik, ringkasan algoritma terbaik, dan visualisasi grafik performa (Chart.js / CSS Bar).
  */
 
-import { ALGORITHMS_META } from '../data/algorithms-meta.js';
+import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { InputValidation } from '../utils/validation.js';
 import { VisualExport } from '../utils/export-visual.js';
 import { refreshIcons } from '../utils/helpers.js';
@@ -39,6 +39,26 @@ export const ComparisonChartComponent = {
           : meta.special,
       result: meta.run(processes, timeQuantum, { priorityOrder })
     }));
+  },
+
+  /**
+   * Analisis sensitivitas Time Quantum Round Robin untuk q = 1..maxQ
+   */
+  analyzeQuantumSensitivity(processes, maxQuantum = 8) {
+    const maxBT = Math.max(1, ...processes.map(p => Number(p.burstTime) || 1));
+    const upper = Math.min(10, Math.max(6, Math.min(maxQuantum, maxBT + 1)));
+    const rows = [];
+    for (let q = 1; q <= upper; q++) {
+      const res = runAlgorithmByKey('round-robin', processes, q);
+      rows.push({
+        quantum: q,
+        awt: res.averageWaitingTime,
+        atat: res.averageTurnaroundTime,
+        art: res.averageResponseTime,
+        contextSwitches: res.systemMetrics?.contextSwitches ?? 0
+      });
+    }
+    return rows;
   },
 
   /**
@@ -111,6 +131,9 @@ export const ComparisonChartComponent = {
     const bestWTAlgo = benchmarkResults.filter(b => b.result.averageWaitingTime === minWT).map(b => b.name).join(', ');
     const bestTATAlgo = benchmarkResults.filter(b => b.result.averageTurnaroundTime === minTAT).map(b => b.name).join(', ');
     const bestRTAlgo = benchmarkResults.filter(b => b.result.averageResponseTime === minRT).map(b => b.name).join(', ');
+
+    const quantumRows = this.analyzeQuantumSensitivity(processes, Math.max(8, tq));
+    const bestQuantumWT = quantumRows.reduce((best, r) => (r.awt < best.awt ? r : best), quantumRows[0]);
 
     el.innerHTML = `
       <!-- Header Section -->
@@ -362,6 +385,54 @@ export const ComparisonChartComponent = {
             </div>
           </div>
         </div>
+
+        <!-- Analisis Sensitivitas Time Quantum Round Robin -->
+        <div class="dashboard-card p-5 space-y-4 border-t-2 border-t-cyan-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i data-lucide="trending-up" class="w-4 h-4 text-cyan-400"></i>
+                <span>Analisis Sensitivitas Time Quantum (Round Robin)</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">
+                Menunjukkan trade-off antara Avg WT, Avg RT, dan jumlah Context Switch untuk q = 1 s.d. ${quantumRows.length}
+              </p>
+            </div>
+            <span class="text-[11px] font-mono bg-cyan-950/60 border border-cyan-800/50 text-cyan-300 px-2.5 py-1 rounded-lg">
+              AWT Terendah pada q=${bestQuantumWT.quantum} (${bestQuantumWT.awt}u)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7 relative h-60 w-full">
+              <canvas id="chart-quantum-sensitivity"></canvas>
+            </div>
+            <div class="lg:col-span-5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+              <table class="w-full text-left text-[11px] font-mono tabular-nums">
+                <thead>
+                  <tr class="bg-slate-800/70 text-slate-400 border-b border-slate-800">
+                    <th class="py-2 px-2.5">q</th>
+                    <th class="py-2 px-2.5 text-amber-400">AWT</th>
+                    <th class="py-2 px-2.5 text-emerald-400">ATAT</th>
+                    <th class="py-2 px-2.5 text-blue-400">ART</th>
+                    <th class="py-2 px-2.5 text-cyan-400">CS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 text-slate-200">
+                  ${quantumRows.map(r => `
+                    <tr class="${r.quantum === tq ? 'bg-blue-600/15 font-bold' : 'hover:bg-slate-800/40'}">
+                      <td class="py-1.5 px-2.5 text-white">q=${r.quantum}${r.quantum === tq ? ' ★' : ''}</td>
+                      <td class="py-1.5 px-2.5 text-amber-300">${r.awt}</td>
+                      <td class="py-1.5 px-2.5 text-emerald-300">${r.atat}</td>
+                      <td class="py-1.5 px-2.5 text-blue-300">${r.art}</td>
+                      <td class="py-1.5 px-2.5 text-cyan-300">${r.contextSwitches}x</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     `;
 
@@ -369,7 +440,7 @@ export const ComparisonChartComponent = {
     this.attachEventListeners(el, state, callbacks);
 
     // Inisialisasi Grafik Chart.js
-    this.renderCharts(benchmarkResults);
+    this.renderCharts(benchmarkResults, quantumRows);
 
     // Refresh ikon Lucide
     refreshIcons();
@@ -378,7 +449,7 @@ export const ComparisonChartComponent = {
   /**
    * Menggambar grafik perbandingan menggunakan Chart.js (dengan fallback visual)
    */
-  renderCharts(benchmarkResults) {
+  renderCharts(benchmarkResults, quantumRows = []) {
     if (typeof Chart === 'undefined') {
       console.warn('Library Chart.js tidak ditemukan, grafik dilewati.');
       return;
@@ -524,6 +595,42 @@ export const ComparisonChartComponent = {
           ...commonChartOptions,
           plugins: { ...commonChartOptions.plugins, legend: { display: false } }
         }
+      });
+    }
+
+    // 5. Chart Sensitivitas Time Quantum
+    const qCanvas = document.getElementById('chart-quantum-sensitivity');
+    if (qCanvas && quantumRows.length > 0) {
+      this.chartInstances.quantum = new Chart(qCanvas, {
+        type: 'line',
+        data: {
+          labels: quantumRows.map(r => `q=${r.quantum}`),
+          datasets: [
+            {
+              label: 'Avg WT',
+              data: quantumRows.map(r => r.awt),
+              borderColor: '#F59E0B',
+              backgroundColor: 'rgba(245, 158, 11, 0.2)',
+              tension: 0.25
+            },
+            {
+              label: 'Avg RT',
+              data: quantumRows.map(r => r.art),
+              borderColor: '#3B82F6',
+              backgroundColor: 'rgba(59, 130, 246, 0.2)',
+              tension: 0.25
+            },
+            {
+              label: 'Context Switches',
+              data: quantumRows.map(r => r.contextSwitches),
+              borderColor: '#06B6D4',
+              backgroundColor: 'rgba(6, 182, 212, 0.2)',
+              borderDash: [4, 4],
+              tension: 0.25
+            }
+          ]
+        },
+        options: commonChartOptions
       });
     }
   },
