@@ -93,17 +93,18 @@ export function switchView(viewId) {
     }
   });
 
-  // 3. Perbarui teks breadcrumb pada topbar
+  // 3. Perbarui teks breadcrumb pada topbar (desktop & mobile)
+  const titles = {
+    dashboard: 'Beranda Utama',
+    simulation: 'Simulation Workspace',
+    comparison: 'Algorithm Comparison',
+    learning: 'Belajar & Kuis'
+  };
+  const label = titles[viewId] || 'Beranda Utama';
   const breadcrumb = document.getElementById('breadcrumb-current');
-  if (breadcrumb) {
-    const titles = {
-      dashboard: 'Beranda Utama',
-      simulation: 'Simulation Workspace',
-      comparison: 'Algorithm Comparison',
-      learning: 'Belajar & Kuis'
-    };
-    breadcrumb.textContent = titles[viewId] || 'Beranda Utama';
-  }
+  if (breadcrumb) breadcrumb.textContent = label;
+  const mobileBreadcrumb = document.getElementById('mobile-breadcrumb-current');
+  if (mobileBreadcrumb) mobileBreadcrumb.textContent = label;
 
   // Hentikan pemutar animasi bila berpindah view agar tidak berjalan di latar belakang
   if (viewId !== 'simulation') {
@@ -237,23 +238,33 @@ export function loadExampleIntoSimulator(preset) {
 }
 
 /**
- * Membuka sidebar pada layar mobile
+ * Membuka menu hamburger pada layar mobile
  */
 export function openMobileSidebar() {
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('sidebar-overlay');
-  sidebar?.classList.remove('-translate-x-full');
-  overlay?.classList.remove('hidden');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const btn = document.getElementById('mobile-menu-btn');
+  drawer?.classList.remove('hidden');
+  btn?.setAttribute('aria-expanded', 'true');
+  if (btn) {
+    btn.innerHTML = '<i id="mobile-menu-icon" data-lucide="x" class="w-5 h-5"></i>';
+    refreshIcons();
+  }
 }
 
 /**
- * Menutup sidebar pada layar mobile
+ * Menutup menu hamburger pada layar mobile
  */
 export function closeMobileSidebar() {
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('sidebar-overlay');
-  sidebar?.classList.add('-translate-x-full');
-  overlay?.classList.add('hidden');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const btn = document.getElementById('mobile-menu-btn');
+  if (drawer && !drawer.classList.contains('hidden')) {
+    drawer.classList.add('hidden');
+    btn?.setAttribute('aria-expanded', 'false');
+    if (btn) {
+      btn.innerHTML = '<i id="mobile-menu-icon" data-lucide="menu" class="w-5 h-5"></i>';
+      refreshIcons();
+    }
+  }
 }
 
 /**
@@ -301,18 +312,21 @@ function setupEventDelegation() {
       return;
     }
 
-    // 4. Tombol buka sidebar mobile
+    // 4. Toggle menu hamburger mobile
     if (e.target.closest('#mobile-menu-btn')) {
       e.preventDefault();
-      openMobileSidebar();
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (drawer?.classList.contains('hidden')) {
+        openMobileSidebar();
+      } else {
+        closeMobileSidebar();
+      }
       return;
     }
 
-    // 5. Tombol tutup sidebar mobile atau klik backdrop overlay
-    if (e.target.closest('#sidebar-close-btn') || e.target.closest('#sidebar-overlay')) {
-      e.preventDefault();
+    // 5. Klik di luar navbar menutup mobile drawer jika terbuka
+    if (!e.target.closest('#top-navbar')) {
       closeMobileSidebar();
-      return;
     }
 
     // 6. Tombol Hero CTA "Mulai Simulasi" atau helper button ke simulasi

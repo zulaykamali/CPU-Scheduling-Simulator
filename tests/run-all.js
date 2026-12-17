@@ -546,16 +546,18 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 25: Invarian Formula Inspector 7 Algoritma LULUS 100%');
 }
 
-// 26. Struktur Landing Page Neubrutalism & Output Tabs Simulator
+// 26. Struktur Landing Page Neubrutalism, Hamburger Menu Mobile & Output Tabs Simulator
 {
   const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert(html.includes('id="top-navbar"'), 'Top navigation bar harus tersedia');
+  assert(html.includes('id="mobile-menu-btn"'), 'Tombol hamburger menu mobile harus tersedia');
+  assert(html.includes('id="mobile-nav-drawer"'), 'Drawer menu navigasi mobile harus tersedia');
   assert(html.includes('id="sim-output-tabs"'), 'Output sub-tabs simulasi harus tersedia');
   assert(html.includes('data-sim-tab="results"'));
   assert(html.includes('data-sim-tab="steps"'));
   assert(html.includes('data-sim-tab="guide"'));
   assert(html.includes('<main id="view-dashboard" class="view-panel flex-1'), 'Landing page (#view-dashboard) harus menjadi default view');
-  console.log('✔ Test 26: Struktur Landing Neubrutalism & Output Tabs LULUS 100%');
+  console.log('✔ Test 26: Struktur Landing Neubrutalism, Hamburger Mobile & Output Tabs LULUS 100%');
 }
 
 // 27. Akurasi Teori Animasi Tick-by-Tick (RR Queue Ordering, SRTF Preempt, HRN Dynamic Aging)
