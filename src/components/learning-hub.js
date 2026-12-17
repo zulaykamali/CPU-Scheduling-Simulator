@@ -10,6 +10,7 @@ import { LearningMaterials } from '../data/learning-materials.js';
 import { QUIZ_QUESTIONS } from '../data/quiz-questions.js';
 import { TIPS_CONTENT } from '../data/tips-content.js';
 import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
+import { InputValidation } from '../utils/validation.js';
 import { LearningProgress } from '../utils/learning-progress.js';
 import { GanttChartComponent } from './gantt-chart.js';
 import { TimelinePlayerComponent } from './timeline-player.js';
@@ -1072,7 +1073,30 @@ export const LearningHubComponent = {
       : sampleProcesses;
 
     const tq = Math.max(1, parseInt(this.internalState.stepQuantum, 10) || 2);
-    const result = runAlgorithmByKey(this.internalState.stepAlgoKey, processes, tq);
+    const validation = InputValidation.validateProcesses(processes, this.internalState.stepAlgoKey, tq);
+    if (!validation.isValid) {
+      TimelinePlayerComponent.destroy('learning-step-player');
+      playerEl.innerHTML = `
+        <div class="p-4 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 space-y-2 text-xs">
+          <div class="font-bold text-red-300 flex items-center space-x-2">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>Dataset Simulator Tidak Valid</span>
+          </div>
+          <ul class="list-disc list-inside space-y-1 text-red-200/90">
+            ${validation.errors.map(err => `<li>${err}</li>`).join('')}
+          </ul>
+          <button data-view="simulation" class="mt-2 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold">
+            Perbaiki Data di Simulation Workspace
+          </button>
+        </div>
+      `;
+      refreshIcons();
+      return;
+    }
+
+    const result = runAlgorithmByKey(this.internalState.stepAlgoKey, processes, tq, {
+      priorityOrder: appState?.priorityOrder || 'asc'
+    });
 
     TimelinePlayerComponent.render(playerEl, processes, result, {
       initialStep: 'start',
