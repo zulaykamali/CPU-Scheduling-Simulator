@@ -93,21 +93,35 @@ FIFO (First In First Out) dan FCFS (First Come First Served) merupakan dua istil
 
 Dengan demikian, terdapat lima algoritma unik yang diimplementasikan, tetapi seluruh materi yang diminta tetap tercakup.
 
-### 2.2 Out of Scope (TIDAK boleh dikerjakan pada MVP)
+### 2.2 Pengembangan Lanjutan (Fase 2 — Post-MVP)
 
-Fitur berikut tidak termasuk dalam pengembangan versi pertama:
+Berdasarkan evaluasi desain dan referensi pembelajaran interaktif, fitur berikut ditambahkan ke ruang lingkup resmi Fase 2:
 
-- Sistem login dan registrasi pengguna.
-- Database untuk menyimpan riwayat simulasi.
-- Backend dan REST API.
-- Manajemen akun pengguna.
-- Simulasi multitasking pada sistem operasi sungguhan.
-- Implementasi algoritma penjadwalan real-time.
-- Algoritma Multilevel Queue dan Multilevel Feedback Queue.
-- Algoritma SJF Preemptive (SRTF).
-- Priority Scheduling Preemptive.
-- Ekspor hasil simulasi ke PDF atau Excel.
-- Kolaborasi dan berbagi simulasi antarpengguna.
+1. **Ekspansi Algoritma Preemptive**:
+   - **SJF Preemptive (SRTF — Shortest Remaining Time First)**.
+   - **Priority Scheduling Preemptive**.
+   - Total menjadi **7 algoritma unik** yang tersedia di Dashboard, Simulation Workspace, Algorithm Comparison, dan Media Pembelajaran.
+2. **Metrik Sistem Tambahan**:
+   - **CPU Utilization (%)**, **Throughput** (proses/unit waktu), dan **Context Switches** (jumlah pergantian proses di CPU).
+3. **Interactive Formula Inspector**:
+   - Sorot sel sumber (`CT`, `AT`, `BT`, `First Start`) serta tampilkan substitusi rumus aktual saat mengarahkan kursor atau memfokuskan metrik (`TAT`, `WT`, `RT`, `Average`) pada tabel hasil.
+4. **Peningkatan Input & Pertukaran Data**:
+   - **Preset Skenario Edukatif** (Convoy Effect, CPU IDLE, SRTF Preemption, Starvation Priority, Round Robin Fair Share).
+   - **Random Generator** dataset proses yang valid.
+   - **Impor & Ekspor CSV** dengan validasi ketat (*all-or-nothing* per baris).
+5. **Interactive Step-by-Step Playback & Live Ready Queue (Tahap 5)**:
+   - Kontrol pemutaran kronologis (`Play/Pause`, `Previous`, `Next`, `Reset`, *Scrubber*, `Speed`, *Jump to Step*) dengan visualisasi **CPU Core**, **Live Ready Queue**, **Remaining Burst Time**, dan **Gantt Chart Progresif**.
+6. **Penuntasan Media Pembelajaran (Tahap 2–4)**:
+   - Modul Materi Dasar lengkap A–G, panduan **Tips & Trik**, serta **Latihan Soal (Kuis)** interaktif dengan penyimpanan skor di `localStorage`.
+
+### 2.3 Out of Scope (Tetap Tidak Dikerjakan)
+
+- Sistem login, registrasi, dan manajemen akun pengguna.
+- Backend, REST API, dan database eksternal.
+- Simulasi multitasking/kernel sistem operasi nyata atau penjadwalan real-time (RTOS).
+- Multilevel Queue dan Multilevel Feedback Queue.
+- Ekspor PDF/Excel dan kolaborasi real-time antarpengguna.
+- Lokalisasi penuh multibahasa (i18n) dan *Light/Dark theme switcher* penuh (ditunda ke backlog).
 
 ### 2.3 Asumsi dan Batasan
 
@@ -683,11 +697,11 @@ Implementasi algoritma utama harus ditulis sendiri menggunakan JavaScript agar l
 
 ### 9.2 Open Questions
 
-- [ ] Apakah perlu menambahkan mode SJF Preemptive (SRTF) pada pengembangan lanjutan?
-- [ ] Apakah Priority Scheduling Preemptive akan dimasukkan pada fase berikutnya?
-- [ ] Apakah perlu menyediakan fitur ekspor hasil simulasi?
-- [ ] Apakah perlu menyediakan mode animasi eksekusi proses secara real-time?
-- [ ] Apakah perlu menambahkan materi teori dan latihan soal untuk setiap algoritma?
+- [x] Apakah perlu menambahkan mode SJF Preemptive (SRTF) pada pengembangan lanjutan? *(Ya, masuk Fase 2)*
+- [x] Apakah Priority Scheduling Preemptive akan dimasukkan pada fase berikutnya? *(Ya, masuk Fase 2)*
+- [x] Apakah perlu menyediakan fitur ekspor hasil simulasi? *(Ya, ekspor & impor CSV masuk Fase 2)*
+- [x] Apakah perlu menyediakan mode animasi eksekusi proses secara real-time? *(Ya, Step-by-Step Playback & Live Ready Queue masuk Fase 2)*
+- [x] Apakah perlu menambahkan materi teori dan latihan soal untuk setiap algoritma? *(Ya, penuntasan Modul A–G, Tips & Trik, dan Latihan Soal masuk Fase 2)*
 
 ### 9.3 Timeline
 
@@ -789,3 +803,4 @@ Response Ratio = (Waiting Time + Burst Time) / Burst Time
 | 24-11-2026 | Penggabungan FIFO dan FCFS menjadi satu implementasi | Scope, Requirement, Core Feature, Architecture |
 | 24-11-2026 | Penetapan lima algoritma unik | Seluruh bagian |
 | 24-11-2026 | Penetapan visualisasi Gantt Chart dan metrik perhitungan | Requirement, Core Feature, Design |
+| 17-12-2026 | Penetapan Fase 2: SRTF, Priority Preemptive, Metrik Sistem, Formula Inspector, CSV, Step-by-Step Playback, dan Penuntasan Media Pembelajaran | Scope, Open Questions |
