@@ -646,7 +646,7 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
         </div>
         <p class="text-slate-300 leading-relaxed text-[11px]">${t.description}</p>
       </div>
-    `,this.attachPlayerListeners(i),tt()},attachPlayerListeners(i){var e,s,a,n,r,o;const t=i.el;(e=t.querySelector('[data-player-action="toggle"]'))==null||e.addEventListener("click",()=>{i.isPlaying?(this.stopPlayback(i),this.renderUI(i)):this.startPlayback(i)}),(s=t.querySelector('[data-player-action="prev"]'))==null||s.addEventListener("click",()=>{this.stopPlayback(i),i.stepIndex>0&&(i.stepIndex--,this.renderUI(i))}),(a=t.querySelector('[data-player-action="next"]'))==null||a.addEventListener("click",()=>{this.stopPlayback(i),i.stepIndex<i.snapshots.length-1&&(i.stepIndex++,this.renderUI(i))}),(n=t.querySelector('[data-player-action="reset"]'))==null||n.addEventListener("click",()=>{this.stopPlayback(i),i.stepIndex=0,this.renderUI(i)}),(r=t.querySelector('[data-player-action="scrub"]'))==null||r.addEventListener("input",l=>{this.stopPlayback(i),i.stepIndex=Number(l.target.value)||0,this.renderUI(i)}),(o=t.querySelector('[data-player-action="jump"]'))==null||o.addEventListener("change",l=>{this.stopPlayback(i),i.stepIndex=Number(l.target.value)||0,this.renderUI(i)}),t.querySelectorAll("[data-player-speed]").forEach(l=>{l.addEventListener("click",()=>{i.speed=Number(l.getAttribute("data-player-speed"))||1,i.isPlaying?this.startPlayback(i):this.renderUI(i)})}),t.querySelectorAll("[data-gantt-seg-index]").forEach(l=>{l.addEventListener("click",()=>{const d=Number(l.getAttribute("data-gantt-seg-index"));!Number.isNaN(d)&&d+1<i.snapshots.length&&(this.stopPlayback(i),i.stepIndex=d+1,this.renderUI(i))})}),t.querySelectorAll("[data-player-export]").forEach(l=>{l.addEventListener("click",()=>{const d=l.getAttribute("data-player-export"),c=String(i.result.algorithm||"gantt").toLowerCase(),{svg:u,width:h,height:m}=oi.generateGanttSVG(i.result.ganttChart,i.result.totalExecutionTime,{title:`Gantt Chart — ${i.result.algorithmName}`,getColor:p=>_t.getColor(p)});d==="svg"?oi.downloadSVG(`gantt-${c}.svg`,u):d==="png"&&oi.downloadPNGFromSVG(`gantt-${c}.png`,u,h,m)})})}},Ie={pidColors:["#3B82F6","#10B981","#F59E0B","#EC4899","#8B5CF6","#06B6D4","#F97316","#14B8A6"],getFormulaInfo(i,t,e){const s=i.processResults;if(t==="avg"){const r={waitingTime:{name:"Average Waiting Time (AWT)",symbol:"Avg WT",formula:"Σ WT / N",color:"text-amber-400",val:i.averageWaitingTime},turnaroundTime:{name:"Average Turnaround Time (ATAT)",symbol:"Avg TAT",formula:"Σ TAT / N",color:"text-emerald-400",val:i.averageTurnaroundTime},responseTime:{name:"Average Response Time (ART)",symbol:"Avg RT",formula:"Σ RT / N",color:"text-blue-400",val:i.averageResponseTime}}[e];if(!r)return null;const o=s.map(l=>l[e]);return{title:r.name,color:r.color,expression:`${r.symbol} = ${r.formula}`,substitution:`(${o.join(" + ")}) / ${s.length} = ${r.val}`,sources:[],highlightCol:e}}const a=s[Number(t)];return a?e==="turnaroundTime"?{title:`Turnaround Time (${a.pid})`,color:"text-emerald-400",expression:"TAT = CT − AT",substitution:`${a.completionTime} − ${a.arrivalTime} = ${a.turnaroundTime}`,sources:["completionTime","arrivalTime"]}:e==="waitingTime"?{title:`Waiting Time (${a.pid})`,color:"text-amber-400",expression:"WT = TAT − BT",substitution:`${a.turnaroundTime} − ${a.burstTime} = ${a.waitingTime}`,sources:["turnaroundTime","burstTime"]}:e==="responseTime"?{title:`Response Time (${a.pid})`,color:"text-purple-400",expression:"RT = First Start − AT",substitution:`${a.firstStartTime} − ${a.arrivalTime} = ${a.responseTime}`,sources:["arrivalTime"]}:null:null},render(i,t=null){const e=typeof i=="string"?document.getElementById(i):i;if(!e)return;if(!t||!t.processResults||t.processResults.length===0){this.renderPlaceholder(e);return}const s=t.processResults,a=s.some(r=>r.priority!==null&&r.priority!==void 0),n=t.systemMetrics||{};e.innerHTML=`
+    `,this.attachPlayerListeners(i),tt()},attachPlayerListeners(i){var e,s,a,n,r,o;const t=i.el;(e=t.querySelector('[data-player-action="toggle"]'))==null||e.addEventListener("click",()=>{i.isPlaying?(this.stopPlayback(i),this.renderUI(i)):this.startPlayback(i)}),(s=t.querySelector('[data-player-action="prev"]'))==null||s.addEventListener("click",()=>{this.stopPlayback(i),i.stepIndex>0&&(i.stepIndex--,this.renderUI(i))}),(a=t.querySelector('[data-player-action="next"]'))==null||a.addEventListener("click",()=>{this.stopPlayback(i),i.stepIndex<i.snapshots.length-1&&(i.stepIndex++,this.renderUI(i))}),(n=t.querySelector('[data-player-action="reset"]'))==null||n.addEventListener("click",()=>{this.stopPlayback(i),i.stepIndex=0,this.renderUI(i)}),(r=t.querySelector('[data-player-action="scrub"]'))==null||r.addEventListener("input",l=>{this.stopPlayback(i),i.stepIndex=Number(l.target.value)||0,this.renderUI(i)}),(o=t.querySelector('[data-player-action="jump"]'))==null||o.addEventListener("change",l=>{this.stopPlayback(i),i.stepIndex=Number(l.target.value)||0,this.renderUI(i)}),t.querySelectorAll("[data-player-speed]").forEach(l=>{l.addEventListener("click",()=>{i.speed=Number(l.getAttribute("data-player-speed"))||1,i.isPlaying?this.startPlayback(i):this.renderUI(i)})}),t.querySelectorAll("[data-gantt-seg-index]").forEach(l=>{l.addEventListener("click",()=>{const d=Number(l.getAttribute("data-gantt-seg-index"));!Number.isNaN(d)&&d+1<i.snapshots.length&&(this.stopPlayback(i),i.stepIndex=d+1,this.renderUI(i))})}),t.querySelectorAll("[data-player-export]").forEach(l=>{l.addEventListener("click",()=>{const d=l.getAttribute("data-player-export"),c=String(i.result.algorithm||"gantt").toLowerCase(),{svg:u,width:h,height:m}=oi.generateGanttSVG(i.result.ganttChart,i.result.totalExecutionTime,{title:`Gantt Chart — ${i.result.algorithmName}`,getColor:p=>_t.getColor(p)});d==="svg"?oi.downloadSVG(`gantt-${c}.svg`,u):d==="png"&&oi.downloadPNGFromSVG(`gantt-${c}.png`,u,h,m)})})}},Ie={pidColors:["#3B82F6","#10B981","#F59E0B","#EC4899","#8B5CF6","#06B6D4","#F97316","#14B8A6"],manualState:{active:!1,inputs:{},checked:!1},evaluateManualAnswers(i,t={}){const e=["completionTime","turnaroundTime","waitingTime","responseTime"],s={};let a=0,n=0;((i==null?void 0:i.processResults)||[]).forEach((o,l)=>{e.forEach(d=>{a++;const c=`${l}:${d}`,u=t[c],h=u!=null&&String(u).trim()!=="",m=h?Number(u):NaN,p=Number(o[d]),f=h&&Number.isFinite(m)&&m===p;f&&n++,s[c]={expected:p,userValue:u??"",isCorrect:f}})});const r=a>0?Math.round(n/a*100):0;return{totalCells:a,correctCells:n,scorePct:r,details:s}},getFormulaInfo(i,t,e){const s=i.processResults;if(t==="avg"){const r={waitingTime:{name:"Average Waiting Time (AWT)",symbol:"Avg WT",formula:"Σ WT / N",color:"text-amber-400",val:i.averageWaitingTime},turnaroundTime:{name:"Average Turnaround Time (ATAT)",symbol:"Avg TAT",formula:"Σ TAT / N",color:"text-emerald-400",val:i.averageTurnaroundTime},responseTime:{name:"Average Response Time (ART)",symbol:"Avg RT",formula:"Σ RT / N",color:"text-blue-400",val:i.averageResponseTime}}[e];if(!r)return null;const o=s.map(l=>l[e]);return{title:r.name,color:r.color,expression:`${r.symbol} = ${r.formula}`,substitution:`(${o.join(" + ")}) / ${s.length} = ${r.val}`,sources:[],highlightCol:e}}const a=s[Number(t)];return a?e==="turnaroundTime"?{title:`Turnaround Time (${a.pid})`,color:"text-emerald-400",expression:"TAT = CT − AT",substitution:`${a.completionTime} − ${a.arrivalTime} = ${a.turnaroundTime}`,sources:["completionTime","arrivalTime"]}:e==="waitingTime"?{title:`Waiting Time (${a.pid})`,color:"text-amber-400",expression:"WT = TAT − BT",substitution:`${a.turnaroundTime} − ${a.burstTime} = ${a.waitingTime}`,sources:["turnaroundTime","burstTime"]}:e==="responseTime"?{title:`Response Time (${a.pid})`,color:"text-purple-400",expression:"RT = First Start − AT",substitution:`${a.firstStartTime} − ${a.arrivalTime} = ${a.responseTime}`,sources:["arrivalTime"]}:null:null},render(i,t=null,e={}){const s=typeof i=="string"?document.getElementById(i):i;if(!s)return;if(!t||!t.processResults||t.processResults.length===0){this.manualState={active:!1,inputs:{},checked:!1},this.renderPlaceholder(s);return}e.resetManual!==!1&&!e.preserveManual&&(this.manualState={active:!1,inputs:{},checked:!1});const a=t.processResults,n=a.some(d=>d.priority!==null&&d.priority!==void 0),r=t.systemMetrics||{},o=this.manualState.active,l=o&&this.manualState.checked?this.evaluateManualAnswers(t,this.manualState.inputs):null;s.innerHTML=`
       <!-- Header Tabel Hasil -->
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
         <div class="flex items-center space-x-2">
@@ -658,7 +658,11 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
             <p class="text-[11px] text-slate-400">Algoritma: <span class="text-purple-400 font-semibold">${t.algorithmName||"Simulasi"}</span></p>
           </div>
         </div>
-        <div class="flex items-center space-x-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-toggle-manual-check" type="button" class="px-2.5 py-1 rounded-lg border text-[10px] font-semibold inline-flex items-center space-x-1 transition-all ${o?"bg-amber-600/25 border-amber-500 text-amber-200":"bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700"}" title="Sembunyikan kunci dan uji kemampuan hitung manual Anda">
+            <i data-lucide="edit" class="w-3 h-3"></i>
+            <span>${o?"Keluar Uji Manual":"Uji Hitung Manual"}</span>
+          </button>
           <button id="btn-print-results" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Cetak atau Simpan sebagai PDF">
             <i data-lucide="printer" class="w-3 h-3 text-blue-400"></i>
             <span>Cetak / PDF</span>
@@ -668,7 +672,7 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
             <span>Ekspor CSV</span>
           </button>
           <span class="text-[10px] bg-purple-950 text-purple-300 border border-purple-800/50 px-2 py-0.5 rounded font-mono">
-            ${s.length} Proses Selesai
+            ${a.length} Proses Selesai
           </span>
         </div>
       </div>
@@ -678,7 +682,7 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
         <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block">Avg Waiting Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${t.averageWaitingTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${o&&!l?"???":t.averageWaitingTime}</span>
             <span class="text-xs text-amber-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total WT / N</span>
@@ -687,7 +691,7 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
         <div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block">Avg Turnaround Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${t.averageTurnaroundTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${o&&!l?"???":t.averageTurnaroundTime}</span>
             <span class="text-xs text-emerald-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total TAT / N</span>
@@ -696,7 +700,7 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
         <div class="p-3.5 rounded-xl bg-blue-950/20 border border-blue-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-blue-400 uppercase tracking-wider block">Avg Response Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${t.averageResponseTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${o&&!l?"???":t.averageResponseTime}</span>
             <span class="text-xs text-blue-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total RT / N</span>
@@ -707,15 +711,15 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
       <div class="grid grid-cols-3 gap-2.5 text-[11px]">
         <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
           <span class="text-slate-400">CPU Utilization</span>
-          <span class="font-mono font-bold text-emerald-400 tabular-nums">${n.cpuUtilization??100}%</span>
+          <span class="font-mono font-bold text-emerald-400 tabular-nums">${r.cpuUtilization??100}%</span>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
           <span class="text-slate-400">Throughput</span>
-          <span class="font-mono font-bold text-cyan-400 tabular-nums">${n.throughput??0}/u</span>
+          <span class="font-mono font-bold text-cyan-400 tabular-nums">${r.throughput??0}/u</span>
         </div>
         <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
           <span class="text-slate-400">Context Switch</span>
-          <span class="font-mono font-bold text-amber-400 tabular-nums">${n.contextSwitches??0}x</span>
+          <span class="font-mono font-bold text-amber-400 tabular-nums">${r.contextSwitches??0}x</span>
         </div>
       </div>
 
@@ -727,7 +731,7 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
               <th class="py-2.5 px-3">PID</th>
               <th class="py-2.5 px-3">Arrival (AT)</th>
               <th class="py-2.5 px-3">Burst (BT)</th>
-              ${a?'<th class="py-2.5 px-3 text-amber-400">Priority</th>':""}
+              ${n?'<th class="py-2.5 px-3 text-amber-400">Priority</th>':""}
               <th class="py-2.5 px-3 text-blue-400">Completion (CT)</th>
               <th class="py-2.5 px-3 text-emerald-400">Turnaround (TAT)</th>
               <th class="py-2.5 px-3 text-amber-400">Waiting (WT)</th>
@@ -735,40 +739,75 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/60 text-slate-200 font-mono text-[11px] tabular-nums">
-            ${s.map((r,o)=>{const l=this.pidColors[o%this.pidColors.length];return`
-                <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${o}">
+            ${a.map((d,c)=>{const u=this.pidColors[c%this.pidColors.length];if(o){const h=m=>{const p=`${c}:${m}`,f=this.manualState.inputs[p]??"",g=l==null?void 0:l.details[p];let b="border-slate-700 bg-slate-950 text-white";return g&&(b=g.isCorrect?"border-emerald-500 bg-emerald-950/40 text-emerald-200":"border-rose-500 bg-rose-950/40 text-rose-200"),`
+                    <td class="py-2 px-2">
+                      <div class="flex items-center space-x-1">
+                        <input type="number" step="1" data-manual-input="${p}" value="${f}" class="w-14 border rounded px-1.5 py-1 text-xs font-mono text-center focus:outline-none focus:border-blue-400 ${b}" placeholder="?">
+                        ${g&&!g.isCorrect?`<span class="text-[10px] text-emerald-400 font-bold" title="Jawaban benar: ${g.expected}">→${g.expected}</span>`:""}
+                      </div>
+                    </td>
+                  `};return`
+                  <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${c}">
+                    <td class="py-2.5 px-3 font-bold flex items-center space-x-1.5">
+                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${u}"></span>
+                      <span>${d.pid}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-300">${d.arrivalTime}</td>
+                    <td class="py-2.5 px-3 text-slate-300">${d.burstTime}</td>
+                    ${n?`<td class="py-2.5 px-3 text-amber-300">${d.priority??"-"}</td>`:""}
+                    ${h("completionTime")}
+                    ${h("turnaroundTime")}
+                    ${h("waitingTime")}
+                    ${h("responseTime")}
+                  </tr>
+                `}return`
+                <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${c}">
                   <td class="py-2.5 px-3 font-bold flex items-center space-x-1.5">
-                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${l}"></span>
-                    <span>${r.pid}</span>
+                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${u}"></span>
+                    <span>${d.pid}</span>
                   </td>
-                  <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${o}" data-cell-col="arrivalTime">${r.arrivalTime}</td>
-                  <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${o}" data-cell-col="burstTime">${r.burstTime}</td>
-                  ${a?`<td class="py-2.5 px-3 text-amber-300">${r.priority??"-"}</td>`:""}
-                  <td class="py-2.5 px-3 font-semibold text-blue-400 transition-colors" data-cell-row="${o}" data-cell-col="completionTime">${r.completionTime}</td>
-                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-emerald-400 cursor-help underline decoration-dotted decoration-emerald-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${o}" data-inspect-metric="turnaroundTime" data-cell-row="${o}" data-cell-col="turnaroundTime">${r.turnaroundTime}</td>
-                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-amber-400 cursor-help underline decoration-dotted decoration-amber-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${o}" data-inspect-metric="waitingTime" data-cell-row="${o}" data-cell-col="waitingTime">${r.waitingTime}</td>
-                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-purple-400 cursor-help underline decoration-dotted decoration-purple-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${o}" data-inspect-metric="responseTime" data-cell-row="${o}" data-cell-col="responseTime">${r.responseTime}</td>
+                  <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${c}" data-cell-col="arrivalTime">${d.arrivalTime}</td>
+                  <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${c}" data-cell-col="burstTime">${d.burstTime}</td>
+                  ${n?`<td class="py-2.5 px-3 text-amber-300">${d.priority??"-"}</td>`:""}
+                  <td class="py-2.5 px-3 font-semibold text-blue-400 transition-colors" data-cell-row="${c}" data-cell-col="completionTime">${d.completionTime}</td>
+                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-emerald-400 cursor-help underline decoration-dotted decoration-emerald-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${c}" data-inspect-metric="turnaroundTime" data-cell-row="${c}" data-cell-col="turnaroundTime">${d.turnaroundTime}</td>
+                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-amber-400 cursor-help underline decoration-dotted decoration-amber-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${c}" data-inspect-metric="waitingTime" data-cell-row="${c}" data-cell-col="waitingTime">${d.waitingTime}</td>
+                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-purple-400 cursor-help underline decoration-dotted decoration-purple-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${c}" data-inspect-metric="responseTime" data-cell-row="${c}" data-cell-col="responseTime">${d.responseTime}</td>
                 </tr>
               `}).join("")}
           </tbody>
+          ${o?"":`
           <tfoot>
             <tr class="bg-slate-800/50 border-t border-slate-700 font-mono text-[11px] tabular-nums">
-              <td class="py-2.5 px-3 font-sans font-bold text-slate-300" colspan="${a?5:4}">Rata-rata</td>
+              <td class="py-2.5 px-3 font-sans font-bold text-slate-300" colspan="${n?5:4}">Rata-rata</td>
               <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-emerald-400 cursor-help underline decoration-dotted decoration-emerald-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="turnaroundTime">${t.averageTurnaroundTime}</td>
               <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-amber-400 cursor-help underline decoration-dotted decoration-amber-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="waitingTime">${t.averageWaitingTime}</td>
               <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-purple-400 cursor-help underline decoration-dotted decoration-purple-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="responseTime">${t.averageResponseTime}</td>
             </tr>
           </tfoot>
+          `}
         </table>
       </div>
 
-      <!-- Interactive Formula Inspector Bar -->
-      <div id="formula-inspector-bar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
-        <div class="flex items-center space-x-2 text-slate-400 text-[11px]">
-          <i data-lucide="sigma" class="w-4 h-4 text-blue-400 shrink-0"></i>
-          <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
+      ${o?`
+        <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-700/50 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="text-slate-200">
+            ${l?`Skor Hitungan Manual: <strong class="${l.scorePct>=75?"text-emerald-400":"text-amber-300"} font-mono">${l.correctCells}/${l.totalCells} sel benar (${l.scorePct}%)</strong>`:"Hitung nilai CT, TAT, WT, dan RT berdasarkan Gantt Chart di atas, lalu klik periksa."}
+          </div>
+          <div class="flex items-center space-x-2">
+            <button id="btn-manual-clear" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium">Kosongkan</button>
+            <button id="btn-manual-verify" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Periksa Jawaban Saya</button>
+          </div>
         </div>
-      </div>
+      `:`
+        <!-- Interactive Formula Inspector Bar -->
+        <div id="formula-inspector-bar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
+          <div class="flex items-center space-x-2 text-slate-400 text-[11px]">
+            <i data-lucide="sigma" class="w-4 h-4 text-blue-400 shrink-0"></i>
+            <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
+          </div>
+        </div>
+      `}
 
       <!-- Keterangan Rumus Perhitungan -->
       <div class="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-[10px] text-slate-400 font-mono flex flex-wrap gap-x-4 gap-y-1">
@@ -777,15 +816,15 @@ Keluarkan hanya teks CSV murni tanpa penjelasan dan tanpa blok markdown.`},downl
         <span><strong class="text-amber-400">WT</strong> = TAT − BT</span>
         <span><strong class="text-purple-400">RT</strong> = First Start − AT</span>
       </div>
-    `,this.attachInspectorListeners(e,t),tt()},attachInspectorListeners(i,t){const e=i.querySelector("#formula-inspector-bar"),s=i.querySelectorAll("[data-cell-row][data-cell-col]"),a=i.querySelectorAll(".inspect-cell"),n=()=>{s.forEach(d=>{d.classList.remove("ring-2","ring-inset","ring-blue-400","bg-blue-500/15","ring-white/40")})},r=(d,c,u)=>{n();const h=this.getFormulaInfo(t,d,c);!h||!e||(u&&u.classList.add("ring-2","ring-inset","ring-white/40","bg-blue-500/15"),d==="avg"&&h.highlightCol?i.querySelectorAll(`[data-cell-col="${h.highlightCol}"]`).forEach(m=>{m.classList.add("ring-2","ring-inset","ring-blue-400","bg-blue-500/15")}):h.sources.forEach(m=>{const p=i.querySelector(`[data-cell-row="${d}"][data-cell-col="${m}"]`);p&&p.classList.add("ring-2","ring-inset","ring-blue-400","bg-blue-500/15")}),e.innerHTML=`
+    `,this.attachInspectorListeners(s,t),tt()},attachInspectorListeners(i,t){var d,c,u;const e=i.querySelector("#formula-inspector-bar"),s=i.querySelectorAll("[data-cell-row][data-cell-col]"),a=i.querySelectorAll(".inspect-cell"),n=()=>{s.forEach(h=>{h.classList.remove("ring-2","ring-inset","ring-blue-400","bg-blue-500/15","ring-white/40")})},r=(h,m,p)=>{n();const f=this.getFormulaInfo(t,h,m);!f||!e||(p&&p.classList.add("ring-2","ring-inset","ring-white/40","bg-blue-500/15"),h==="avg"&&f.highlightCol?i.querySelectorAll(`[data-cell-col="${f.highlightCol}"]`).forEach(g=>{g.classList.add("ring-2","ring-inset","ring-blue-400","bg-blue-500/15")}):f.sources.forEach(g=>{const b=i.querySelector(`[data-cell-row="${h}"][data-cell-col="${g}"]`);b&&b.classList.add("ring-2","ring-inset","ring-blue-400","bg-blue-500/15")}),e.innerHTML=`
         <div class="flex items-center space-x-2">
-          <span class="px-2 py-0.5 rounded bg-blue-950 border border-blue-700/50 text-[10px] font-bold ${h.color}">${h.title}</span>
-          <span class="font-mono text-[11px] text-slate-300">${h.expression}</span>
+          <span class="px-2 py-0.5 rounded bg-blue-950 border border-blue-700/50 text-[10px] font-bold ${f.color}">${f.title}</span>
+          <span class="font-mono text-[11px] text-slate-300">${f.expression}</span>
         </div>
         <div class="font-mono text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 tabular-nums">
-          ${h.substitution}
+          ${f.substitution}
         </div>
-      `)};a.forEach(d=>{const c=d.getAttribute("data-inspect-row"),u=d.getAttribute("data-inspect-metric");d.addEventListener("mouseenter",()=>r(c,u,d)),d.addEventListener("focus",()=>r(c,u,d)),d.addEventListener("click",()=>r(c,u,d))});const o=i.querySelector("#btn-export-results-csv");o&&o.addEventListener("click",()=>{const d=String(t.algorithm||"simulasi").toLowerCase();wt.downloadCSV(`hasil-${d}.csv`,wt.resultsToCSV(t))});const l=i.querySelector("#btn-print-results");l&&l.addEventListener("click",()=>{typeof window<"u"&&typeof window.print=="function"&&window.print()})},renderPlaceholder(i){const t=typeof i=="string"?document.getElementById(i):i;t&&(t.innerHTML=`
+      `)};a.forEach(h=>{const m=h.getAttribute("data-inspect-row"),p=h.getAttribute("data-inspect-metric");h.addEventListener("mouseenter",()=>r(m,p,h)),h.addEventListener("focus",()=>r(m,p,h)),h.addEventListener("click",()=>r(m,p,h))});const o=i.querySelector("#btn-export-results-csv");o&&o.addEventListener("click",()=>{const h=String(t.algorithm||"simulasi").toLowerCase();wt.downloadCSV(`hasil-${h}.csv`,wt.resultsToCSV(t))});const l=i.querySelector("#btn-print-results");l&&l.addEventListener("click",()=>{typeof window<"u"&&typeof window.print=="function"&&window.print()}),(d=i.querySelector("#btn-toggle-manual-check"))==null||d.addEventListener("click",()=>{this.manualState.active=!this.manualState.active,this.manualState.checked=!1,this.render(i,t,{preserveManual:!0})}),i.querySelectorAll("[data-manual-input]").forEach(h=>{h.addEventListener("input",m=>{const p=m.target.getAttribute("data-manual-input");this.manualState.inputs[p]=m.target.value})}),(c=i.querySelector("#btn-manual-verify"))==null||c.addEventListener("click",()=>{this.manualState.checked=!0,this.render(i,t,{preserveManual:!0})}),(u=i.querySelector("#btn-manual-clear"))==null||u.addEventListener("click",()=>{this.manualState.inputs={},this.manualState.checked=!1,this.render(i,t,{preserveManual:!0})})},renderPlaceholder(i){const t=typeof i=="string"?document.getElementById(i):i;t&&(t.innerHTML=`
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 class="text-sm font-bold text-white flex items-center space-x-2">
           <i data-lucide="calculator" class="w-4 h-4 text-purple-400"></i>

@@ -22,6 +22,7 @@ import { LearningMaterials } from '../src/data/learning-materials.js';
 import { QUIZ_QUESTIONS } from '../src/data/quiz-questions.js';
 import { ComparisonChartComponent } from '../src/components/comparison-chart.js';
 import { LearningHubComponent } from '../src/components/learning-hub.js';
+import { ResultTableComponent } from '../src/components/result-table.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -392,6 +393,30 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert.strictEqual(WorkspaceStorage.decodeShareHash('#invalid'), null);
   delete globalThis.localStorage;
   console.log('✔ Test 16: Workspace Persistence & Shareable URL LULUS 100%');
+}
+
+// 17. Evaluasi Mode Uji Hitungan Manual (ResultTableComponent)
+{
+  const fcfs = runFCFS([
+    { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 3 }
+  ]);
+  // P1: CT=5, TAT=5, WT=0, RT=0 | P2: CT=8, TAT=7, WT=4, RT=4
+  const perfect = ResultTableComponent.evaluateManualAnswers(fcfs, {
+    '0:completionTime': '5', '0:turnaroundTime': '5', '0:waitingTime': '0', '0:responseTime': '0',
+    '1:completionTime': '8', '1:turnaroundTime': '7', '1:waitingTime': '4', '1:responseTime': '4'
+  });
+  assert.strictEqual(perfect.totalCells, 8);
+  assert.strictEqual(perfect.correctCells, 8);
+  assert.strictEqual(perfect.scorePct, 100);
+
+  const partial = ResultTableComponent.evaluateManualAnswers(fcfs, {
+    '0:completionTime': '5', '0:turnaroundTime': '99'
+  });
+  assert.strictEqual(partial.correctCells, 1);
+  assert.strictEqual(partial.details['0:turnaroundTime'].expected, 5);
+  assert.strictEqual(partial.details['0:turnaroundTime'].isCorrect, false);
+  console.log('✔ Test 17: Mode Uji Hitungan Manual LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

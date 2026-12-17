@@ -10,6 +10,38 @@ import { CSVUtils } from '../utils/csv.js';
 
 export const ResultTableComponent = {
   pidColors: ['#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#F97316', '#14B8A6'],
+  manualState: {
+    active: false,
+    inputs: {},
+    checked: false
+  },
+
+  /**
+   * Mengevaluasi jawaban hitungan manual siswa terhadap hasil engine
+   */
+  evaluateManualAnswers(results, userInputs = {}) {
+    const metrics = ['completionTime', 'turnaroundTime', 'waitingTime', 'responseTime'];
+    const details = {};
+    let totalCells = 0;
+    let correctCells = 0;
+
+    (results?.processResults || []).forEach((row, idx) => {
+      metrics.forEach(m => {
+        totalCells++;
+        const key = `${idx}:${m}`;
+        const raw = userInputs[key];
+        const hasVal = raw !== undefined && raw !== null && String(raw).trim() !== '';
+        const parsed = hasVal ? Number(raw) : NaN;
+        const expected = Number(row[m]);
+        const isCorrect = hasVal && Number.isFinite(parsed) && parsed === expected;
+        if (isCorrect) correctCells++;
+        details[key] = { expected, userValue: raw ?? '', isCorrect };
+      });
+    });
+
+    const scorePct = totalCells > 0 ? Math.round((correctCells / totalCells) * 100) : 0;
+    return { totalCells, correctCells, scorePct, details };
+  },
 
   /**
    * Membangun deskripsi substitusi rumus untuk sel tertentu
@@ -71,18 +103,27 @@ export const ResultTableComponent = {
   /**
    * Render tabel hasil dan kartu ringkasan
    */
-  render(container, results = null) {
+  render(container, results = null, options = {}) {
     const el = typeof container === 'string' ? document.getElementById(container) : container;
     if (!el) return;
 
     if (!results || !results.processResults || results.processResults.length === 0) {
+      this.manualState = { active: false, inputs: {}, checked: false };
       this.renderPlaceholder(el);
       return;
+    }
+
+    if (options.resetManual !== false && !options.preserveManual) {
+      this.manualState = { active: false, inputs: {}, checked: false };
     }
 
     const rows = results.processResults;
     const hasPriority = rows.some(r => r.priority !== null && r.priority !== undefined);
     const sys = results.systemMetrics || {};
+    const isManual = this.manualState.active;
+    const evalRes = isManual && this.manualState.checked
+      ? this.evaluateManualAnswers(results, this.manualState.inputs)
+      : null;
 
     el.innerHTML = `
       <!-- Header Tabel Hasil -->
@@ -96,7 +137,15 @@ export const ResultTableComponent = {
             <p class="text-[11px] text-slate-400">Algoritma: <span class="text-purple-400 font-semibold">${results.algorithmName || 'Simulasi'}</span></p>
           </div>
         </div>
-        <div class="flex items-center space-x-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-toggle-manual-check" type="button" class="px-2.5 py-1 rounded-lg border text-[10px] font-semibold inline-flex items-center space-x-1 transition-all ${
+            isManual
+              ? 'bg-amber-600/25 border-amber-500 text-amber-200'
+              : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
+          }" title="Sembunyikan kunci dan uji kemampuan hitung manual Anda">
+            <i data-lucide="edit" class="w-3 h-3"></i>
+            <span>${isManual ? 'Keluar Uji Manual' : 'Uji Hitung Manual'}</span>
+          </button>
           <button id="btn-print-results" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Cetak atau Simpan sebagai PDF">
             <i data-lucide="printer" class="w-3 h-3 text-blue-400"></i>
             <span>Cetak / PDF</span>
@@ -116,7 +165,7 @@ export const ResultTableComponent = {
         <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block">Avg Waiting Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${results.averageWaitingTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${isManual && !evalRes ? '???' : results.averageWaitingTime}</span>
             <span class="text-xs text-amber-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total WT / N</span>
@@ -125,7 +174,7 @@ export const ResultTableComponent = {
         <div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block">Avg Turnaround Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${results.averageTurnaroundTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${isManual && !evalRes ? '???' : results.averageTurnaroundTime}</span>
             <span class="text-xs text-emerald-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total TAT / N</span>
@@ -134,7 +183,7 @@ export const ResultTableComponent = {
         <div class="p-3.5 rounded-xl bg-blue-950/20 border border-blue-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-blue-400 uppercase tracking-wider block">Avg Response Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${results.averageResponseTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${isManual && !evalRes ? '???' : results.averageResponseTime}</span>
             <span class="text-xs text-blue-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total RT / N</span>
@@ -175,6 +224,44 @@ export const ResultTableComponent = {
           <tbody class="divide-y divide-slate-800/60 text-slate-200 font-mono text-[11px] tabular-nums">
             ${rows.map((row, idx) => {
               const color = this.pidColors[idx % this.pidColors.length];
+              if (isManual) {
+                const renderManualInput = (metricKey) => {
+                  const key = `${idx}:${metricKey}`;
+                  const val = this.manualState.inputs[key] ?? '';
+                  const check = evalRes?.details[key];
+                  let borderCls = 'border-slate-700 bg-slate-950 text-white';
+                  if (check) {
+                    borderCls = check.isCorrect
+                      ? 'border-emerald-500 bg-emerald-950/40 text-emerald-200'
+                      : 'border-rose-500 bg-rose-950/40 text-rose-200';
+                  }
+                  return `
+                    <td class="py-2 px-2">
+                      <div class="flex items-center space-x-1">
+                        <input type="number" step="1" data-manual-input="${key}" value="${val}" class="w-14 border rounded px-1.5 py-1 text-xs font-mono text-center focus:outline-none focus:border-blue-400 ${borderCls}" placeholder="?">
+                        ${check && !check.isCorrect ? `<span class="text-[10px] text-emerald-400 font-bold" title="Jawaban benar: ${check.expected}">→${check.expected}</span>` : ''}
+                      </div>
+                    </td>
+                  `;
+                };
+
+                return `
+                  <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${idx}">
+                    <td class="py-2.5 px-3 font-bold flex items-center space-x-1.5">
+                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
+                      <span>${row.pid}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-300">${row.arrivalTime}</td>
+                    <td class="py-2.5 px-3 text-slate-300">${row.burstTime}</td>
+                    ${hasPriority ? `<td class="py-2.5 px-3 text-amber-300">${row.priority ?? '-'}</td>` : ''}
+                    ${renderManualInput('completionTime')}
+                    ${renderManualInput('turnaroundTime')}
+                    ${renderManualInput('waitingTime')}
+                    ${renderManualInput('responseTime')}
+                  </tr>
+                `;
+              }
+
               return `
                 <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${idx}">
                   <td class="py-2.5 px-3 font-bold flex items-center space-x-1.5">
@@ -192,6 +279,7 @@ export const ResultTableComponent = {
               `;
             }).join('')}
           </tbody>
+          ${isManual ? '' : `
           <tfoot>
             <tr class="bg-slate-800/50 border-t border-slate-700 font-mono text-[11px] tabular-nums">
               <td class="py-2.5 px-3 font-sans font-bold text-slate-300" colspan="${hasPriority ? 5 : 4}">Rata-rata</td>
@@ -200,16 +288,31 @@ export const ResultTableComponent = {
               <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-purple-400 cursor-help underline decoration-dotted decoration-purple-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="responseTime">${results.averageResponseTime}</td>
             </tr>
           </tfoot>
+          `}
         </table>
       </div>
 
-      <!-- Interactive Formula Inspector Bar -->
-      <div id="formula-inspector-bar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
-        <div class="flex items-center space-x-2 text-slate-400 text-[11px]">
-          <i data-lucide="sigma" class="w-4 h-4 text-blue-400 shrink-0"></i>
-          <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
+      ${isManual ? `
+        <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-700/50 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="text-slate-200">
+            ${evalRes
+              ? `Skor Hitungan Manual: <strong class="${evalRes.scorePct >= 75 ? 'text-emerald-400' : 'text-amber-300'} font-mono">${evalRes.correctCells}/${evalRes.totalCells} sel benar (${evalRes.scorePct}%)</strong>`
+              : 'Hitung nilai CT, TAT, WT, dan RT berdasarkan Gantt Chart di atas, lalu klik periksa.'}
+          </div>
+          <div class="flex items-center space-x-2">
+            <button id="btn-manual-clear" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-medium">Kosongkan</button>
+            <button id="btn-manual-verify" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Periksa Jawaban Saya</button>
+          </div>
         </div>
-      </div>
+      ` : `
+        <!-- Interactive Formula Inspector Bar -->
+        <div id="formula-inspector-bar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
+          <div class="flex items-center space-x-2 text-slate-400 text-[11px]">
+            <i data-lucide="sigma" class="w-4 h-4 text-blue-400 shrink-0"></i>
+            <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
+          </div>
+        </div>
+      `}
 
       <!-- Keterangan Rumus Perhitungan -->
       <div class="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-[10px] text-slate-400 font-mono flex flex-wrap gap-x-4 gap-y-1">
@@ -295,6 +398,30 @@ export const ResultTableComponent = {
         }
       });
     }
+
+    el.querySelector('#btn-toggle-manual-check')?.addEventListener('click', () => {
+      this.manualState.active = !this.manualState.active;
+      this.manualState.checked = false;
+      this.render(el, results, { preserveManual: true });
+    });
+
+    el.querySelectorAll('[data-manual-input]').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const key = e.target.getAttribute('data-manual-input');
+        this.manualState.inputs[key] = e.target.value;
+      });
+    });
+
+    el.querySelector('#btn-manual-verify')?.addEventListener('click', () => {
+      this.manualState.checked = true;
+      this.render(el, results, { preserveManual: true });
+    });
+
+    el.querySelector('#btn-manual-clear')?.addEventListener('click', () => {
+      this.manualState.inputs = {};
+      this.manualState.checked = false;
+      this.render(el, results, { preserveManual: true });
+    });
   },
 
   /**
