@@ -1,10 +1,10 @@
 /* ==========================================================================
-   CPU Scheduling Simulator - Custom Stylesheet (Vite Entry)
-   Theme: Precision Dark Telemetry Console
-   Fonts: Plus Jakarta Sans, Space Grotesk, JetBrains Mono
+   CPU Scheduling Simulator - Stylesheet (Vite Entry)
+   Design System: Calm Carbon / Zinc Precision Workspace
+   Fonts: Plus Jakarta Sans + JetBrains Mono
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -13,38 +13,23 @@
 :root {
   --color-primary: #3B82F6;
   --color-primary-hover: #2563EB;
-  --color-secondary: #64748B;
-  --color-bg: #070B14;
-  --color-surface: rgba(15, 23, 42, 0.78);
-  --color-surface-solid: #0F172A;
-  --color-surface-hover: #1E293B;
-  --color-border: rgba(148, 163, 184, 0.12);
-  --color-success: #22C55E;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
+  --color-bg: #09090B;
+  --color-surface: #111114;
+  --color-surface-elevated: #18181B;
+  --color-border: #27272A;
+  --color-text-primary: #FAFAFA;
+  --color-text-secondary: #A1A1AA;
+  --color-text-muted: #71717A;
 }
 
 @layer base {
   body {
     background-color: var(--color-bg);
-    background-image:
-      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(37, 99, 235, 0.16), transparent),
-      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(6, 182, 212, 0.1), transparent),
-      radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
-    background-attachment: fixed;
     color: var(--color-text-primary);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
-    line-height: 1.55;
-  }
-
-  h1, h2, h3 {
-    font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.5;
   }
 
   button:focus-visible,
@@ -63,52 +48,50 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #070B14;
+  background: #09090B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
+  background: #27272A;
   border-radius: 9999px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #3F3F46;
 }
 
-/* Code and mono font */
 .font-mono {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Card precision glassmorphism & specular hairline border */
+/* Restrained surface panel */
 .dashboard-card {
-  background: linear-gradient(180deg, rgba(20, 29, 49, 0.88) 0%, rgba(13, 20, 36, 0.92) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 12px 32px -12px rgba(2, 6, 23, 0.7);
-  border-radius: 14px;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .dashboard-card:hover {
-  border-color: rgba(59, 130, 246, 0.34);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 16px 36px -12px rgba(2, 6, 23, 0.85),
-    0 0 0 1px rgba(59, 130, 246, 0.08);
+  border-color: #3F3F46;
 }
 
-/* Active navigation link */
+/* Top navigation items */
+.nav-link {
+  color: #A1A1AA;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.nav-link:hover:not(.active) {
+  color: #FAFAFA;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
 .nav-link.active {
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, rgba(37, 99, 235, 0.05) 100%) !important;
-  color: #93C5FD !important;
-  border-left: 3px solid #3B82F6 !important;
+  background-color: #27272A !important;
+  color: #FAFAFA !important;
   font-weight: 600 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .nav-link.active i,
@@ -116,33 +99,16 @@
   color: #60A5FA !important;
 }
 
-.nav-link {
-  border-left: 3px solid transparent;
-  transition: all 0.2s ease-in-out;
-  cursor: pointer;
-}
-
-.nav-link:hover:not(.active) {
-  background-color: rgba(30, 41, 59, 0.7);
-  color: #F8FAFC;
-}
-
 .algo-tab.active {
-  box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background-color: #2563EB;
+  color: #FFFFFF;
 }
 
-/* Subtle dot-grid surface for hero visual widgets */
-.telemetry-grid {
-  background-image: linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-/* Animation utilities */
+/* Subtle transition */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -151,33 +117,24 @@
 }
 
 .fade-in {
-  animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Subtle gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #60A5FA 0%, #38BDF8 45%, #A5B4FC 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Chip/Badge styling */
 .badge-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.6rem;
+  padding: 0.18rem 0.55rem;
   border-radius: 9999px;
   font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.025em;
+  font-weight: 500;
+  letter-spacing: 0.015em;
 }
 
 /* Print / Save-as-PDF Stylesheet */
 @media print {
-  aside#sidebar,
-  header,
-  #sidebar-overlay,
+  header#top-navbar,
   #sim-algo-selector,
+  #sim-output-tabs,
   #process-input-container,
   #algo-guide-container,
   .no-print,
@@ -198,16 +155,21 @@
   .text-white,
   .text-slate-200,
   .text-slate-300,
-  .text-slate-400 {
+  .text-slate-400,
+  .text-zinc-100,
+  .text-zinc-300,
+  .text-zinc-400 {
     color: #1e293b !important;
   }
 
-  .view-panel:not(.hidden) {
+  .view-panel:not(.hidden),
+  #results-table-container,
+  #gantt-chart-container {
     display: block !important;
     padding: 0 !important;
   }
 
-  .lg\:col-span-7 {
+  .lg\:col-span-8 {
     width: 100% !important;
     grid-column: span 12 / span 12 !important;
   }
