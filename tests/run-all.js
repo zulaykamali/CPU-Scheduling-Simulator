@@ -553,4 +553,51 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 26: Struktur Landing Neubrutalism & Output Tabs LULUS 100%');
 }
 
+// 27. Akurasi Teori Animasi Tick-by-Tick (RR Queue Ordering, SRTF Preempt, HRN Dynamic Aging)
+{
+  // A. Round Robin q=2: P3 tiba pada t=2 harus masuk antrean SEBELUM P1 yang habis quantum-nya
+  const rrData = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 3 },
+    { pid: 'P3', arrivalTime: 2, burstTime: 4 }
+  ];
+  const rrRes = runRoundRobin(rrData, 2);
+  const rrSnaps = buildTimelineSnapshots(rrData, rrRes);
+  assert.strictEqual(rrSnaps.length, rrRes.totalExecutionTime + 1);
+  assert.strictEqual(rrSnaps[0].activePid, 'P1');
+  assert.strictEqual(rrSnaps[1].remainingTimes.P1, 4);
+  assert.deepStrictEqual(rrSnaps[1].readyQueue.map(q => q.pid), ['P2']);
+  // Pada t=2, P2 masuk CPU, antrean siap urut: [P3 (baru tiba), P1 (preempted sisa 3)]
+  assert.strictEqual(rrSnaps[2].activePid, 'P2');
+  assert.deepStrictEqual(rrSnaps[2].readyQueue.map(q => q.pid), ['P3', 'P1']);
+  assert.strictEqual(rrSnaps[2].remainingTimes.P1, 3);
+  assert.strictEqual(rrSnaps[2].waitingTimes.P2, 1);
+
+  // B. SRTF Preemption pada t=1
+  const srtfData = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 8 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 4 }
+  ];
+  const srtfRes = runSRTF(srtfData);
+  const srtfSnaps = buildTimelineSnapshots(srtfData, srtfRes);
+  assert.strictEqual(srtfSnaps[0].activePid, 'P1');
+  assert.strictEqual(srtfSnaps[1].activePid, 'P2');
+  assert.strictEqual(srtfSnaps[1].remainingTimes.P1, 7);
+  assert(srtfSnaps[1].events.some(e => e.kind === 'preempt'));
+
+  // C. HRN Dynamic Response Ratio meningkat seiring waktu tunggu
+  const hrnData = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 4 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 6 },
+    { pid: 'P3', arrivalTime: 2, burstTime: 2 }
+  ];
+  const hrnRes = runHRN(hrnData);
+  const hrnSnaps = buildTimelineSnapshots(hrnData, hrnRes);
+  const p2AtT2 = hrnSnaps[2].readyQueue.find(q => q.pid === 'P2');
+  const p2AtT3 = hrnSnaps[3].readyQueue.find(q => q.pid === 'P2');
+  assert(p2AtT2 && p2AtT3 && p2AtT3.responseRatio > p2AtT2.responseRatio);
+
+  console.log('✔ Test 27: Akurasi Teori Animasi Tick-by-Tick (RR, SRTF, HRN) LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

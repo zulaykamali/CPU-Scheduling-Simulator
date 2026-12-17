@@ -140,7 +140,7 @@ export const TimelinePlayerComponent = {
     state.isPlaying = true;
     if (state.timerId) clearInterval(state.timerId);
 
-    const intervalMs = Math.max(250, Math.round(1100 / state.speed));
+    const intervalMs = Math.max(160, Math.round(750 / state.speed));
     state.timerId = setInterval(() => {
       if (!document.body.contains(state.el)) {
         this.destroy(state.containerId);
@@ -204,10 +204,7 @@ export const TimelinePlayerComponent = {
 
       <!-- Gantt Chart Progresif (Visualisasi Utama di Atas) -->
       <div>
-        ${snap.ganttSegments.length > 0
-          ? GanttChartComponent.renderTimelineTrack(snap.ganttSegments, totalTime, { activeIndex: snap.segmentIndex, clickable: true })
-          : `<div class="h-16 rounded-lg border-2 border-dashed border-zinc-950 bg-[#FAF7F0] flex items-center justify-center text-xs font-semibold text-zinc-700">Gantt Chart akan terisi saat diputar (klik Putar atau Langkah Berikutnya).</div>`
-        }
+        ${GanttChartComponent.renderTimelineTrack(snap.ganttSegments, totalTime, { activeIndex: snap.segmentIndex, clickable: true, progressive: true })}
       </div>
 
       <!-- Kontrol Pemutaran Ringkas -->
@@ -217,11 +214,14 @@ export const TimelinePlayerComponent = {
             <i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
             <span>${state.isPlaying ? 'Jeda' : (state.stepIndex >= totalSteps ? 'Putar Ulang' : 'Putar')}</span>
           </button>
-          <button data-player-action="prev" ${state.stepIndex <= 0 ? 'disabled' : ''} class="p-1.5 rounded-md bg-white hover:bg-[#FFE14D] text-zinc-950 border-2 border-zinc-950 disabled:opacity-35 disabled:cursor-not-allowed" title="Langkah Sebelumnya">
+          <button data-player-action="prev" ${state.stepIndex <= 0 ? 'disabled' : ''} class="p-1.5 rounded-md bg-white hover:bg-[#FFE14D] text-zinc-950 border-2 border-zinc-950 disabled:opacity-35 disabled:cursor-not-allowed" title="Mundur 1 unit waktu">
             <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
           </button>
-          <button data-player-action="next" ${state.stepIndex >= totalSteps ? 'disabled' : ''} class="p-1.5 rounded-md bg-white hover:bg-[#FFE14D] text-zinc-950 border-2 border-zinc-950 disabled:opacity-35 disabled:cursor-not-allowed" title="Langkah Berikutnya">
+          <button data-player-action="next" ${state.stepIndex >= totalSteps ? 'disabled' : ''} class="p-1.5 rounded-md bg-white hover:bg-[#FFE14D] text-zinc-950 border-2 border-zinc-950 disabled:opacity-35 disabled:cursor-not-allowed" title="Maju 1 unit waktu">
             <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-player-action="next-event" ${state.stepIndex >= totalSteps ? 'disabled' : ''} class="px-2 py-1 rounded-md bg-white hover:bg-[#BFDBFE] text-zinc-950 border-2 border-zinc-950 text-[10px] font-extrabold disabled:opacity-35 disabled:cursor-not-allowed" title="Lompat ke event penting berikutnya (kedatangan/preempt/selesai)">
+            Event →
           </button>
           <button data-player-action="reset" class="p-1.5 rounded-md bg-white hover:bg-[#FECDD3] text-zinc-950 border-2 border-zinc-950" title="Kembali ke Awal (t = 0)">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -229,9 +229,9 @@ export const TimelinePlayerComponent = {
         </div>
 
         <!-- Scrubber -->
-        <div class="flex items-center space-x-2 flex-1 min-w-[140px] max-w-xs px-1">
-          <input data-player-action="scrub" type="range" min="0" max="${totalSteps}" value="${state.stepIndex}" class="w-full accent-zinc-950 cursor-pointer" aria-label="Slider langkah simulasi">
-          <span class="text-[11px] font-mono font-bold text-zinc-950 shrink-0 tabular-nums">${state.stepIndex}/${totalSteps}</span>
+        <div class="flex items-center space-x-2 flex-1 min-w-[130px] max-w-xs px-1">
+          <input data-player-action="scrub" type="range" min="0" max="${totalSteps}" value="${state.stepIndex}" class="w-full accent-zinc-950 cursor-pointer" aria-label="Slider waktu simulasi">
+          <span class="text-[11px] font-mono font-bold text-zinc-950 shrink-0 tabular-nums">t=${snap.time}/${totalTime}</span>
         </div>
 
         <!-- Speed & Detail Toggle -->
@@ -258,7 +258,7 @@ export const TimelinePlayerComponent = {
             <div class="md:col-span-4 p-3 rounded-lg bg-[#FAF7F0] border-2 border-zinc-950 space-y-1.5">
               <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold">
                 <span>Running (CPU)</span>
-                <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                ${snap.quantumLimit !== null && snap.activePid ? `<span class="px-1.5 py-0.5 rounded bg-[#FFE14D] border border-zinc-950 font-mono text-[9px]">q=${snap.quantumUsed ?? 0}/${snap.quantumLimit}</span>` : `<i data-lucide="cpu" class="w-3.5 h-3.5"></i>`}
               </div>
               ${snap.activePid ? `
                 <div class="flex items-center justify-between p-2 rounded-md border-2 border-zinc-950 bg-white">
@@ -267,7 +267,7 @@ export const TimelinePlayerComponent = {
                     <span class="font-mono font-extrabold text-xs text-zinc-950">${escapeHtml(snap.activePid)}</span>
                   </div>
                   <div class="text-right font-mono text-[10px] font-bold text-zinc-800 tabular-nums">
-                    ${snap.activeDuration}u • sisa ${snap.activeRemainingBefore}→${snap.activeRemainingAfter}
+                    sisa ${snap.activeRemainingBefore}u → ${snap.activeRemainingAfter}u
                   </div>
                 </div>
               ` : `
@@ -290,7 +290,10 @@ export const TimelinePlayerComponent = {
                       <span class="text-[9px] text-zinc-600 font-bold">#${qIdx + 1}</span>
                       <span class="w-2 h-2 rounded-full border border-zinc-950" style="background-color: ${qColor}"></span>
                       <strong class="text-zinc-950">${escapeHtml(q.pid)}</strong>
-                      <span class="text-zinc-700 font-semibold">(${q.remainingTime}u)</span>
+                      <span class="text-zinc-800 font-semibold">Sisa:${q.remainingTime}u</span>
+                      <span class="text-zinc-600 font-bold">WT:${q.waitingSoFar ?? 0}u</span>
+                      ${q.responseRatio !== null && q.responseRatio !== undefined ? `<span class="px-1 rounded bg-[#E9D5FF] border border-zinc-950 text-[9px] font-extrabold text-zinc-950">RR:${q.responseRatio}</span>` : ''}
+                      ${q.priority !== null && q.priority !== undefined && (state.result.algorithm === 'priority' || state.result.algorithm === 'priority-preemptive') ? `<span class="px-1 rounded bg-[#FEF9C3] border border-zinc-950 text-[9px] font-extrabold text-zinc-950">P:${q.priority}</span>` : ''}
                     </div>
                   `;
                 }).join('') : `
@@ -300,6 +303,7 @@ export const TimelinePlayerComponent = {
             </div>
           </div>
 
+          <!-- Transisi 4-State Lifecycle (New & Terminated) + Sisa Burst per Proses -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
             <div class="p-2.5 rounded-lg bg-white border-2 border-zinc-950 flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold mr-1">Belum Tiba:</span>
@@ -319,11 +323,28 @@ export const TimelinePlayerComponent = {
             </div>
           </div>
 
-          <div class="p-3 rounded-lg bg-[#FEF9C3] border-2 border-zinc-950 text-xs space-y-1">
+          <!-- Narasi Keputusan & Badge Transisi Teori -->
+          <div class="p-3 rounded-lg bg-[#FEF9C3] border-2 border-zinc-950 text-xs space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-extrabold text-zinc-950">${escapeHtml(snap.title)}</span>
               <span class="text-[10px] font-mono font-bold text-zinc-700">Klik blok Gantt / tekan ← → Space</span>
             </div>
+            ${Array.isArray(snap.events) && snap.events.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${snap.events.map(ev => {
+                  const evColors = {
+                    arrive: 'bg-[#DBEAFE]',
+                    dispatch: 'bg-[#4ADE80]',
+                    preempt: 'bg-[#FECDD3]',
+                    complete: 'bg-[#E9D5FF]',
+                    continue: 'bg-white',
+                    idle: 'bg-zinc-200'
+                  };
+                  const evBg = evColors[ev.kind] || 'bg-white';
+                  return `<span class="px-2 py-0.5 rounded ${evBg} border border-zinc-950 text-[10px] font-mono font-extrabold text-zinc-950">${escapeHtml(ev.badge)}</span>`;
+                }).join('')}
+              </div>
+            ` : ''}
             <p class="text-zinc-900 font-medium leading-relaxed text-[11px]">${escapeHtml(snap.description)}</p>
           </div>
         </div>
@@ -364,6 +385,14 @@ export const TimelinePlayerComponent = {
       }
     });
 
+    el.querySelector('[data-player-action="next-event"]')?.addEventListener('click', () => {
+      this.stopPlayback(state);
+      const nextKeyIdx = state.snapshots.findIndex((s, i) => i > state.stepIndex && s.isKeyEvent);
+      state.stepIndex = nextKeyIdx !== -1 ? nextKeyIdx : state.snapshots.length - 1;
+      state.showDetails = true;
+      this.renderUI(state);
+    });
+
     el.querySelector('[data-player-action="reset"]')?.addEventListener('click', () => {
       this.stopPlayback(state);
       state.stepIndex = 0;
@@ -397,11 +426,15 @@ export const TimelinePlayerComponent = {
     el.querySelectorAll('[data-gantt-seg-index]').forEach(segEl => {
       segEl.addEventListener('click', () => {
         const segIdx = Number(segEl.getAttribute('data-gantt-seg-index'));
-        if (!Number.isNaN(segIdx) && segIdx + 1 < state.snapshots.length) {
-          this.stopPlayback(state);
-          state.stepIndex = segIdx + 1;
-          state.showDetails = true;
-          this.renderUI(state);
+        const segObj = state.snapshots[state.stepIndex]?.ganttSegments?.[segIdx] || state.result.ganttChart[segIdx];
+        if (segObj) {
+          const targetIdx = state.snapshots.findIndex(s => s.time === segObj.start && s.status !== 'completed');
+          if (targetIdx !== -1) {
+            this.stopPlayback(state);
+            state.stepIndex = targetIdx;
+            state.showDetails = true;
+            this.renderUI(state);
+          }
         }
       });
     });

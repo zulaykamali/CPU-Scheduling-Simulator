@@ -33,11 +33,17 @@ export const GanttChartComponent = {
     const { items, totalWidthPx } = this.computeTrackLayout(ganttData, totalTime);
     const activeIndex = options.activeIndex ?? -1;
     const isClickable = Boolean(options.clickable);
-    const minTrackWidth = Math.max(totalWidthPx, 420);
+    const isProgressive = Boolean(options.progressive);
+    const safeTotal = Math.max(1, Number(totalTime) || 1);
+    const executedSum = items.reduce((acc, it) => acc + it.duration, 0);
+    const remainingFuture = isProgressive ? Math.max(0, safeTotal - executedSum) : 0;
+
+    const pxPerUnit = Math.max(22, Math.min(54, Math.floor(620 / safeTotal)));
+    const fullTargetWidth = isProgressive ? Math.max(Math.round(safeTotal * pxPerUnit), 420) : Math.max(totalWidthPx, 420);
 
     return `
       <div class="overflow-x-auto pb-3 pt-1">
-        <div style="width: ${minTrackWidth}px; min-width: 100%;">
+        <div style="width: ${fullTargetWidth}px; min-width: 100%;">
           <!-- Blok-blok Gantt Chart -->
           <div class="flex items-stretch h-14 w-full rounded-lg overflow-hidden border-2 border-zinc-950 bg-[#F3EFE4] shadow-[3px_3px_0_#09090B]">
             ${items.map((item, idx) => {
@@ -46,17 +52,20 @@ export const GanttChartComponent = {
               const ringCls = isHighlighted ? 'ring-2 ring-zinc-950 ring-inset brightness-110 z-10' : '';
               const clickCls = isClickable ? 'cursor-pointer' : '';
               const clickAttr = isClickable ? `data-gantt-seg-index="${idx}"` : '';
+              const widthStyle = isProgressive
+                ? `width: ${(item.duration / safeTotal) * 100}%; flex: 0 0 ${(item.duration / safeTotal) * 100}%;`
+                : `width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px;`;
 
               if (item.isIdle) {
                 return `
                   <div 
                     ${clickAttr}
-                    class="relative flex flex-col items-center justify-center border-r-2 border-zinc-950 last:border-r-0 transition-all group select-none ${ringCls} ${clickCls}"
-                    style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: repeating-linear-gradient(45deg, #E4E4E7, #E4E4E7 7px, #F4F4F5 7px, #F4F4F5 14px);"
+                    class="relative flex flex-col items-center justify-center border-r-2 border-zinc-950 ${remainingFuture === 0 ? 'last:border-r-0' : ''} transition-all group select-none ${ringCls} ${clickCls}"
+                    style="${widthStyle} background: repeating-linear-gradient(45deg, #E4E4E7, #E4E4E7 7px, #F4F4F5 7px, #F4F4F5 14px);"
                     title="CPU IDLE (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                   >
-                    <span class="text-[11px] font-mono font-extrabold text-zinc-900 tracking-wider">IDLE</span>
-                    <span class="text-[10px] font-mono font-bold text-zinc-700">${item.duration}u</span>
+                    <span class="text-[10px] font-mono font-extrabold text-zinc-900 tracking-wider">IDLE</span>
+                    <span class="text-[9px] font-mono font-bold text-zinc-700">${item.duration}u</span>
                   </div>
                 `;
               }
@@ -64,8 +73,8 @@ export const GanttChartComponent = {
               return `
                 <div 
                   ${clickAttr}
-                  class="relative flex flex-col items-center justify-center border-r-2 border-zinc-950 last:border-r-0 transition-all hover:brightness-105 group select-none text-white ${ringCls} ${clickCls}"
-                  style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background-color: ${color};"
+                  class="relative flex flex-col items-center justify-center border-r-2 border-zinc-950 ${remainingFuture === 0 ? 'last:border-r-0' : ''} transition-all hover:brightness-105 group select-none text-white ${ringCls} ${clickCls}"
+                  style="${widthStyle} background-color: ${color};"
                   title="Proses ${escapeHtml(item.pid)} (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                 >
                   <span class="text-xs font-extrabold font-mono tracking-wide drop-shadow-[0_1px_0_rgba(0,0,0,0.65)]">${escapeHtml(item.pid)}</span>
@@ -73,14 +82,25 @@ export const GanttChartComponent = {
                 </div>
               `;
             }).join('')}
+            ${remainingFuture > 0 ? `
+              <div
+                style="width: ${(remainingFuture / safeTotal) * 100}%; flex: 0 0 ${(remainingFuture / safeTotal) * 100}%;"
+                class="flex items-center justify-center bg-[#FAF7F0] text-[10px] font-mono font-semibold text-zinc-400 select-none"
+              >
+                ${items.length === 0 ? `t = 0 / ${safeTotal}u (Siap Diputar)` : ''}
+              </div>
+            ` : ''}
           </div>
 
           <!-- Titik Waktu di Bawah Blok Gantt (Time Markers) -->
           <div class="flex w-full pt-1 font-mono text-[11px] text-zinc-900">
             ${items.map((item, idx) => {
               const isLast = idx === items.length - 1;
+              const markerStyle = isProgressive
+                ? `width: ${(item.duration / safeTotal) * 100}%; flex: 0 0 ${(item.duration / safeTotal) * 100}%;`
+                : `width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px;`;
               return `
-                <div class="flex justify-between items-start relative" style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px;">
+                <div class="flex justify-between items-start relative" style="${markerStyle}">
                   <div class="flex flex-col items-start">
                     <span class="w-0.5 h-1.5 bg-zinc-950 mb-0.5"></span>
                     <span class="text-left -ml-1 text-zinc-950 font-extrabold tabular-nums">${item.start}</span>
@@ -94,6 +114,14 @@ export const GanttChartComponent = {
                 </div>
               `;
             }).join('')}
+            ${remainingFuture > 0 ? `
+              <div class="flex justify-end items-start" style="width: ${(remainingFuture / safeTotal) * 100}%; flex: 0 0 ${(remainingFuture / safeTotal) * 100}%;">
+                <div class="flex flex-col items-end">
+                  <span class="w-0.5 h-1.5 bg-zinc-400 mb-0.5"></span>
+                  <span class="text-right -mr-1 text-zinc-500 font-bold tabular-nums">${safeTotal}</span>
+                </div>
+              </div>
+            ` : ''}
           </div>
         </div>
       </div>
