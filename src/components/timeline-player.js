@@ -55,6 +55,40 @@ export const TimelinePlayerComponent = {
     };
 
     this.instances.set(containerId, state);
+    el.setAttribute('tabindex', '0');
+    el.classList.add('focus:outline-none');
+    if (!el.dataset.playerKeyBound) {
+      el.dataset.playerKeyBound = '1';
+      el.addEventListener('keydown', (e) => {
+        const activeInst = this.instances.get(containerId);
+        if (!activeInst) return;
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          this.stopPlayback(activeInst);
+          if (activeInst.stepIndex < activeInst.snapshots.length - 1) {
+            activeInst.stepIndex++;
+            this.renderUI(activeInst);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.stopPlayback(activeInst);
+          if (activeInst.stepIndex > 0) {
+            activeInst.stepIndex--;
+            this.renderUI(activeInst);
+          }
+        } else if (e.key === ' ' && tag !== 'BUTTON') {
+          e.preventDefault();
+          if (activeInst.isPlaying) {
+            this.stopPlayback(activeInst);
+            this.renderUI(activeInst);
+          } else {
+            this.startPlayback(activeInst);
+          }
+        }
+      });
+    }
     this.renderUI(state);
   },
 
@@ -256,14 +290,17 @@ export const TimelinePlayerComponent = {
       <!-- Gantt Chart Progresif -->
       <div class="pt-1">
         ${snap.ganttSegments.length > 0
-          ? GanttChartComponent.renderTimelineTrack(snap.ganttSegments, totalTime, { activeIndex: snap.segmentIndex })
+          ? GanttChartComponent.renderTimelineTrack(snap.ganttSegments, totalTime, { activeIndex: snap.segmentIndex, clickable: true })
           : `<div class="h-16 rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 flex items-center justify-center text-xs text-slate-500">Gantt Chart akan terisi secara bertahap saat simulasi diputar (klik Play atau Langkah Berikutnya).</div>`
         }
       </div>
 
       <!-- Narasi Keputusan Langkah Aktif -->
       <div class="p-3 rounded-xl bg-blue-950/20 border border-blue-800/40 text-xs space-y-1">
-        <div class="font-bold text-blue-300">${snap.title}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-blue-300">${snap.title}</span>
+          <span class="text-[10px] font-mono text-slate-500">Klik blok Gantt atau gunakan tombol ← / → / Space</span>
+        </div>
         <p class="text-slate-300 leading-relaxed text-[11px]">${snap.description}</p>
       </div>
     `;
@@ -323,6 +360,17 @@ export const TimelinePlayerComponent = {
         if (state.isPlaying) {
           this.startPlayback(state);
         } else {
+          this.renderUI(state);
+        }
+      });
+    });
+
+    el.querySelectorAll('[data-gantt-seg-index]').forEach(segEl => {
+      segEl.addEventListener('click', () => {
+        const segIdx = Number(segEl.getAttribute('data-gantt-seg-index'));
+        if (!Number.isNaN(segIdx) && segIdx + 1 < state.snapshots.length) {
+          this.stopPlayback(state);
+          state.stepIndex = segIdx + 1;
           this.renderUI(state);
         }
       });

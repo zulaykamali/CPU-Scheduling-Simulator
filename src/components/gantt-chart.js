@@ -52,6 +52,7 @@ export const GanttChartComponent = {
   renderTimelineTrack(ganttData = [], totalTime = 0, options = {}) {
     const { items, totalWidthPx } = this.computeTrackLayout(ganttData, totalTime);
     const activeIndex = options.activeIndex ?? -1;
+    const isClickable = Boolean(options.clickable);
     const minTrackWidth = Math.max(totalWidthPx, 420);
 
     return `
@@ -63,13 +64,16 @@ export const GanttChartComponent = {
               const color = this.getColor(item.pid);
               const isHighlighted = idx === activeIndex;
               const ringCls = isHighlighted ? 'ring-2 ring-white ring-inset brightness-110 z-10' : '';
+              const clickCls = isClickable ? 'cursor-pointer' : '';
+              const clickAttr = isClickable ? `data-gantt-seg-index="${idx}"` : '';
 
               if (item.isIdle) {
                 return `
                   <div 
-                    class="relative flex flex-col items-center justify-center border-r border-slate-700/60 transition-all group select-none ${ringCls}"
+                    ${clickAttr}
+                    class="relative flex flex-col items-center justify-center border-r border-slate-700/60 transition-all group select-none ${ringCls} ${clickCls}"
                     style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: repeating-linear-gradient(45deg, rgba(51, 65, 85, 0.4), rgba(51, 65, 85, 0.4) 8px, rgba(30, 41, 59, 0.7) 8px, rgba(30, 41, 59, 0.7) 16px);"
-                    title="CPU IDLE (${item.start} - ${item.end}, durasi: ${item.duration})"
+                    title="CPU IDLE (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                   >
                     <span class="text-[11px] font-mono font-bold text-slate-400 tracking-wider">IDLE</span>
                     <span class="text-[10px] font-mono text-slate-500">${item.duration}u</span>
@@ -79,9 +83,10 @@ export const GanttChartComponent = {
 
               return `
                 <div 
-                  class="relative flex flex-col items-center justify-center border-r border-slate-900/60 transition-all hover:brightness-110 group select-none text-white shadow-sm ${ringCls}"
+                  ${clickAttr}
+                  class="relative flex flex-col items-center justify-center border-r border-slate-900/60 transition-all hover:brightness-110 group select-none text-white shadow-sm ${ringCls} ${clickCls}"
                   style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: linear-gradient(180deg, ${color}DD 0%, ${color} 100%);"
-                  title="Proses ${item.pid} (${item.start} - ${item.end}, durasi: ${item.duration})"
+                  title="Proses ${item.pid} (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                 >
                   <span class="text-xs font-bold font-mono tracking-wide drop-shadow-sm">${item.pid}</span>
                   <span class="text-[10px] opacity-85 font-mono drop-shadow-sm">${item.duration}u</span>
