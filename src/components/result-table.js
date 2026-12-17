@@ -5,11 +5,10 @@
  * serta Interactive Formula Inspector (sorot sel sumber + substitusi angka aktual).
  */
 
-import { refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, refreshIcons } from '../utils/helpers.js';
 import { CSVUtils } from '../utils/csv.js';
 
 export const ResultTableComponent = {
-  pidColors: ['#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#F97316', '#14B8A6'],
   manualState: {
     active: false,
     inputs: {},
@@ -223,7 +222,7 @@ export const ResultTableComponent = {
           </thead>
           <tbody class="divide-y divide-slate-800/60 text-slate-200 font-mono text-[11px] tabular-nums">
             ${rows.map((row, idx) => {
-              const color = this.pidColors[idx % this.pidColors.length];
+              const color = getProcessColor(row.pid);
               if (isManual) {
                 const renderManualInput = (metricKey) => {
                   const key = `${idx}:${metricKey}`;

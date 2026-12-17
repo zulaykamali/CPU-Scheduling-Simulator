@@ -20,7 +20,9 @@ import { buildTimelineSnapshots } from '../src/utils/timeline-snapshots.js';
 import { LearningProgress } from '../src/utils/learning-progress.js';
 import { LearningMaterials } from '../src/data/learning-materials.js';
 import { QUIZ_QUESTIONS } from '../src/data/quiz-questions.js';
+import { getProcessColor } from '../src/utils/helpers.js';
 import { ComparisonChartComponent } from '../src/components/comparison-chart.js';
+import { GanttChartComponent } from '../src/components/gantt-chart.js';
 import { LearningHubComponent } from '../src/components/learning-hub.js';
 import { ResultTableComponent } from '../src/components/result-table.js';
 
@@ -417,6 +419,17 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert.strictEqual(partial.details['0:turnaroundTime'].expected, 5);
   assert.strictEqual(partial.details['0:turnaroundTime'].isCorrect, false);
   console.log('✔ Test 17: Mode Uji Hitungan Manual LULUS 100%');
+}
+
+// 18. Konsistensi Warna PID Deterministik Lintas Komponen
+{
+  assert.strictEqual(getProcessColor('P1'), '#3B82F6');
+  assert.strictEqual(getProcessColor('p2'), '#10B981');
+  assert.strictEqual(getProcessColor('IDLE'), '#475569');
+  assert.strictEqual(GanttChartComponent.getColor('P3'), getProcessColor('P3'));
+  assert.strictEqual(getProcessColor('P12'), getProcessColor('p12'));
+  assert(getProcessColor('CUSTOM_A').startsWith('#'));
+  console.log('✔ Test 18: Konsistensi Warna PID Lintas Komponen LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

@@ -5,7 +5,7 @@
  */
 
 import { InputValidation } from '../utils/validation.js';
-import { refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, refreshIcons } from '../utils/helpers.js';
 import { getAlgorithmMeta, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { SCENARIO_PRESETS, generateRandomProcesses } from '../data/scenario-presets.js';
 import { CSVUtils } from '../utils/csv.js';
@@ -22,9 +22,6 @@ export const ProcessTableComponent = {
     { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 1 },
     { pid: 'P3', arrivalTime: 2, burstTime: 4, priority: 3 }
   ],
-
-  // Palet warna proses untuk tag identitas
-  pidColors: ['#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#F97316', '#14B8A6'],
 
   /**
    * Render seluruh komponen input ke dalam container target
@@ -214,13 +211,13 @@ export const ProcessTableComponent = {
    * Render template string untuk satu baris proses
    */
   renderRow(proc, index, isPriority, totalProcesses) {
-    const color = this.pidColors[index % this.pidColors.length];
+    const color = getProcessColor(proc.pid);
     const canDelete = totalProcesses > 1;
 
     return `
       <tr class="hover:bg-slate-800/40 transition-colors" data-row-index="${index}">
         <td class="py-2 px-3 text-center">
-          <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
+          <span data-row-dot="${index}" class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
         </td>
         <td class="py-2 px-2">
           <input 
@@ -315,7 +312,10 @@ export const ProcessTableComponent = {
       input.addEventListener('input', (e) => {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
-          state.processes[idx].pid = e.target.value.trim().toUpperCase();
+          const nextPid = e.target.value.trim().toUpperCase();
+          state.processes[idx].pid = nextPid;
+          const dot = container.querySelector(`[data-row-dot="${idx}"]`);
+          if (dot) dot.style.backgroundColor = getProcessColor(nextPid);
           markStale();
         }
       });

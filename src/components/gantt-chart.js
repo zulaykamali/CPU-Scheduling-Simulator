@@ -4,31 +4,11 @@
  * menampilkan label PID, penanda waktu mulai & selesai, serta visualisasi blok CPU IDLE.
  */
 
-import { refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, refreshIcons } from '../utils/helpers.js';
 
 export const GanttChartComponent = {
-  // Palet warna cerah dan elegan untuk blok proses
-  colorMap: {
-    'P1': '#3B82F6', // Blue
-    'P2': '#10B981', // Emerald
-    'P3': '#F59E0B', // Amber
-    'P4': '#EC4899', // Pink
-    'P5': '#8B5CF6', // Purple
-    'P6': '#06B6D4', // Cyan
-    'P7': '#F97316', // Orange
-    'P8': '#14B8A6'  // Teal
-  },
-
   getColor(pid) {
-    if (pid === 'IDLE') return '#475569';
-    if (this.colorMap[pid]) return this.colorMap[pid];
-    // Hash sederhana jika PID lebih dari P8
-    const colors = Object.values(this.colorMap);
-    let hash = 0;
-    for (let i = 0; i < pid.length; i++) {
-      hash = pid.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return colors[Math.abs(hash) % colors.length];
+    return getProcessColor(pid);
   },
 
   /**

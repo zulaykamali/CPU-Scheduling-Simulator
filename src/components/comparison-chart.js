@@ -10,7 +10,7 @@ import { InputValidation } from '../utils/validation.js';
 import { VisualExport } from '../utils/export-visual.js';
 import { CSVUtils } from '../utils/csv.js';
 import { GanttChartComponent } from './gantt-chart.js';
-import { refreshIcons } from '../utils/helpers.js';
+import { getProcessColor, refreshIcons } from '../utils/helpers.js';
 
 export const ComparisonChartComponent = {
   chartInstances: {},
@@ -179,8 +179,9 @@ export const ComparisonChartComponent = {
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dataset Aktif yang Dibandingkan:</span>
           <div class="flex flex-wrap items-center gap-2">
             ${processes.map(p => `
-              <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
-                <strong class="text-blue-400">${p.pid}</strong>
+              <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
+                <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${getProcessColor(p.pid)}"></span>
+                <strong class="text-white">${p.pid}</strong>
                 <span class="text-slate-400 text-[11px]">(AT:${p.arrivalTime}, BT:${p.burstTime}, Prio:${p.priority ?? 1})</span>
               </span>
             `).join('')}
