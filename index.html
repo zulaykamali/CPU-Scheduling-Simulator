@@ -9,26 +9,26 @@
   <!-- Custom CSS (Vite + Tailwind Build-Time Entry) -->
   <link rel="stylesheet" href="/src/style.css">
 </head>
-<body class="bg-[#0F172A] text-[#F8FAFC] min-h-screen flex flex-col md:flex-row antialiased selection:bg-blue-600 selection:text-white">
+<body class="bg-[#070B14] text-[#F8FAFC] min-h-screen flex flex-col md:flex-row antialiased selection:bg-blue-600 selection:text-white">
 
   <!-- Mobile Top Bar -->
-  <header class="md:hidden flex items-center justify-between px-5 py-4 bg-[#1E293B] border-b border-slate-700/60 sticky top-0 z-40">
+  <header class="md:hidden flex items-center justify-between px-5 py-4 bg-[#0B1120]/90 backdrop-blur-xl border-b border-slate-800/80 sticky top-0 z-40">
     <div class="flex items-center space-x-3">
-      <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-blue-600/25">
         <i data-lucide="cpu" class="w-5 h-5"></i>
       </div>
       <div>
-        <h1 class="text-sm font-semibold tracking-wide text-white">CPU Simulator</h1>
-        <p class="text-[10px] text-slate-400">Sistem Operasi</p>
+        <h1 class="text-sm font-bold tracking-tight text-white">CPU Simulator</h1>
+        <p class="text-[10px] text-slate-400 font-mono">Operating System Lab</p>
       </div>
     </div>
-    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 focus:outline-none" aria-label="Toggle Navigation">
+    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-slate-800/90 text-slate-300 hover:text-white border border-slate-700/80 focus:outline-none" aria-label="Toggle Navigation">
       <i data-lucide="menu" class="w-5 h-5"></i>
     </button>
   </header>
 
   <!-- Sidebar Navigation -->
-  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-50 w-72 bg-[#1E293B] border-r border-slate-800/80 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+  <aside id="sidebar" class="fixed md:sticky md:top-0 md:h-screen md:overflow-y-auto inset-y-0 left-0 z-50 w-72 bg-[#0B1120]/90 backdrop-blur-xl border-r border-slate-800/80 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
     <div>
       <!-- Brand Logo & Header -->
       <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
@@ -142,18 +142,18 @@
   <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
 
     <!-- Top Status Bar for Desktop -->
-    <div class="hidden md:flex items-center justify-between px-8 py-3.5 bg-[#1E293B]/70 border-b border-slate-800/80 backdrop-blur sticky top-0 z-30">
+    <div class="hidden md:flex items-center justify-between px-8 py-3.5 bg-[#0B1120]/75 border-b border-slate-800/70 backdrop-blur-xl sticky top-0 z-30">
       <div class="flex items-center space-x-2 text-xs text-slate-400">
         <span>Aplikasi</span>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-600"></i>
-        <span id="breadcrumb-current" class="text-slate-200 font-medium capitalize">Dashboard Pembelajaran</span>
+        <span id="breadcrumb-current" class="text-slate-200 font-semibold capitalize">Dashboard Pembelajaran</span>
       </div>
       <div class="flex items-center space-x-4 text-xs">
-        <div class="flex items-center space-x-1.5 text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-full">
+        <div class="flex items-center space-x-1.5 text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-full font-mono text-[11px]">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>Simulator Aktif</span>
         </div>
-        <div class="text-slate-400 border-l border-slate-700 pl-4">
+        <div class="text-slate-400 border-l border-slate-800 pl-4 font-medium">
           Modul Perkuliahan Sistem Operasi
         </div>
       </div>
@@ -162,32 +162,107 @@
     <!-- VIEW 1: DASHBOARD (Active by default) -->
     <main id="view-dashboard" class="view-panel flex-1 p-6 md:p-8 space-y-8 fade-in">
       
-      <!-- Hero Section -->
-      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 border border-slate-700/60 p-6 md:p-10 shadow-xl">
-        <div class="relative z-10 max-w-3xl space-y-4">
-          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold uppercase tracking-wider">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Interactive Learning Platform</span>
+      <!-- Hero Showcase Section -->
+      <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#0B1325] to-[#0E1E3E] border border-slate-700/60 p-6 md:p-9 shadow-2xl telemetry-grid">
+        <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+          <div class="xl:col-span-7 space-y-4">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/30 text-blue-300 text-[11px] font-semibold uppercase tracking-wider">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Interactive Operating System Lab</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl lg:text-[2.6rem] font-extrabold text-white tracking-tight leading-[1.15]">
+              CPU Scheduling <span class="gradient-text">Simulator</span>
+            </h1>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed max-w-2xl">
+              Eksplorasi mekanisme penjadwalan prosesor secara presisi. Simulasikan 7 algoritma (Non-Preemptive &amp; Preemptive), lacak <em>Ready Queue</em> per waktu, verifikasi hitungan manual, hingga bandingkan seluruh metrik secara bersamaan.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] font-mono text-slate-300">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700/70">7 Algoritma</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700/70">Timeline Player</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700/70">Uji Hitungan Manual</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700/70">Ekspor CSV/SVG/PNG</span>
+            </div>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button id="hero-start-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center space-x-2 shadow-lg shadow-blue-600/30 transition-all">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span>Mulai Simulasi</span>
+              </button>
+              <button id="hero-compare-btn" class="px-5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-sm flex items-center space-x-2 transition-all">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-cyan-400"></i>
+                <span>Bandingkan Algoritma</span>
+              </button>
+              <button data-view="learning" class="px-4 py-2.5 rounded-xl bg-slate-900/50 hover:bg-slate-800/80 text-slate-300 hover:text-white border border-slate-800 font-medium text-sm flex items-center space-x-2 transition-all">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400"></i>
+                <span>Materi &amp; Kuis</span>
+              </button>
+            </div>
           </div>
-          <h1 class="text-2xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
-            CPU Scheduling <span class="gradient-text">Simulator</span>
-          </h1>
-          <p class="text-sm md:text-base text-slate-300 leading-relaxed">
-            Eksplorasi dan pahami mekanisme alokasi prosesor komputer secara interaktif. Dilengkapi simulasi 7 algoritma penjadwalan (Non-Preemptive &amp; Preemptive), pemutar simulasi langkah demi langkah, visualisasi Gantt Chart proporsional, serta kalkulasi metrik lengkap.
-          </p>
-          <div class="pt-3 flex flex-wrap items-center gap-3">
-            <button id="hero-start-btn" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm flex items-center space-x-2 shadow-lg shadow-blue-600/30 transition-all">
-              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-              <span>Mulai Simulasi</span>
-            </button>
-            <button id="hero-compare-btn" class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium text-sm flex items-center space-x-2 transition-all">
-              <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-              <span>Bandingkan Algoritma</span>
-            </button>
+
+          <!-- Architectural CPU Telemetry Preview Card -->
+          <div class="xl:col-span-5 hidden lg:block">
+            <div class="rounded-2xl bg-[#070B14]/90 border border-slate-700/70 p-4 shadow-2xl space-y-3.5 backdrop-blur-md">
+              <div class="flex items-center justify-between text-[11px] font-mono border-b border-slate-800 pb-2.5">
+                <span class="text-slate-400 flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>KERNEL DISPATCH TRACE</span>
+                </span>
+                <span class="text-cyan-400 font-semibold">CPU Util: 100%</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 text-[11px] font-mono">
+                <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <span class="text-[9px] uppercase text-slate-500 block">CPU Core</span>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="font-bold text-white flex items-center space-x-1.5">
+                      <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                      <span>P1 Running</span>
+                    </span>
+                    <span class="text-blue-400">0–5u</span>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <span class="text-[9px] uppercase text-slate-500 block">Ready Queue</span>
+                  <div class="flex items-center space-x-1.5 mt-1">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">P2</span>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">P3</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex h-8 rounded-lg overflow-hidden border border-slate-700/80 font-mono text-[10px] font-bold text-white">
+                  <div class="w-[42%] bg-gradient-to-b from-blue-500 to-blue-600 flex items-center justify-center border-r border-slate-950/60">P1 (5u)</div>
+                  <div class="w-[25%] bg-gradient-to-b from-emerald-500 to-emerald-600 flex items-center justify-center border-r border-slate-950/60">P2 (3u)</div>
+                  <div class="w-[33%] bg-gradient-to-b from-amber-500 to-amber-600 flex items-center justify-center">P3 (4u)</div>
+                </div>
+                <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                  <span>0</span>
+                  <span>5</span>
+                  <span>8</span>
+                  <span class="text-emerald-400 font-bold">12</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/80 text-center font-mono text-[10px]">
+                <div class="rounded-lg bg-slate-900/70 py-1.5">
+                  <span class="text-slate-500 block text-[9px]">Avg WT</span>
+                  <span class="text-amber-400 font-bold">3.33u</span>
+                </div>
+                <div class="rounded-lg bg-slate-900/70 py-1.5">
+                  <span class="text-slate-500 block text-[9px]">Avg TAT</span>
+                  <span class="text-emerald-400 font-bold">7.33u</span>
+                </div>
+                <div class="rounded-lg bg-slate-900/70 py-1.5">
+                  <span class="text-slate-500 block text-[9px]">Avg RT</span>
+                  <span class="text-blue-400 font-bold">3.33u</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <!-- Decorative Glow -->
-        <div class="absolute -right-10 -bottom-10 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <!-- Decorative Ambient Glows -->
+        <div class="absolute -right-12 -bottom-16 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute left-1/3 -top-20 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
       </section>
 
       <!-- Live Activity & Quick Resume Strip -->
@@ -269,7 +344,7 @@
           <p class="text-xs text-slate-400">Pilih algoritma untuk melihat ringkasan mekanisme dan langsung menjalankan simulasi</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
 
           <!-- Card 1: FCFS -->
           <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
@@ -359,7 +434,7 @@
                 <p class="text-xs text-slate-400 font-medium">Time-Slice Preemption</p>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">
-                Setiap proses diberikan jatah kuantum waktu CPU secara bergantian (*Time Quantum*). Jika proses belum tuntas, proses dipindahkan kembali ke ekor antrean siap.
+                Setiap proses diberikan jatah kuantum waktu CPU secara bergantian (<em>Time Quantum</em>). Jika proses belum tuntas, proses dipindahkan kembali ke ekor antrean siap.
               </p>
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Adil (Fair Share)</span>
@@ -374,7 +449,7 @@
           </div>
 
           <!-- Card 5: HRN -->
-          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group md:col-span-2 lg:col-span-1">
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="badge-pill bg-slate-800 text-slate-300 border border-slate-700">Non-Preemptive</span>
@@ -385,7 +460,7 @@
                 <p class="text-xs text-slate-400 font-medium">Highest Response Ratio Next</p>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">
-                Memadukan keuntungan SJF dan FIFO dengan rumus <code class="font-mono text-indigo-400">RR = (WT + BT) / BT</code>. Semakin lama proses menunggu, nilai prioritasnya meningkat (mencegah *starvation*).
+                Memadukan keuntungan SJF dan FIFO dengan rumus <code class="font-mono text-indigo-400">RR = (WT + BT) / BT</code>. Semakin lama proses menunggu, nilai prioritasnya meningkat (mencegah <em>starvation</em>).
               </p>
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Dynamic Aging</span>
@@ -445,6 +520,31 @@
             <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-rose-500/30" data-algo="priority-preemptive">
               <span>Buka Simulasi Priority (P)</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Card 8: Symmetric Benchmark CTA -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group border-dashed border-blue-500/35 bg-gradient-to-br from-blue-950/25 via-slate-900/70 to-cyan-950/20">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-blue-500/15 text-blue-300 border border-blue-500/30">Suite Benchmark</span>
+                <span class="font-mono text-xs text-cyan-400 font-semibold">7-in-1 Compare</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition-colors">Uji &amp; Bandingkan Semua</h3>
+                <p class="text-xs text-slate-400 font-medium">Benchmark Multi-Algoritma + Quantum</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Jalankan seluruh 7 algoritma pada dataset identik sekaligus, lihat grafik perbandingan AWT/ATAT/ART, sensitivitas Time Quantum, dan ekspor CSV/PNG.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800/90 text-slate-300">Peringkat Otomatis</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800/90 text-slate-300">Analisis Quantum</span>
+              </div>
+            </div>
+            <button data-view="comparison" class="w-full mt-4 py-2 px-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 shadow-md shadow-blue-600/20">
+              <span>Buka Benchmark 7 Algoritma</span>
+              <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
