@@ -1,0 +1,8 @@
+# Dependencies (restored via npm install)
+node_modules/
+
+# Vite cache & OS junk
+.vite/
+.DS_Store
+Thumbs.db
+*.log
