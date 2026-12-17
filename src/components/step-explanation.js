@@ -42,46 +42,41 @@ export const StepExplanationComponent = {
 
     el.innerHTML = `
       <!-- Header Step-by-Step -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-        <div class="flex items-center space-x-2">
-          <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
-            <i data-lucide="help-circle" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Penjelasan Langkah-Langkah Perhitungan</h3>
-            <p class="text-[11px] text-slate-400">Log Pengambilan Keputusan CPU • <span class="text-amber-400 font-semibold">${algorithmName}</span></p>
-          </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+        <div>
+          <h3 class="text-sm font-bold text-white">Log Keputusan Penjadwalan</h3>
+          <p class="text-[11px] text-zinc-400">${algorithmName} • klik langkah untuk menyinkronkan ke Gantt Player</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-1 text-[10px]">
           ${filterBtns.map(b => `
-            <button data-step-filter="${b.key}" class="px-2 py-1 rounded-lg border font-mono transition-all ${
+            <button data-step-filter="${b.key}" class="px-2 py-1 rounded-md border font-mono transition-colors ${
               activeFilter === b.key
-                ? 'bg-amber-600/25 border-amber-500/60 text-amber-200 font-bold'
-                : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                ? 'bg-zinc-800 border-zinc-700 text-white font-semibold'
+                : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white'
             }">${b.label}</button>
           `).join('')}
         </div>
       </div>
 
       <!-- Timeline Langkah-langkah -->
-      <div class="space-y-3 pt-2">
+      <div class="space-y-2.5 pt-1">
         ${filteredSteps.map((step) => {
           const isIdle = step.type === 'IDLE';
           const isPreempt = step.type === 'PREEMPT';
           const originalNum = step.stepNumber || (steps.indexOf(step) + 1);
 
           const cardCls = isIdle
-            ? 'bg-slate-900/80 border-slate-700/80'
+            ? 'bg-zinc-900/90 border-zinc-800'
             : isPreempt
-              ? 'bg-rose-950/15 border-rose-800/40'
-              : 'bg-slate-900/60 border-slate-800';
+              ? 'bg-zinc-900/90 border-zinc-700'
+              : 'bg-zinc-900/60 border-zinc-800';
 
           const badgeCls = isIdle
-            ? 'bg-slate-700 text-slate-300'
+            ? 'bg-zinc-800 text-zinc-300'
             : isPreempt
-              ? 'bg-rose-600/20 text-rose-300 border border-rose-500/40'
-              : 'bg-blue-600/20 text-blue-400 border border-blue-500/30';
+              ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+              : 'bg-zinc-800 text-zinc-200 border border-zinc-700';
 
           return `
             <div 

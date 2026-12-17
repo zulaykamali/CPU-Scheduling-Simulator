@@ -95,6 +95,7 @@ export const TimelinePlayerComponent = {
           this.stopPlayback(activeInst);
           if (activeInst.stepIndex < activeInst.snapshots.length - 1) {
             activeInst.stepIndex++;
+            activeInst.showDetails = true;
             this.renderUI(activeInst);
           }
         } else if (e.key === 'ArrowLeft') {
@@ -102,6 +103,7 @@ export const TimelinePlayerComponent = {
           this.stopPlayback(activeInst);
           if (activeInst.stepIndex > 0) {
             activeInst.stepIndex--;
+            activeInst.showDetails = true;
             this.renderUI(activeInst);
           }
         } else if (e.key === ' ' && tag !== 'BUTTON') {
@@ -110,6 +112,7 @@ export const TimelinePlayerComponent = {
             this.stopPlayback(activeInst);
             this.renderUI(activeInst);
           } else {
+            activeInst.showDetails = true;
             this.startPlayback(activeInst);
           }
         }

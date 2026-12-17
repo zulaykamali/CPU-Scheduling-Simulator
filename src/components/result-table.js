@@ -129,105 +129,79 @@ export const ResultTableComponent = {
 
     el.innerHTML = `
       <!-- Header Tabel Hasil -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-        <div class="flex items-center space-x-2">
-          <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20">
-            <i data-lucide="calculator" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Tabel Hasil Perhitungan</h3>
-            <p class="text-[11px] text-slate-400">Algoritma: <span class="text-purple-400 font-semibold">${results.algorithmName || 'Simulasi'}</span></p>
-          </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+        <div>
+          <h3 class="text-sm font-bold text-white">Hasil &amp; Metrik Perhitungan</h3>
+          <p class="text-[11px] text-zinc-400">${results.algorithmName || 'Simulasi'} • <span class="font-mono text-zinc-300">${rows.length} proses</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-toggle-manual-check" type="button" class="px-2.5 py-1 rounded-lg border text-[10px] font-semibold inline-flex items-center space-x-1 transition-all ${
+          <button id="btn-toggle-manual-check" type="button" class="px-2.5 py-1 rounded-md border text-[11px] font-medium inline-flex items-center space-x-1 transition-colors ${
             isManual
-              ? 'bg-amber-600/25 border-amber-500 text-amber-200'
-              : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
+              ? 'bg-amber-600/20 border-amber-500/60 text-amber-200'
+              : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800'
           }" title="Sembunyikan kunci dan uji kemampuan hitung manual Anda">
-            <i data-lucide="edit" class="w-3 h-3"></i>
+            <i data-lucide="edit" class="w-3 h-3 text-amber-400"></i>
             <span>${isManual ? 'Keluar Uji Manual' : 'Uji Hitung Manual'}</span>
           </button>
-          <button id="btn-print-results" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Cetak atau Simpan sebagai PDF">
-            <i data-lucide="printer" class="w-3 h-3 text-blue-400"></i>
-            <span>Cetak / PDF</span>
+          <button id="btn-print-results" type="button" class="px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-[11px] font-medium inline-flex items-center space-x-1 transition-colors" title="Cetak atau Simpan sebagai PDF">
+            <i data-lucide="printer" class="w-3 h-3 text-zinc-400"></i>
+            <span>PDF</span>
           </button>
-          <button id="btn-export-results-csv" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Unduh hasil tabel ke CSV">
-            <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
-            <span>Ekspor CSV</span>
+          <button id="btn-export-results-csv" type="button" class="px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-[11px] font-medium inline-flex items-center space-x-1 transition-colors" title="Unduh hasil tabel ke CSV">
+            <i data-lucide="download" class="w-3 h-3 text-zinc-400"></i>
+            <span>CSV</span>
           </button>
-          <button id="btn-compare-from-results" type="button" data-view="comparison" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Bandingkan dataset ini ke seluruh 7 algoritma">
+          <button id="btn-compare-from-results" type="button" data-view="comparison" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold inline-flex items-center space-x-1 transition-colors" title="Bandingkan dataset ini ke seluruh 7 algoritma">
             <i data-lucide="git-compare" class="w-3 h-3"></i>
             <span>Bandingkan</span>
           </button>
-          <span class="text-[10px] bg-purple-950 text-purple-300 border border-purple-800/50 px-2 py-0.5 rounded font-mono">
-            ${rows.length} Proses Selesai
-          </span>
         </div>
       </div>
 
-      <!-- Kartu Ringkasan Statistik Rata-rata -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-        <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-800/40 space-y-1">
-          <span class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block">Avg Waiting Time</span>
-          <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${isManual && !evalRes ? '???' : results.averageWaitingTime}</span>
-            <span class="text-xs text-amber-400/80 font-mono">unit</span>
-          </div>
-          <span class="text-[10px] text-slate-400 block font-mono">Total WT / N</span>
+      <!-- Strip Ringkasan Metrik Rata-rata & Sistem -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-0.5">
+          <span class="text-[10px] font-medium text-zinc-400 block">Avg Waiting</span>
+          <span class="text-base font-bold font-mono text-amber-400 tabular-nums">${isManual && !evalRes ? '???' : `${results.averageWaitingTime}u`}</span>
         </div>
-
-        <div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 space-y-1">
-          <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block">Avg Turnaround Time</span>
-          <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${isManual && !evalRes ? '???' : results.averageTurnaroundTime}</span>
-            <span class="text-xs text-emerald-400/80 font-mono">unit</span>
-          </div>
-          <span class="text-[10px] text-slate-400 block font-mono">Total TAT / N</span>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-0.5">
+          <span class="text-[10px] font-medium text-zinc-400 block">Avg Turnaround</span>
+          <span class="text-base font-bold font-mono text-emerald-400 tabular-nums">${isManual && !evalRes ? '???' : `${results.averageTurnaroundTime}u`}</span>
         </div>
-
-        <div class="p-3.5 rounded-xl bg-blue-950/20 border border-blue-800/40 space-y-1">
-          <span class="text-[11px] font-semibold text-blue-400 uppercase tracking-wider block">Avg Response Time</span>
-          <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white tabular-nums">${isManual && !evalRes ? '???' : results.averageResponseTime}</span>
-            <span class="text-xs text-blue-400/80 font-mono">unit</span>
-          </div>
-          <span class="text-[10px] text-slate-400 block font-mono">Total RT / N</span>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-0.5">
+          <span class="text-[10px] font-medium text-zinc-400 block">Avg Response</span>
+          <span class="text-base font-bold font-mono text-blue-400 tabular-nums">${isManual && !evalRes ? '???' : `${results.averageResponseTime}u`}</span>
         </div>
-      </div>
-
-      <!-- Strip Metrik Sistem -->
-      <div class="grid grid-cols-3 gap-2.5 text-[11px]">
-        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
-          <span class="text-slate-400">CPU Utilization</span>
-          <span class="font-mono font-bold text-emerald-400 tabular-nums">${sys.cpuUtilization ?? 100}%</span>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-0.5">
+          <span class="text-[10px] font-medium text-zinc-400 block">CPU Util</span>
+          <span class="text-base font-bold font-mono text-zinc-100 tabular-nums">${sys.cpuUtilization ?? 100}%</span>
         </div>
-        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
-          <span class="text-slate-400">Throughput</span>
-          <span class="font-mono font-bold text-cyan-400 tabular-nums">${sys.throughput ?? 0}/u</span>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-0.5">
+          <span class="text-[10px] font-medium text-zinc-400 block">Throughput</span>
+          <span class="text-base font-bold font-mono text-zinc-100 tabular-nums">${sys.throughput ?? 0}/u</span>
         </div>
-        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
-          <span class="text-slate-400">Context Switch</span>
-          <span class="font-mono font-bold text-amber-400 tabular-nums">${sys.contextSwitches ?? 0}x</span>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-0.5">
+          <span class="text-[10px] font-medium text-zinc-400 block">Context Switch</span>
+          <span class="text-base font-bold font-mono text-zinc-100 tabular-nums">${sys.contextSwitches ?? 0}x</span>
         </div>
       </div>
 
       <!-- Tabel Detail Setiap Proses (dengan Interactive Formula Inspector) -->
-      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60 mt-2">
+      <div class="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950/60">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="bg-slate-800/70 text-slate-400 font-semibold border-b border-slate-800 text-[11px]">
+            <tr class="bg-zinc-900 text-zinc-400 font-semibold border-b border-zinc-800 text-[11px]">
               <th class="py-2.5 px-3">PID</th>
-              <th class="py-2.5 px-3">Arrival (AT)</th>
-              <th class="py-2.5 px-3">Burst (BT)</th>
-              ${hasPriority ? `<th class="py-2.5 px-3 text-amber-400">Priority</th>` : ''}
-              <th class="py-2.5 px-3 text-blue-400">Completion (CT)</th>
-              <th class="py-2.5 px-3 text-emerald-400">Turnaround (TAT)</th>
-              <th class="py-2.5 px-3 text-amber-400">Waiting (WT)</th>
-              <th class="py-2.5 px-3 text-purple-400">Response (RT)</th>
+              <th class="py-2.5 px-3">AT</th>
+              <th class="py-2.5 px-3">BT</th>
+              ${hasPriority ? `<th class="py-2.5 px-3 text-zinc-300">Prio</th>` : ''}
+              <th class="py-2.5 px-3 text-blue-400">CT</th>
+              <th class="py-2.5 px-3 text-emerald-400">TAT</th>
+              <th class="py-2.5 px-3 text-amber-400">WT</th>
+              <th class="py-2.5 px-3 text-purple-400">RT</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-800/60 text-slate-200 font-mono text-[11px] tabular-nums">
+          <tbody class="divide-y divide-zinc-800/70 text-zinc-200 font-mono text-[11px] tabular-nums">
             ${rows.map((row, idx) => {
               const color = getProcessColor(row.pid);
               if (isManual) {
@@ -318,38 +292,29 @@ export const ResultTableComponent = {
         </div>
       ` : `
         <!-- Interactive Formula Inspector Bar -->
-        <div id="formula-inspector-bar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
-          <div class="flex items-center space-x-2 text-slate-400 text-[11px]">
+        <div id="formula-inspector-bar" class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2 text-zinc-400 text-[11px]">
             <i data-lucide="sigma" class="w-4 h-4 text-blue-400 shrink-0"></i>
-            <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
+            <span>Arahkan kursor atau klik sel <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-zinc-200">Rata-rata</strong> untuk melihat substitusi rumus.</span>
           </div>
         </div>
 
         ${diagnostics.length > 0 ? `
           <!-- Diagnostik Deterministik Simulasi -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
-            ${diagnostics.map(d => {
-              const toneMap = {
-                emerald: 'bg-emerald-950/25 border-emerald-800/40 text-emerald-300',
-                amber: 'bg-amber-950/25 border-amber-800/40 text-amber-300',
-                blue: 'bg-blue-950/25 border-blue-800/40 text-blue-300',
-                rose: 'bg-rose-950/25 border-rose-800/40 text-rose-300'
-              };
-              const cls = toneMap[d.tone] || toneMap.blue;
-              return `
-                <div class="p-2.5 rounded-lg border ${cls} space-y-0.5">
-                  <div class="text-[10px] font-bold uppercase tracking-wider">${d.label}</div>
-                  <p class="text-slate-300 leading-snug">${d.detail}</p>
-                </div>
-              `;
-            }).join('')}
+            ${diagnostics.map(d => `
+              <div class="p-2.5 rounded-lg bg-zinc-900/70 border border-zinc-800 space-y-0.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">${d.label}</div>
+                <p class="text-zinc-300 leading-snug">${d.detail}</p>
+              </div>
+            `).join('')}
           </div>
         ` : ''}
       `}
 
       <!-- Keterangan Rumus Perhitungan -->
-      <div class="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-[10px] text-slate-400 font-mono flex flex-wrap gap-x-4 gap-y-1">
-        <span><strong class="text-blue-400">CT</strong>: Waktu Selesai</span>
+      <div class="px-3 py-2 rounded-lg bg-zinc-900/50 border border-zinc-800/80 text-[10px] text-zinc-400 font-mono flex flex-wrap gap-x-4 gap-y-1">
+        <span><strong class="text-blue-400">CT</strong> Selesai</span>
         <span><strong class="text-emerald-400">TAT</strong> = CT − AT</span>
         <span><strong class="text-amber-400">WT</strong> = TAT − BT</span>
         <span><strong class="text-purple-400">RT</strong> = First Start − AT</span>

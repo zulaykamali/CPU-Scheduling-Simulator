@@ -172,49 +172,43 @@ export const ComparisonChartComponent = {
 
     el.innerHTML = `
       <!-- Header Section -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div>
-          <div class="flex items-center space-x-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[11px] font-semibold uppercase">
-              Benchmarking Engine
-            </span>
-            <span class="text-xs text-slate-400">• ${benchmarkResults.length} Algoritma Unik</span>
-          </div>
-          <h2 class="text-xl md:text-2xl font-bold text-white mt-1">Algorithm Comparison</h2>
-          <p class="text-xs text-slate-400">Evaluasi performa FCFS, SJF (NP), SRTF (P), Priority (NP &amp; P), Round Robin, dan HRN pada dataset proses yang identik</p>
+          <h2 class="text-xl font-bold text-white tracking-tight">Algorithm Comparison</h2>
+          <p class="text-xs text-zinc-400">Benchmark ${benchmarkResults.length} algoritma penjadwalan pada dataset yang identik</p>
         </div>
 
         <!-- Tombol Aksi Cepat -->
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-compare-export-csv" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Unduh tabel perbandingan dan analisis quantum ke CSV">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
-            <span>Ekspor CSV</span>
+          <button id="btn-compare-export-csv" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Unduh tabel perbandingan dan analisis quantum ke CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span>CSV</span>
           </button>
-          <button id="btn-compare-print" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Cetak atau Simpan Benchmark sebagai PDF">
-            <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i>
-            <span>Cetak / PDF</span>
+          <button id="btn-compare-print" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Cetak atau Simpan Benchmark sebagai PDF">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span>PDF</span>
           </button>
-          <button id="btn-compare-edit-data" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all">
-            <i data-lucide="edit" class="w-3.5 h-3.5 text-blue-400"></i>
-            <span>Edit Data Proses</span>
+          <button id="btn-compare-edit-data" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors">
+            <i data-lucide="edit" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span>Edit Dataset</span>
           </button>
-          <button id="btn-compare-re-run" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow-lg shadow-blue-600/25 transition-all">
+          <button id="btn-compare-re-run" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Jalankan Ulang Benchmark</span>
+            <span>Hitung Ulang</span>
           </button>
         </div>
       </div>
 
       <!-- Dataset & Parameter Banner -->
-      <div class="dashboard-card p-4 bg-slate-900/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="dashboard-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dataset Aktif yang Dibandingkan:</span>
-          <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Dataset Aktif</span>
+          <div class="flex flex-wrap items-center gap-1.5">
             ${processes.map(p => `
-              <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
+              <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200">
                 <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${getProcessColor(p.pid)}"></span>
                 <strong class="text-white">${escapeHtml(p.pid)}</strong>
-                <span class="text-slate-400 text-[11px]">(AT:${p.arrivalTime}, BT:${p.burstTime}, Prio:${p.priority ?? 1})</span>
+                <span class="text-zinc-400 text-[11px]">AT:${p.arrivalTime} BT:${p.burstTime} P:${p.priority ?? 1}</span>
               </span>
             `).join('')}
           </div>
@@ -222,30 +216,30 @@ export const ComparisonChartComponent = {
 
         <!-- Parameter Controls: Preset Skenario, Time Quantum (RR) & Skala Prioritas -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-            <label for="compare-select-preset" class="text-xs font-semibold text-cyan-300">Skenario:</label>
-            <select id="compare-select-preset" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+          <div class="flex items-center space-x-2 bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+            <label for="compare-select-preset" class="text-[11px] font-medium text-zinc-400">Skenario:</label>
+            <select id="compare-select-preset" class="bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none focus:border-blue-500">
               <option value="">-- Muat Preset --</option>
               ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
             </select>
           </div>
 
-          <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-            <label for="compare-input-tq" class="text-xs font-semibold text-blue-300">Quantum (RR):</label>
+          <div class="flex items-center space-x-2 bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+            <label for="compare-input-tq" class="text-[11px] font-medium text-zinc-400">Quantum:</label>
             <input 
               type="number" 
               id="compare-input-tq" 
               min="1" 
               step="1" 
               value="${tq}" 
-              class="w-14 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
+              class="w-14 bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
             >
-            <button id="btn-update-tq" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-medium">Update</button>
+            <button id="btn-update-tq" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-[11px] font-semibold">Set</button>
           </div>
 
-          <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-            <label for="compare-priority-order" class="text-xs font-semibold text-amber-300">Prioritas:</label>
-            <select id="compare-priority-order" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-amber-200 focus:outline-none focus:border-amber-400">
+          <div class="flex items-center space-x-2 bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-800">
+            <label for="compare-priority-order" class="text-[11px] font-medium text-zinc-400">Prioritas:</label>
+            <select id="compare-priority-order" class="bg-zinc-950 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none focus:border-blue-500">
               <option value="asc" ${priorityOrder === 'asc' ? 'selected' : ''}>Kecil = Tinggi</option>
               <option value="desc" ${priorityOrder === 'desc' ? 'selected' : ''}>Besar = Tinggi</option>
             </select>
@@ -253,60 +247,33 @@ export const ComparisonChartComponent = {
         </div>
       </div>
 
-      <!-- Kartu Ringkasan Algoritma Terbaik (Highlight Cards) -->
+      <!-- Ringkasan Pemenang Metrik -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Best Waiting Time Card -->
-        <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-amber-500 relative overflow-hidden group">
+        <div class="dashboard-card p-4 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center space-x-1.5">
-              <i data-lucide="award" class="w-4 h-4"></i>
-              <span>Paling Minim Waktu Tunggu</span>
-            </span>
-            <span class="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-mono font-bold">AWT Terbaik</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">AWT Terendah</span>
+            <span class="text-[10px] text-amber-400 font-mono font-bold">${minWT}u</span>
           </div>
-          <div>
-            <h4 class="text-base font-extrabold text-white group-hover:text-amber-400 transition-colors">${bestWTAlgo}</h4>
-            <p class="text-xs text-slate-400">Rata-rata Waktu Tunggu: <strong class="text-amber-400 font-mono text-sm">${minWT}</strong> unit waktu</p>
-          </div>
-          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
-            Algoritma ini paling efisien dalam mengurangi waktu tunggu proses di Ready Queue.
-          </div>
+          <h4 class="text-sm font-bold text-white">${bestWTAlgo}</h4>
+          <p class="text-[11px] text-zinc-400">Rata-rata waktu tunggu paling minimal</p>
         </div>
 
-        <!-- Best Turnaround Time Card -->
-        <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-emerald-500 relative overflow-hidden group">
+        <div class="dashboard-card p-4 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
-              <i data-lucide="zap" class="w-4 h-4"></i>
-              <span>Total Siklus Tercepat</span>
-            </span>
-            <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono font-bold">ATAT Terbaik</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">ATAT Terendah</span>
+            <span class="text-[10px] text-emerald-400 font-mono font-bold">${minTAT}u</span>
           </div>
-          <div>
-            <h4 class="text-base font-extrabold text-white group-hover:text-emerald-400 transition-colors">${bestTATAlgo}</h4>
-            <p class="text-xs text-slate-400">Rata-rata Turnaround Time: <strong class="text-emerald-400 font-mono text-sm">${minTAT}</strong> unit waktu</p>
-          </div>
-          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
-            Algoritma ini menyelesaikan seluruh siklus proses (dari tiba hingga selesai) paling cepat.
-          </div>
+          <h4 class="text-sm font-bold text-white">${bestTATAlgo}</h4>
+          <p class="text-[11px] text-zinc-400">Siklus total paling cepat selesai</p>
         </div>
 
-        <!-- Best Response Time Card -->
-        <div class="dashboard-card p-5 space-y-2.5 border-t-2 border-t-blue-500 relative overflow-hidden group">
+        <div class="dashboard-card p-4 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-blue-400 flex items-center space-x-1.5">
-              <i data-lucide="activity" class="w-4 h-4"></i>
-              <span>Paling Cepat Merespons</span>
-            </span>
-            <span class="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded font-mono font-bold">ART Terbaik</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">ART Terendah</span>
+            <span class="text-[10px] text-blue-400 font-mono font-bold">${minRT}u</span>
           </div>
-          <div>
-            <h4 class="text-base font-extrabold text-white group-hover:text-blue-400 transition-colors">${bestRTAlgo}</h4>
-            <p class="text-xs text-slate-400">Rata-rata Response Time: <strong class="text-blue-400 font-mono text-sm">${minRT}</strong> unit waktu</p>
-          </div>
-          <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
-            Algoritma ini mengalokasikan CPU pertama kali kepada proses dengan penundaan paling minimal.
-          </div>
+          <h4 class="text-sm font-bold text-white">${bestRTAlgo}</h4>
+          <p class="text-[11px] text-zinc-400">Respons pertama CPU paling cepat</p>
         </div>
       </div>
 
