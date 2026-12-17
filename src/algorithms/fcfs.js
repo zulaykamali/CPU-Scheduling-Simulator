@@ -119,6 +119,7 @@ export function runFCFS(processes) {
   const averageWaitingTime = calc.calculateAverage(processResults.map(p => p.waitingTime));
   const averageTurnaroundTime = calc.calculateAverage(processResults.map(p => p.turnaroundTime));
   const averageResponseTime = calc.calculateAverage(processResults.map(p => p.responseTime));
+  const systemMetrics = calc.calculateSystemMetrics(ganttChart, processResults.length, currentTime);
 
   return {
     algorithm: 'fcfs',
@@ -128,6 +129,7 @@ export function runFCFS(processes) {
     averageWaitingTime,
     averageTurnaroundTime,
     averageResponseTime,
+    systemMetrics,
     steps,
     totalExecutionTime: currentTime
   };

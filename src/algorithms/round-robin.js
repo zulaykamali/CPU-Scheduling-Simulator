@@ -88,6 +88,7 @@ export function runRoundRobin(processes, timeQuantum = 2) {
 
     // B. Ambil proses dari depan antrean (FIFO Queue)
     const currentProc = readyQueue.shift();
+    const queueBeforeSlicePids = readyQueue.map(p => p.pid);
 
     // Catat waktu pertama kali proses dieksekusi (untuk Response Time)
     if (currentProc.firstStartTime === null) {
@@ -151,7 +152,9 @@ export function runRoundRobin(processes, timeQuantum = 2) {
       description: `Proses ${currentProc.pid} dieksekusi selama ${executeTime} unit waktu (Time Quantum q=${tq}). ${actionDesc} Antrean siap berikutnya: [${queueStr}].`,
       start: sliceStart,
       end: sliceEnd,
-      readyQueueState: queueStr
+      readyQueueState: queueStr,
+      readyQueuePids: queueBeforeSlicePids,
+      readyQueueAfterPids: readyQueue.map(p => p.pid)
     });
   }
 
@@ -183,6 +186,7 @@ export function runRoundRobin(processes, timeQuantum = 2) {
   const averageWaitingTime = calc.calculateAverage(processResults.map(p => p.waitingTime));
   const averageTurnaroundTime = calc.calculateAverage(processResults.map(p => p.turnaroundTime));
   const averageResponseTime = calc.calculateAverage(processResults.map(p => p.responseTime));
+  const systemMetrics = calc.calculateSystemMetrics(ganttChart, processResults.length, currentTime);
 
   return {
     algorithm: 'round-robin',
@@ -193,6 +197,7 @@ export function runRoundRobin(processes, timeQuantum = 2) {
     averageWaitingTime,
     averageTurnaroundTime,
     averageResponseTime,
+    systemMetrics,
     steps,
     totalExecutionTime: currentTime
   };

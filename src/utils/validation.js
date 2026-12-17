@@ -66,8 +66,8 @@ export const InputValidation = {
         errors.push(`Baris #${rowNum} (${pid || 'Tanpa PID'}): Burst Time harus berupa bilangan positif (> 0).`);
       }
 
-      // Validasi Priority (khusus Priority Scheduling)
-      if (algorithm === 'priority') {
+      // Validasi Priority (khusus Priority Scheduling Non-Preemptive & Preemptive)
+      if (algorithm === 'priority' || algorithm === 'priority-preemptive') {
         const prio = Number(proc.priority);
         if (isNaN(prio) || proc.priority === '' || proc.priority === null || proc.priority === undefined) {
           errors.push(`Baris #${rowNum} (${pid || 'Tanpa PID'}): Priority harus diisi angka pada Priority Scheduling.`);
