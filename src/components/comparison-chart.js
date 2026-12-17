@@ -6,14 +6,45 @@
 
 import Chart from 'chart.js/auto';
 import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
+import { SCENARIO_PRESETS } from '../data/scenario-presets.js';
 import { InputValidation } from '../utils/validation.js';
 import { VisualExport } from '../utils/export-visual.js';
 import { CSVUtils } from '../utils/csv.js';
+import { WorkspaceStorage } from '../utils/workspace-storage.js';
 import { GanttChartComponent } from './gantt-chart.js';
 import { getProcessColor, refreshIcons } from '../utils/helpers.js';
 
 export const ComparisonChartComponent = {
   chartInstances: {},
+  sortState: {
+    key: 'default',
+    dir: 'asc'
+  },
+
+  /**
+   * Mengurutkan baris benchmark sesuai kolom peringkat tanpa mengubah array sumber
+   */
+  sortBenchmarkResults(benchmarkResults = [], sortKey = 'default', dir = 'asc') {
+    if (!sortKey || sortKey === 'default') return [...benchmarkResults];
+    const factor = dir === 'desc' ? -1 : 1;
+    const getVal = (b) => {
+      switch (sortKey) {
+        case 'awt': return b.result.averageWaitingTime;
+        case 'atat': return b.result.averageTurnaroundTime;
+        case 'art': return b.result.averageResponseTime;
+        case 'cs': return b.result.systemMetrics?.contextSwitches ?? 0;
+        case 'total': return b.result.totalExecutionTime;
+        default: return 0;
+      }
+    };
+    return benchmarkResults
+      .map((item, idx) => ({ item, idx }))
+      .sort((a, b) => {
+        const diff = (getVal(a.item) - getVal(b.item)) * factor;
+        return diff !== 0 ? diff : a.idx - b.idx;
+      })
+      .map(x => x.item);
+  },
 
   // Dataset benchmark default
   defaultBenchmarkData: [
@@ -125,6 +156,7 @@ export const ComparisonChartComponent = {
 
     // Jalankan seluruh 7 algoritma
     const benchmarkResults = this.runAllBenchmarks(processes, tq, { priorityOrder });
+    const sortedRows = this.sortBenchmarkResults(benchmarkResults, this.sortState.key, this.sortState.dir);
 
     // Cari nilai terbaik (terkecil) untuk masing-masing metrik
     const minWT = Math.min(...benchmarkResults.map(b => b.result.averageWaitingTime));
@@ -188,8 +220,16 @@ export const ComparisonChartComponent = {
           </div>
         </div>
 
-        <!-- Parameter Controls: Time Quantum (RR) & Skala Prioritas -->
+        <!-- Parameter Controls: Preset Skenario, Time Quantum (RR) & Skala Prioritas -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+            <label for="compare-select-preset" class="text-xs font-semibold text-cyan-300">Skenario:</label>
+            <select id="compare-select-preset" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+              <option value="">-- Muat Preset --</option>
+              ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
+            </select>
+          </div>
+
           <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
             <label for="compare-input-tq" class="text-xs font-semibold text-blue-300">Quantum (RR):</label>
             <input 
@@ -272,12 +312,15 @@ export const ComparisonChartComponent = {
 
       <!-- Tabel Perbandingan Komprehensif -->
       <div class="dashboard-card p-5 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
           <h3 class="text-sm font-bold text-white flex items-center space-x-2">
             <i data-lucide="table" class="w-4 h-4 text-blue-400"></i>
             <span>Tabel Perbandingan ${benchmarkResults.length} Algoritma</span>
           </h3>
-          <span class="text-[10px] text-slate-400 font-mono">Dataset Identik</span>
+          <div class="flex items-center space-x-2">
+            ${this.sortState.key !== 'default' ? `<button id="btn-compare-sort-reset" type="button" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 font-mono">Reset Urutan</button>` : ''}
+            <span class="text-[10px] text-slate-400 font-mono">Klik kolom metrik untuk urutkan</span>
+          </div>
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
@@ -287,15 +330,21 @@ export const ComparisonChartComponent = {
                 <th class="py-3 px-4">Algoritma</th>
                 <th class="py-3 px-3">Tipe Eksekusi</th>
                 <th class="py-3 px-3">Prinsip Penjadwalan</th>
-                <th class="py-3 px-3 text-amber-400 text-center">Avg WT</th>
-                <th class="py-3 px-3 text-emerald-400 text-center">Avg TAT</th>
-                <th class="py-3 px-3 text-blue-400 text-center">Avg RT</th>
-                <th class="py-3 px-3 text-cyan-400 text-center">Context Switch</th>
-                <th class="py-3 px-3 text-slate-300 text-center">Total Durasi</th>
+                ${[
+                  { key: 'awt', label: 'Avg WT', cls: 'text-amber-400' },
+                  { key: 'atat', label: 'Avg TAT', cls: 'text-emerald-400' },
+                  { key: 'art', label: 'Avg RT', cls: 'text-blue-400' },
+                  { key: 'cs', label: 'Context Switch', cls: 'text-cyan-400' },
+                  { key: 'total', label: 'Total Durasi', cls: 'text-slate-300' }
+                ].map(col => {
+                  const isSorted = this.sortState.key === col.key;
+                  const arrow = isSorted ? (this.sortState.dir === 'asc' ? ' ▲' : ' ▼') : '';
+                  return `<th class="py-3 px-3 ${col.cls} text-center"><button type="button" data-compare-sort="${col.key}" class="inline-flex items-center justify-center hover:underline focus:outline-none ${isSorted ? 'underline font-bold' : ''}">${col.label}${arrow}</button></th>`;
+                }).join('')}
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/60 text-slate-200 text-xs">
-              ${benchmarkResults.map(b => {
+              ${sortedRows.map(b => {
                 const isBestWT = b.result.averageWaitingTime === minWT;
                 const isBestTAT = b.result.averageTurnaroundTime === minTAT;
                 const isBestRT = b.result.averageResponseTime === minRT;
@@ -720,8 +769,24 @@ export const ComparisonChartComponent = {
         const val = parseInt(inputTQ.value, 10);
         if (!isNaN(val) && val > 0) {
           state.timeQuantum = val;
+          WorkspaceStorage.saveWorkspace(state);
           self.render(container, state, callbacks);
         }
+      });
+    }
+
+    // Muat Preset Skenario langsung dari Halaman Komparasi
+    const presetSelect = container.querySelector('#compare-select-preset');
+    if (presetSelect) {
+      presetSelect.addEventListener('change', (e) => {
+        const preset = SCENARIO_PRESETS.find(p => p.id === e.target.value);
+        if (!preset) return;
+        state.processes = JSON.parse(JSON.stringify(preset.processes));
+        if (preset.timeQuantum) state.timeQuantum = preset.timeQuantum;
+        state.simulationResult = null;
+        state.isResultStale = false;
+        WorkspaceStorage.saveWorkspace(state);
+        self.render(container, state, callbacks);
       });
     }
 
@@ -730,6 +795,30 @@ export const ComparisonChartComponent = {
     if (prioOrderSelect) {
       prioOrderSelect.addEventListener('change', (e) => {
         state.priorityOrder = e.target.value === 'desc' ? 'desc' : 'asc';
+        WorkspaceStorage.saveWorkspace(state);
+        self.render(container, state, callbacks);
+      });
+    }
+
+    // Urutkan kolom tabel perbandingan
+    container.querySelectorAll('[data-compare-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-compare-sort');
+        if (!key) return;
+        if (self.sortState.key === key) {
+          self.sortState.dir = self.sortState.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          self.sortState.key = key;
+          self.sortState.dir = 'asc';
+        }
+        self.render(container, state, callbacks);
+      });
+    });
+
+    const btnSortReset = container.querySelector('#btn-compare-sort-reset');
+    if (btnSortReset) {
+      btnSortReset.addEventListener('click', () => {
+        self.sortState = { key: 'default', dir: 'asc' };
         self.render(container, state, callbacks);
       });
     }

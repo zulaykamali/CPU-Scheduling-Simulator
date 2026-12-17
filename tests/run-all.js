@@ -450,4 +450,23 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 19: Ringkasan Segmen Eksekusi & Preemption LULUS 100%');
 }
 
+// 20. Pengurutan Peringkat Benchmark Comparison
+{
+  const bench = ComparisonChartComponent.runAllBenchmarks(
+    ComparisonChartComponent.defaultBenchmarkData,
+    2
+  );
+  const byAwtAsc = ComparisonChartComponent.sortBenchmarkResults(bench, 'awt', 'asc');
+  for (let i = 1; i < byAwtAsc.length; i++) {
+    assert(byAwtAsc[i - 1].result.averageWaitingTime <= byAwtAsc[i].result.averageWaitingTime);
+  }
+  const byCsDesc = ComparisonChartComponent.sortBenchmarkResults(bench, 'cs', 'desc');
+  for (let i = 1; i < byCsDesc.length; i++) {
+    assert((byCsDesc[i - 1].result.systemMetrics?.contextSwitches ?? 0) >= (byCsDesc[i].result.systemMetrics?.contextSwitches ?? 0));
+  }
+  const def = ComparisonChartComponent.sortBenchmarkResults(bench, 'default', 'asc');
+  assert.deepStrictEqual(def.map(b => b.key), bench.map(b => b.key));
+  console.log('✔ Test 20: Pengurutan Peringkat Benchmark Comparison LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');
