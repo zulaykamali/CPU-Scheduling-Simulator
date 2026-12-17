@@ -121,6 +121,7 @@ export const ResultTableComponent = {
     const hasPriority = rows.some(r => r.priority !== null && r.priority !== undefined);
     const sys = results.systemMetrics || {};
     const execSummary = MetricCalculations.summarizeProcessExecutions(results.ganttChart || []);
+    const diagnostics = MetricCalculations.analyzeSimulationDiagnostics(results);
     const isManual = this.manualState.active;
     const evalRes = isManual && this.manualState.checked
       ? this.evaluateManualAnswers(results, this.manualState.inputs)
@@ -154,6 +155,10 @@ export const ResultTableComponent = {
           <button id="btn-export-results-csv" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Unduh hasil tabel ke CSV">
             <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
             <span>Ekspor CSV</span>
+          </button>
+          <button id="btn-compare-from-results" type="button" data-view="comparison" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Bandingkan dataset ini ke seluruh 7 algoritma">
+            <i data-lucide="git-compare" class="w-3 h-3"></i>
+            <span>Bandingkan</span>
           </button>
           <span class="text-[10px] bg-purple-950 text-purple-300 border border-purple-800/50 px-2 py-0.5 rounded font-mono">
             ${rows.length} Proses Selesai
@@ -319,6 +324,27 @@ export const ResultTableComponent = {
             <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
           </div>
         </div>
+
+        ${diagnostics.length > 0 ? `
+          <!-- Diagnostik Deterministik Simulasi -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+            ${diagnostics.map(d => {
+              const toneMap = {
+                emerald: 'bg-emerald-950/25 border-emerald-800/40 text-emerald-300',
+                amber: 'bg-amber-950/25 border-amber-800/40 text-amber-300',
+                blue: 'bg-blue-950/25 border-blue-800/40 text-blue-300',
+                rose: 'bg-rose-950/25 border-rose-800/40 text-rose-300'
+              };
+              const cls = toneMap[d.tone] || toneMap.blue;
+              return `
+                <div class="p-2.5 rounded-lg border ${cls} space-y-0.5">
+                  <div class="text-[10px] font-bold uppercase tracking-wider">${d.label}</div>
+                  <p class="text-slate-300 leading-snug">${d.detail}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
       `}
 
       <!-- Keterangan Rumus Perhitungan -->

@@ -478,4 +478,17 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 21: Generasi PID Unik ProcessTableComponent LULUS 100%');
 }
 
+// 22. Diagnostik Simulasi Deterministik
+{
+  const rr = runRoundRobin([
+    { pid: 'P1', arrivalTime: 2, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 3, burstTime: 3 }
+  ], 2);
+  const insights = MetricCalculations.analyzeSimulationDiagnostics(rr);
+  assert.strictEqual(insights.length, 3);
+  assert(insights.some(i => i.label === 'CPU IDLE' && i.detail.includes('2u')));
+  assert(insights.some(i => i.label === 'Preemption'));
+  console.log('✔ Test 22: Diagnostik Simulasi Deterministik LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

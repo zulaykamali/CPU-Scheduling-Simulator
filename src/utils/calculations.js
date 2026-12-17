@@ -104,6 +104,81 @@ export const MetricCalculations = {
     });
 
     return map;
+  },
+
+  /**
+   * Membangun catatan diagnostik deterministik dari hasil simulasi
+   * @param {Object} result
+   * @returns {Array<{ tone: string, label: string, detail: string }>}
+   */
+  analyzeSimulationDiagnostics: (result) => {
+    if (!result || !Array.isArray(result.processResults) || result.processResults.length === 0) {
+      return [];
+    }
+
+    const insights = [];
+    const rows = result.processResults;
+    const totalTime = Number(result.totalExecutionTime) || 0;
+    const sys = result.systemMetrics || MetricCalculations.calculateSystemMetrics(
+      result.ganttChart || [],
+      rows.length,
+      totalTime
+    );
+
+    // 1. CPU Utilization vs Idle
+    if (sys.totalIdleTime > 0 && totalTime > 0) {
+      const idlePct = parseFloat((100 - sys.cpuUtilization).toFixed(2));
+      insights.push({
+        tone: 'amber',
+        label: 'CPU IDLE',
+        detail: `CPU menganggur ${sys.totalIdleTime}u (${idlePct}% dari ${totalTime}u) menunggu kedatangan proses.`
+      });
+    } else if (totalTime > 0) {
+      insights.push({
+        tone: 'emerald',
+        label: 'Utilisasi Penuh',
+        detail: `CPU aktif 100% tanpa jeda IDLE sepanjang ${totalTime}u eksekusi.`
+      });
+    }
+
+    // 2. Preemption & Context Switch
+    const execSummary = MetricCalculations.summarizeProcessExecutions(result.ganttChart || []);
+    const totalPreemptions = Object.values(execSummary).reduce((acc, e) => acc + e.preemptions, 0);
+    if (totalPreemptions > 0) {
+      insights.push({
+        tone: 'blue',
+        label: 'Preemption',
+        detail: `Terjadi ${totalPreemptions}x interupsi proses (${sys.contextSwitches}x total context switch).`
+      });
+    } else {
+      insights.push({
+        tone: 'blue',
+        label: 'Tanpa Preemption',
+        detail: `Semua proses berjalan tuntas sekali masuk CPU (${sys.contextSwitches}x context switch).`
+      });
+    }
+
+    // 3. Sebaran Waiting Time / Risiko Antrean Panjang
+    if (rows.length >= 2) {
+      const maxRow = rows.reduce((a, b) => (Number(b.waitingTime) > Number(a.waitingTime) ? b : a), rows[0]);
+      const minRow = rows.reduce((a, b) => (Number(b.waitingTime) < Number(a.waitingTime) ? b : a), rows[0]);
+      if (Number(maxRow.waitingTime) === 0) {
+        insights.push({
+          tone: 'emerald',
+          label: 'Tanpa Antrean',
+          detail: 'Seluruh proses langsung diproses saat tiba (WT = 0 untuk semua proses).'
+        });
+      } else {
+        const highSkew = Number(maxRow.waitingTime) >= Math.max(8, (Number(result.averageWaitingTime) || 0) * 1.8);
+        insights.push({
+          tone: highSkew ? 'rose' : 'amber',
+          label: highSkew ? 'Antrean Timpang' : 'Rentang Antrean',
+          detail: `WT tertinggi pada ${maxRow.pid} (${maxRow.waitingTime}u) vs terendah ${minRow.pid} (${minRow.waitingTime}u).`
+        });
+      }
+    }
+
+    return insights;
   }
 };
 
