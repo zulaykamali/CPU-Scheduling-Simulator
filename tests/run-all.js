@@ -5,13 +5,19 @@ import { fileURLToPath } from 'node:url';
 
 import { runFCFS } from '../src/algorithms/fcfs.js';
 import { runSJF } from '../src/algorithms/sjf.js';
+import { runSRTF } from '../src/algorithms/srtf.js';
 import { runPriority } from '../src/algorithms/priority.js';
+import { runPriorityPreemptive } from '../src/algorithms/priority-preemptive.js';
 import { runRoundRobin } from '../src/algorithms/round-robin.js';
 import { runHRN } from '../src/algorithms/hrn.js';
+import { runAlgorithmByKey } from '../src/data/algorithms-meta.js';
 import { InputValidation } from '../src/utils/validation.js';
 import { MetricCalculations } from '../src/utils/calculations.js';
+import { CSVUtils } from '../src/utils/csv.js';
+import { buildTimelineSnapshots } from '../src/utils/timeline-snapshots.js';
 import { LearningProgress } from '../src/utils/learning-progress.js';
 import { LearningMaterials } from '../src/data/learning-materials.js';
+import { QUIZ_QUESTIONS } from '../src/data/quiz-questions.js';
 import { ComparisonChartComponent } from '../src/components/comparison-chart.js';
 import { LearningHubComponent } from '../src/components/learning-hub.js';
 
@@ -141,12 +147,15 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 7: Algoritma HRN LULUS 100%');
 }
 
-// 8. Comparison Benchmark Engine
+// 8. Comparison Benchmark Engine (7 Algoritma)
 {
   const benchmarks = ComparisonChartComponent.runAllBenchmarks(ComparisonChartComponent.defaultBenchmarkData, 2);
-  assert.strictEqual(benchmarks.length, 5);
-  assert.deepStrictEqual(benchmarks.map(b => b.key), ['fcfs', 'sjf', 'priority', 'round-robin', 'hrn']);
-  console.log('✔ Test 8: Comparison Benchmark 5 Algoritma LULUS 100%');
+  assert.strictEqual(benchmarks.length, 7);
+  assert.deepStrictEqual(
+    benchmarks.map(b => b.key),
+    ['fcfs', 'sjf', 'srtf', 'priority', 'priority-preemptive', 'round-robin', 'hrn']
+  );
+  console.log('✔ Test 8: Comparison Benchmark 7 Algoritma LULUS 100%');
 }
 
 // 9. Media Pembelajaran & LocalStorage Progress
@@ -163,16 +172,115 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert.strictEqual(stats.completedCount, 1);
   assert.strictEqual(stats.totalModules, 7);
 
-  const fcfsMod = LearningMaterials.getModuleById('fcfs');
-  assert(fcfsMod.isImplemented === true);
+  const allModules = LearningMaterials.getAllModules();
+  assert(allModules.every(m => m.isImplemented === true), 'Seluruh 7 modul (A-G) harus sudah terimplementasi');
   const dashboardHtml = LearningHubComponent.renderDashboardView(
-    LearningMaterials.getAllModules(),
+    allModules,
     LearningProgress.getProgress(),
     stats
   );
   assert(dashboardHtml.includes('Progress Belajar Anda'));
   delete globalThis.localStorage;
-  console.log('✔ Test 9: Media Pembelajaran & Progress LocalStorage LULUS 100%');
+  console.log('✔ Test 9: Media Pembelajaran (7 Modul A-G) & Progress LocalStorage LULUS 100%');
+}
+
+// 10. SRTF (SJF Preemptive) & Priority Preemptive Regression
+{
+  const srtfRes = runSRTF([
+    { pid: 'P1', arrivalTime: 0, burstTime: 8 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 4 },
+    { pid: 'P3', arrivalTime: 2, burstTime: 9 },
+    { pid: 'P4', arrivalTime: 3, burstTime: 5 }
+  ]);
+  assert.deepStrictEqual(
+    srtfRes.ganttChart.map(g => `${g.pid}(${g.start}-${g.end})`),
+    ['P1(0-1)', 'P2(1-5)', 'P4(5-10)', 'P1(10-17)', 'P3(17-26)']
+  );
+  assert.strictEqual(srtfRes.averageWaitingTime, 6.5);
+  assert.strictEqual(srtfRes.averageTurnaroundTime, 13);
+  assert.strictEqual(srtfRes.averageResponseTime, 4.25);
+  assert.strictEqual(srtfRes.systemMetrics.contextSwitches, 4);
+  assert.strictEqual(srtfRes.systemMetrics.cpuUtilization, 100);
+
+  // Tie-breaker: sisa sama tidak mempreempt proses berjalan
+  const srtfTie = runSRTF([
+    { pid: 'P1', arrivalTime: 0, burstTime: 4 },
+    { pid: 'P2', arrivalTime: 2, burstTime: 2 }
+  ]);
+  assert.deepStrictEqual(srtfTie.ganttChart.map(g => `${g.pid}(${g.start}-${g.end})`), ['P1(0-4)', 'P2(4-6)']);
+
+  const prioPRes = runPriorityPreemptive([
+    { pid: 'P1', arrivalTime: 0, burstTime: 6, priority: 3 },
+    { pid: 'P2', arrivalTime: 2, burstTime: 3, priority: 1 }
+  ]);
+  assert.deepStrictEqual(
+    prioPRes.ganttChart.map(g => `${g.pid}(${g.start}-${g.end})`),
+    ['P1(0-2)', 'P2(2-5)', 'P1(5-9)']
+  );
+  assert.strictEqual(prioPRes.processResults[0].completionTime, 9);
+  assert.strictEqual(prioPRes.processResults[0].waitingTime, 3);
+  assert.strictEqual(prioPRes.processResults[0].responseTime, 0);
+  console.log('✔ Test 10: Algoritma SRTF & Priority Preemptive + System Metrics LULUS 100%');
+}
+
+// 11. System Metrics (IDLE), CSV Import/Export, & Timeline Snapshots
+{
+  const idleRes = runFCFS([
+    { pid: 'P1', arrivalTime: 2, burstTime: 3 },
+    { pid: 'P2', arrivalTime: 8, burstTime: 2 }
+  ]);
+  assert.strictEqual(idleRes.systemMetrics.totalBusyTime, 5);
+  assert.strictEqual(idleRes.systemMetrics.totalIdleTime, 5);
+  assert.strictEqual(idleRes.systemMetrics.cpuUtilization, 50);
+
+  const okCsv = CSVUtils.parseProcessCSV('arrival,burst,priority\n0,5,2\n1,3,1\n', true);
+  assert.strictEqual(okCsv.ok, true);
+  assert.strictEqual(okCsv.processes.length, 2);
+  assert.strictEqual(okCsv.processes[0].pid, 'P1');
+
+  const badCsv = CSVUtils.parseProcessCSV('pid,arrival,burst\nP1,-1,5\n', false);
+  assert.strictEqual(badCsv.ok, false);
+
+  const dupCsv = CSVUtils.parseProcessCSV('pid,arrival,burst\nP1,0,5\nP1,1,3\n', false);
+  assert.strictEqual(dupCsv.ok, false);
+
+  const rrProcs = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 3 },
+    { pid: 'P3', arrivalTime: 2, burstTime: 4 }
+  ];
+  const rrRes = runRoundRobin(rrProcs, 2);
+  const snaps = buildTimelineSnapshots(rrProcs, rrRes);
+  assert.strictEqual(snaps[0].time, 0);
+  assert.strictEqual(snaps[0].ganttSegments.length, 0);
+  assert.strictEqual(snaps[snaps.length - 1].status, 'completed');
+  assert.strictEqual(snaps[snaps.length - 1].time, rrRes.totalExecutionTime);
+  assert.strictEqual(snaps[snaps.length - 1].ganttSegments.length, rrRes.ganttChart.length);
+  console.log('✔ Test 11: System Metrics (IDLE), CSV Strict Parser, & Timeline Snapshots LULUS 100%');
+}
+
+// 12. Verifikasi Matematis Bank Soal Kuis terhadap Engine Algoritma
+{
+  let verifiedCount = 0;
+  for (const q of QUIZ_QUESTIONS) {
+    if (!q.verifyPreset) continue;
+    verifiedCount++;
+    const p = q.verifyPreset;
+    const sim = runAlgorithmByKey(p.algorithm, p.processes, p.timeQuantum || 2);
+    if (p.expectedField) {
+      assert.strictEqual(sim[p.expectedField], p.expectedValue, `Quiz ${q.id} field ${p.expectedField}`);
+    }
+    if (p.expectedOrder) {
+      const order = sim.ganttChart.filter(g => !g.isIdle).map(g => g.pid);
+      assert.deepStrictEqual(order, p.expectedOrder, `Quiz ${q.id} order`);
+    }
+    if (p.expectedProcessPid) {
+      const proc = sim.processResults.find(r => r.pid === p.expectedProcessPid);
+      assert.strictEqual(proc[p.expectedProcessField], p.expectedValue, `Quiz ${q.id} proc ${p.expectedProcessPid}`);
+    }
+  }
+  assert(verifiedCount >= 7, 'Minimal 7 soal perhitungan kuis terverifikasi engine');
+  console.log(`✔ Test 12: Verifikasi ${verifiedCount} Soal Kuis terhadap Engine Algoritma LULUS 100%`);
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

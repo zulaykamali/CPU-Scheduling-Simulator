@@ -7,14 +7,25 @@
  */
 
 import { LearningMaterials } from '../data/learning-materials.js';
+import { QUIZ_QUESTIONS } from '../data/quiz-questions.js';
+import { TIPS_CONTENT } from '../data/tips-content.js';
+import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { LearningProgress } from '../utils/learning-progress.js';
+import { GanttChartComponent } from './gantt-chart.js';
+import { TimelinePlayerComponent } from './timeline-player.js';
 import { refreshIcons } from '../utils/helpers.js';
 
 export const LearningHubComponent = {
   // Sub-state navigasi internal di dalam Media Pembelajaran
   internalState: {
     subView: 'dashboard',    // 'dashboard' | 'materials' | 'tips' | 'quiz' | 'step-learning'
-    activeModuleId: 'fcfs'   // Default ke FCFS pada Tahap 1
+    activeModuleId: 'fcfs',
+    quizAnswers: {},
+    quizSubmitted: false,
+    quizFilter: 'Semua',
+    stepAlgoKey: 'round-robin',
+    stepUseAppData: false,
+    stepQuantum: 2
   },
 
   /**
@@ -40,6 +51,9 @@ export const LearningHubComponent = {
     `;
 
     this.attachEventListeners(el, appState, callbacks);
+    if (this.internalState.subView === 'step-learning') {
+      this.mountStepPlayer(el, appState);
+    }
     refreshIcons();
   },
 
@@ -98,53 +112,11 @@ export const LearningHubComponent = {
       case 'materials':
         return this.renderMaterialsView(modules, progress);
       case 'tips':
-        return this.renderUpcomingSection({
-          icon: 'lightbulb',
-          color: 'amber',
-          phase: 'Tahap 3',
-          title: 'Tips & Trik Pengerjaan Soal CPU Scheduling',
-          description:
-            'Panduan praktis menyusun Gantt Chart, menentukan proses siap di Ready Queue, rumus cepat CT/TAT/WT/RT, penanganan CPU IDLE, strategi ujian manual, dan pengecekan kesalahan umum.',
-          plannedTopics: [
-            'Cara Cepat Menyusun Gantt Chart Tanpa Salah Garis Waktu',
-            'Strategi Menentukan Proses Siap (Arrival Time vs Current Time)',
-            'Tips Khusus FCFS, SJF, Priority, Round Robin, & HRN',
-            'Cara Mengatasi Celah CPU IDLE & Tie-Breaker Saat Ujian',
-            'Daftar Kesalahan Umum Mahasiswa dan Cara Memverifikasi Hasil Akhir'
-          ]
-        });
+        return this.renderTipsView();
       case 'quiz':
-        return this.renderUpcomingSection({
-          icon: 'clipboard-check',
-          color: 'emerald',
-          phase: 'Tahap 4',
-          title: 'Latihan Soal Interaktif & Evaluasi Pemahaman',
-          description:
-            'Uji penguasaan materi melalui soal pilihan ganda, perhitungan CT/TAT/WT/RT, penentuan urutan eksekusi, penyusunan Gantt Chart, dan koreksi kesalahan hitung dengan pembahasan lengkap.',
-          plannedTopics: [
-            '7 Kategori Latihan: Konsep, FCFS, SJF, Priority, Round Robin, HRN, & Metrik',
-            '3 Tingkat Kesulitan: Dasar, Menengah, dan Lanjutan',
-            'Minimal 5 Soal Terverifikasi per Algoritma',
-            'Pemeriksaan Jawaban Otomatis, Skor & Riwayat Skor Terbaik di LocalStorage',
-            'Pembahasan Lengkap Mengapa Jawaban Benar atau Salah'
-          ]
-        });
+        return this.renderQuizView(progress);
       case 'step-learning':
-        return this.renderUpcomingSection({
-          icon: 'footprints',
-          color: 'purple',
-          phase: 'Tahap 5',
-          title: 'Step-by-Step Interactive Learning',
-          description:
-            'Pelajari eksekusi CPU detik demi detik secara interaktif. Amati perubahan Ready Queue, Remaining Burst Time, dan pembentukan Gantt Chart blok demi blok.',
-          plannedTopics: [
-            'Kontrol Penuh: Langkah Berikutnya, Langkah Sebelumnya, Reset & Mulai dari Awal',
-            'Visualisasi Pembentukan Gantt Chart secara Bertahap',
-            'Pemantauan Ready Queue & Remaining Burst Time Tiap Transisi',
-            'Penjelasan Keputusan CPU di Setiap Titik Waktu',
-            'Mode "Coba Data Sendiri" Menggunakan Engine Algoritma Asli'
-          ]
-        });
+        return this.renderStepLearningView(appState);
       case 'dashboard':
       default:
         return this.renderDashboardView(modules, progress, stats);
@@ -239,7 +211,7 @@ export const LearningHubComponent = {
                   <i data-lucide="book-open" class="w-5 h-5"></i>
                 </div>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-700/50">
-                  Modul FCFS Aktif
+                  7 Modul Aktif
                 </span>
               </div>
               <h4 class="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">Materi Dasar (A–G)</h4>
@@ -260,8 +232,8 @@ export const LearningHubComponent = {
                 <div class="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
                   <i data-lucide="lightbulb" class="w-5 h-5"></i>
                 </div>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-                  Tahap 3
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-400 border border-amber-700/50">
+                  ${TIPS_CONTENT.length} Strategi
                 </span>
               </div>
               <h4 class="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">Tips & Trik Ujian</h4>
@@ -270,7 +242,7 @@ export const LearningHubComponent = {
               </p>
             </div>
             <div class="flex items-center justify-between text-xs font-semibold text-amber-400 pt-2 border-t border-slate-800">
-              <span>Lihat Rencana Tips</span>
+              <span>Buka Tips &amp; Trik</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </div>
           </div>
@@ -282,8 +254,8 @@ export const LearningHubComponent = {
                 <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
                   <i data-lucide="clipboard-check" class="w-5 h-5"></i>
                 </div>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-                  Tahap 4
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-700/50">
+                  ${QUIZ_QUESTIONS.length} Soal Aktif
                 </span>
               </div>
               <h4 class="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Latihan Soal</h4>
@@ -292,7 +264,7 @@ export const LearningHubComponent = {
               </p>
             </div>
             <div class="flex items-center justify-between text-xs font-semibold text-emerald-400 pt-2 border-t border-slate-800">
-              <span>Lihat Rencana Kuis</span>
+              <span>Mulai Latihan Soal</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </div>
           </div>
@@ -304,8 +276,8 @@ export const LearningHubComponent = {
                 <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20">
                   <i data-lucide="footprints" class="w-5 h-5"></i>
                 </div>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-                  Tahap 5
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-950/60 text-purple-400 border border-purple-700/50">
+                  7 Algoritma
                 </span>
               </div>
               <h4 class="text-sm font-bold text-white group-hover:text-purple-400 transition-colors">Step-by-Step Learning</h4>
@@ -314,7 +286,7 @@ export const LearningHubComponent = {
               </p>
             </div>
             <div class="flex items-center justify-between text-xs font-semibold text-purple-400 pt-2 border-t border-slate-800">
-              <span>Lihat Rencana Simulasi</span>
+              <span>Buka Pemutar Langkah</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </div>
           </div>
@@ -587,6 +559,7 @@ export const LearningHubComponent = {
         </div>
       </div>
 
+      ${ex ? `
       <!-- 4. Contoh Soal, Langkah Penyelesaian, Gantt Chart & Tabel Hasil -->
       <div class="dashboard-card p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
@@ -616,6 +589,7 @@ export const LearningHubComponent = {
                   <th class="py-2.5 px-4">Process ID</th>
                   <th class="py-2.5 px-4">Arrival Time (AT)</th>
                   <th class="py-2.5 px-4">Burst Time (BT)</th>
+                  ${ex.processes.some(p => p.priority !== undefined) ? '<th class="py-2.5 px-4 text-amber-400">Priority</th>' : ''}
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800/60 text-slate-200">
@@ -624,6 +598,7 @@ export const LearningHubComponent = {
                     <td class="py-2 px-4 font-bold text-blue-400">${p.pid}</td>
                     <td class="py-2 px-4">${p.arrivalTime}</td>
                     <td class="py-2 px-4">${p.burstTime}</td>
+                    ${ex.processes.some(pr => pr.priority !== undefined) ? `<td class="py-2 px-4 text-amber-300">${p.priority ?? '-'}</td>` : ''}
                   </tr>
                 `).join('')}
               </tbody>
@@ -649,35 +624,10 @@ export const LearningHubComponent = {
           </div>
         </div>
 
-        <!-- Gantt Chart Contoh -->
+        <!-- Gantt Chart Contoh (Menggunakan Scale Renderer Terpadu) -->
         <div class="space-y-2.5">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">C. Gantt Chart Contoh</h4>
-          <div class="overflow-x-auto pb-2">
-            <div class="min-w-[420px]">
-              <div class="flex items-stretch h-12 w-full rounded-xl overflow-hidden border border-slate-700/80 bg-slate-900">
-                ${ex.ganttChart.map(block => `
-                  <div 
-                    class="flex flex-col items-center justify-center border-r border-slate-900/60 text-white font-mono"
-                    style="flex: ${block.duration} 0 auto; min-width: 70px; background: linear-gradient(180deg, ${block.color}DD 0%, ${block.color} 100%);"
-                  >
-                    <span class="text-xs font-bold">${block.pid}</span>
-                    <span class="text-[10px] opacity-85">${block.duration}u</span>
-                  </div>
-                `).join('')}
-              </div>
-              <div class="flex w-full pt-1.5 font-mono text-[11px] text-slate-400">
-                ${ex.ganttChart.map((block, idx) => {
-                  const isLast = idx === ex.ganttChart.length - 1;
-                  return `
-                    <div class="flex justify-between" style="flex: ${block.duration} 0 auto; min-width: 70px;">
-                      <span class="font-semibold">${block.start}</span>
-                      ${isLast ? `<span class="font-bold text-emerald-400">${block.end}</span>` : ''}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </div>
+          ${GanttChartComponent.renderTimelineTrack(ex.ganttChart, ex.totalTime)}
         </div>
 
         <!-- Tabel Hasil CT, TAT, WT, RT -->
@@ -731,6 +681,7 @@ export const LearningHubComponent = {
           </div>
         </div>
       </div>
+      ` : ''}
 
       <!-- 5. Kelebihan & Kekurangan -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -869,60 +820,230 @@ export const LearningHubComponent = {
   },
 
   /**
-   * Merender halaman informasi terstruktur untuk sub-fitur tahap berikutnya (Tips, Kuis, Step Learning)
+   * 3. TIPS & TRIK UJIAN (Tahap 3)
    */
-  renderUpcomingSection({ icon, color, phase, title, description, plannedTopics }) {
-    const colorMap = {
-      amber: 'border-t-amber-500 text-amber-400 bg-amber-500/10 border-amber-500/30',
-      emerald: 'border-t-emerald-500 text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
-      purple: 'border-t-purple-500 text-purple-400 bg-purple-500/10 border-purple-500/30'
+  renderTipsView() {
+    const borderColors = {
+      blue: 'border-t-blue-500 text-blue-400',
+      emerald: 'border-t-emerald-500 text-emerald-400',
+      amber: 'border-t-amber-500 text-amber-400',
+      purple: 'border-t-purple-500 text-purple-400',
+      indigo: 'border-t-indigo-500 text-indigo-400',
+      rose: 'border-t-rose-500 text-rose-400'
     };
-    const accent = colorMap[color] || colorMap.amber;
 
     return `
-      <div class="dashboard-card p-6 md:p-8 space-y-6 border-t-2 ${accent.split(' ')[0]}">
-        <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-800">
-          <div class="flex items-start space-x-3.5">
-            <div class="w-11 h-11 rounded-xl ${accent.split(' ').slice(1).join(' ')} border flex items-center justify-center shrink-0">
-              <i data-lucide="${icon}" class="w-6 h-6"></i>
-            </div>
-            <div class="space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                Dijadwalkan pada ${phase}
-              </span>
-              <h3 class="text-lg md:text-xl font-bold text-white">${title}</h3>
-              <p class="text-xs text-slate-400 max-w-2xl leading-relaxed">${description}</p>
-            </div>
+      <div class="dashboard-card p-6 space-y-4 border-t-2 border-t-amber-500">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+              <i data-lucide="lightbulb" class="w-5 h-5 text-amber-400"></i>
+              <span>Tips &amp; Trik Pengerjaan Soal CPU Scheduling</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Strategi cepat menyusun Gantt Chart, memverifikasi hitungan manual, dan menghindari jebakan soal ujian.</p>
           </div>
-
-          <button data-learning-subview="dashboard" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center space-x-1.5">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-            <span>Kembali ke Beranda Belajar</span>
+          <button data-learning-subview="quiz" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center space-x-1.5">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+            <span>Uji di Latihan Soal</span>
           </button>
         </div>
+      </div>
 
-        <div class="space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Cakupan Fitur yang Disiapkan</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${plannedTopics.map((topic, idx) => `
-              <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 flex items-start space-x-3 text-xs text-slate-300">
-                <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-400 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  ${idx + 1}
-                </span>
-                <span>${topic}</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${TIPS_CONTENT.map(tip => {
+          const accent = borderColors[tip.color] || borderColors.blue;
+          const [borderCls, textCls] = accent.split(' ');
+          return `
+            <div class="dashboard-card p-5 space-y-3 border-t-2 ${borderCls}">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-800 ${textCls} border border-slate-700">${tip.badge}</span>
               </div>
+              <h4 class="text-sm font-bold text-white">${tip.title}</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">${tip.summary}</p>
+              <ul class="space-y-1.5 pt-2 border-t border-slate-800 text-xs text-slate-300">
+                ${tip.points.map(pt => `
+                  <li class="flex items-start space-x-2">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 ${textCls} shrink-0 mt-0.5"></i>
+                    <span class="leading-relaxed">${pt}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  /**
+   * 4. LATIHAN SOAL / KUIS INTERAKTIF (Tahap 4)
+   */
+  renderQuizView(progress) {
+    const categories = ['Semua', ...Array.from(new Set(QUIZ_QUESTIONS.map(q => q.category)))];
+    const filtered = this.internalState.quizFilter === 'Semua'
+      ? QUIZ_QUESTIONS
+      : QUIZ_QUESTIONS.filter(q => q.category === this.internalState.quizFilter);
+
+    const answeredCount = filtered.filter(q => this.internalState.quizAnswers[q.id] !== undefined).length;
+    const correctCount = this.internalState.quizSubmitted
+      ? filtered.filter(q => this.internalState.quizAnswers[q.id] === q.correctIndex).length
+      : 0;
+    const scorePct = filtered.length > 0 ? Math.round((correctCount / filtered.length) * 100) : 0;
+
+    return `
+      <div class="dashboard-card p-6 space-y-4 border-t-2 border-t-emerald-500">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+              <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-400"></i>
+              <span>Latihan Soal &amp; Evaluasi Pemahaman</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Pilih jawaban terbaik untuk setiap soal. Skor dan pembahasan lengkap langsung muncul setelah dikoreksi.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            ${categories.map(cat => `
+              <button data-quiz-filter="${cat}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                this.internalState.quizFilter === cat
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-white'
+              }">${cat}</button>
             `).join('')}
           </div>
         </div>
 
-        <div class="pt-2 flex flex-wrap items-center gap-3">
-          <button data-open-module="fcfs" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center space-x-1.5">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-            <span>Pelajari Modul FCFS Sekarang</span>
+        ${this.internalState.quizSubmitted ? `
+          <div class="p-4 rounded-xl ${scorePct >= 70 ? 'bg-emerald-950/40 border-emerald-700/60' : 'bg-amber-950/40 border-amber-700/60'} border flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-sm font-bold text-white">Hasil Evaluasi: ${correctCount} / ${filtered.length} Benar (${scorePct}%)</div>
+              <div class="text-xs text-slate-300">Skor terbaik keseluruhan di browser: <strong>${progress.quizStats?.all?.bestScore ?? scorePct}%</strong></div>
+            </div>
+            <button id="btn-quiz-reset" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-semibold flex items-center space-x-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Ulangi Kuis</span>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="space-y-4">
+        ${filtered.map((q, idx) => {
+          const selected = this.internalState.quizAnswers[q.id];
+          const isCorrect = selected === q.correctIndex;
+          return `
+            <div class="dashboard-card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-mono font-bold text-blue-400">Soal #${idx + 1} • ${q.category}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${q.difficulty}</span>
+              </div>
+              <p class="text-xs md:text-sm font-medium text-white leading-relaxed">${q.question}</p>
+              <div class="grid grid-cols-1 gap-2">
+                ${q.options.map((opt, optIdx) => {
+                  const isChosen = selected === optIdx;
+                  let cls = 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-600';
+                  if (this.internalState.quizSubmitted) {
+                    if (optIdx === q.correctIndex) {
+                      cls = 'bg-emerald-950/50 border-emerald-500/70 text-emerald-200 font-semibold';
+                    } else if (isChosen && optIdx !== q.correctIndex) {
+                      cls = 'bg-red-950/50 border-red-500/70 text-red-200';
+                    }
+                  } else if (isChosen) {
+                    cls = 'bg-blue-600/20 border-blue-500 text-white font-semibold';
+                  }
+                  return `
+                    <button data-quiz-answer="${q.id}:${optIdx}" ${this.internalState.quizSubmitted ? 'disabled' : ''} class="text-left p-3 rounded-xl border text-xs transition-all flex items-center space-x-2.5 ${cls}">
+                      <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px] font-mono shrink-0">${String.fromCharCode(65 + optIdx)}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${this.internalState.quizSubmitted ? `
+                <div class="p-3 rounded-xl ${isCorrect ? 'bg-emerald-950/30 border-emerald-800/50 text-emerald-200' : 'bg-amber-950/30 border-amber-800/50 text-amber-200'} border text-xs space-y-1">
+                  <div class="font-bold">${isCorrect ? '✔ Jawaban Anda Benar' : `✘ Kurang Tepat — Jawaban benar: ${String.fromCharCode(65 + q.correctIndex)}`}</div>
+                  <p class="text-[11px] leading-relaxed text-slate-300">${q.explanation}</p>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      ${!this.internalState.quizSubmitted ? `
+        <div class="flex items-center justify-between dashboard-card p-4">
+          <span class="text-xs text-slate-400">Terjawab: <strong class="text-white font-mono">${answeredCount} / ${filtered.length}</strong> soal</span>
+          <button id="btn-quiz-submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition-all">
+            Periksa Jawaban &amp; Lihat Pembahasan
           </button>
         </div>
-      </div>
+      ` : ''}
     `;
+  },
+
+  /**
+   * 5. STEP-BY-STEP INTERACTIVE LEARNING (Tahap 5)
+   */
+  renderStepLearningView(appState) {
+    return `
+      <div class="dashboard-card p-5 space-y-4 border-t-2 border-t-purple-500">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center space-x-2">
+              <i data-lucide="footprints" class="w-5 h-5 text-purple-400"></i>
+              <span>Step-by-Step Interactive Learning</span>
+            </h3>
+            <p class="text-xs text-slate-400">Amati pergerakan Ready Queue, sisa Burst Time, dan pembentukan Gantt Chart langkah demi langkah.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="step-algo-select" aria-label="Pilih Algoritma Step-by-Step" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500">
+              ${ALGORITHMS_META.map(a => `<option value="${a.key}" ${this.internalState.stepAlgoKey === a.key ? 'selected' : ''}>${a.name}</option>`).join('')}
+            </select>
+
+            ${this.internalState.stepAlgoKey === 'round-robin' ? `
+              <label class="flex items-center space-x-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300">
+                <span>q=</span>
+                <input id="step-quantum-input" type="number" min="1" value="${this.internalState.stepQuantum}" class="w-10 bg-transparent text-white font-mono text-center focus:outline-none">
+              </label>
+            ` : ''}
+
+            <button id="btn-step-toggle-source" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+              this.internalState.stepUseAppData
+                ? 'bg-purple-600/20 border-purple-500/50 text-purple-300'
+                : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+            }">
+              ${this.internalState.stepUseAppData ? 'Dataset: Simulator Saya' : 'Dataset: Contoh Kurikulum'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="learning-step-player" class="dashboard-card p-5 space-y-4"></div>
+    `;
+  },
+
+  mountStepPlayer(container, appState) {
+    const playerEl = container.querySelector('#learning-step-player');
+    if (!playerEl) return;
+
+    const sampleProcesses = [
+      { pid: 'P1', arrivalTime: 0, burstTime: 5, priority: 3 },
+      { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 1 },
+      { pid: 'P3', arrivalTime: 2, burstTime: 4, priority: 2 },
+      { pid: 'P4', arrivalTime: 4, burstTime: 2, priority: 4 }
+    ];
+    const processes = this.internalState.stepUseAppData && Array.isArray(appState?.processes) && appState.processes.length > 0
+      ? appState.processes
+      : sampleProcesses;
+
+    const tq = Math.max(1, parseInt(this.internalState.stepQuantum, 10) || 2);
+    const result = runAlgorithmByKey(this.internalState.stepAlgoKey, processes, tq);
+
+    TimelinePlayerComponent.render(playerEl, processes, result, {
+      initialStep: 'start',
+      title: 'Simulasi Interaktif Langkah demi Langkah'
+    });
   },
 
   /**
@@ -937,6 +1058,7 @@ export const LearningHubComponent = {
         e.preventDefault();
         const targetSub = btn.getAttribute('data-learning-subview');
         if (targetSub) {
+          TimelinePlayerComponent.destroy('learning-step-player');
           self.internalState.subView = targetSub;
           self.render(container, appState, callbacks);
         }
@@ -1005,6 +1127,58 @@ export const LearningHubComponent = {
         self.render(container, appState, callbacks);
       });
     }
+
+    // 7. Quiz Controls
+    container.querySelectorAll('[data-quiz-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        self.internalState.quizFilter = btn.getAttribute('data-quiz-filter') || 'Semua';
+        self.internalState.quizSubmitted = false;
+        self.render(container, appState, callbacks);
+      });
+    });
+
+    container.querySelectorAll('[data-quiz-answer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [qId, optIdx] = btn.getAttribute('data-quiz-answer').split(':');
+        self.internalState.quizAnswers[qId] = Number(optIdx);
+        self.render(container, appState, callbacks);
+      });
+    });
+
+    container.querySelector('#btn-quiz-submit')?.addEventListener('click', () => {
+      const filtered = self.internalState.quizFilter === 'Semua'
+        ? QUIZ_QUESTIONS
+        : QUIZ_QUESTIONS.filter(q => q.category === self.internalState.quizFilter);
+      const correctCount = filtered.filter(q => self.internalState.quizAnswers[q.id] === q.correctIndex).length;
+      self.internalState.quizSubmitted = true;
+      LearningProgress.recordQuizScore('all', correctCount, filtered.length);
+      self.render(container, appState, callbacks);
+    });
+
+    container.querySelector('#btn-quiz-reset')?.addEventListener('click', () => {
+      self.internalState.quizAnswers = {};
+      self.internalState.quizSubmitted = false;
+      self.render(container, appState, callbacks);
+    });
+
+    // 8. Step-by-Step Controls
+    container.querySelector('#step-algo-select')?.addEventListener('change', (e) => {
+      self.internalState.stepAlgoKey = e.target.value;
+      self.mountStepPlayer(container, appState);
+      if (self.internalState.stepAlgoKey === 'round-robin' || !container.querySelector('#step-quantum-input')) {
+        self.render(container, appState, callbacks);
+      }
+    });
+
+    container.querySelector('#step-quantum-input')?.addEventListener('change', (e) => {
+      self.internalState.stepQuantum = Math.max(1, parseInt(e.target.value, 10) || 2);
+      self.mountStepPlayer(container, appState);
+    });
+
+    container.querySelector('#btn-step-toggle-source')?.addEventListener('click', () => {
+      self.internalState.stepUseAppData = !self.internalState.stepUseAppData;
+      self.render(container, appState, callbacks);
+    });
   }
 };
 
