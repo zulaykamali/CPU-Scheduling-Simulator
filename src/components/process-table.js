@@ -24,6 +24,20 @@ export const ProcessTableComponent = {
   ],
 
   /**
+   * Menghasilkan PID unik berikutnya (P1, P2, ...) agar tidak bentrok setelah penghapusan baris
+   */
+  generateNextPID(processes = []) {
+    const used = new Set(
+      (processes || []).map(p => String(p.pid || '').trim().toUpperCase())
+    );
+    let n = 1;
+    while (used.has(`P${n}`)) {
+      n++;
+    }
+    return `P${n}`;
+  },
+
+  /**
    * Render seluruh komponen input ke dalam container target
    * @param {HTMLElement|string} container - Elemen atau ID container target
    * @param {Object} state - State aplikasi (AppState)
@@ -358,6 +372,7 @@ export const ProcessTableComponent = {
         if (state.processes.length > 1) {
           state.processes.splice(idx, 1);
           if (state.simulationResult) state.isResultStale = true;
+          WorkspaceStorage.saveWorkspace(state);
           self.render(container, state);
           self.clearAlert(container);
         } else {
@@ -370,12 +385,13 @@ export const ProcessTableComponent = {
     const btnAdd = container.querySelector('#btn-add-process');
     if (btnAdd) {
       btnAdd.addEventListener('click', () => {
-        const nextNum = state.processes.length + 1;
+        const nextPid = self.generateNextPID(state.processes);
+        const numericSuffix = parseInt(nextPid.replace(/\D+/g, ''), 10) || (state.processes.length + 1);
         state.processes.push({
-          pid: `P${nextNum}`,
+          pid: nextPid,
           arrivalTime: 0,
           burstTime: 2,
-          priority: nextNum
+          priority: numericSuffix
         });
         if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);

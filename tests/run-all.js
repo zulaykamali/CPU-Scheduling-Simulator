@@ -25,6 +25,7 @@ import { ComparisonChartComponent } from '../src/components/comparison-chart.js'
 import { GanttChartComponent } from '../src/components/gantt-chart.js';
 import { LearningHubComponent } from '../src/components/learning-hub.js';
 import { ResultTableComponent } from '../src/components/result-table.js';
+import { ProcessTableComponent } from '../src/components/process-table.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -467,6 +468,14 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   const def = ComparisonChartComponent.sortBenchmarkResults(bench, 'default', 'asc');
   assert.deepStrictEqual(def.map(b => b.key), bench.map(b => b.key));
   console.log('✔ Test 20: Pengurutan Peringkat Benchmark Comparison LULUS 100%');
+}
+
+// 21. Generasi PID Unik Saat Hapus/Tambah Proses
+{
+  assert.strictEqual(ProcessTableComponent.generateNextPID([]), 'P1');
+  assert.strictEqual(ProcessTableComponent.generateNextPID([{ pid: 'P1' }, { pid: 'p3' }]), 'P2');
+  assert.strictEqual(ProcessTableComponent.generateNextPID([{ pid: 'P1' }, { pid: 'P2' }, { pid: 'P3' }]), 'P4');
+  console.log('✔ Test 21: Generasi PID Unik ProcessTableComponent LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');
