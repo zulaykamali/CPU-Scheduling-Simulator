@@ -4,7 +4,9 @@
  * menampilkan label PID, penanda waktu mulai & selesai, serta visualisasi blok CPU IDLE.
  */
 
-const GanttChartComponent = {
+import { refreshIcons } from '../utils/helpers.js';
+
+export const GanttChartComponent = {
   // Palet warna cerah dan elegan untuk blok proses
   colorMap: {
     'P1': '#3B82F6', // Blue
@@ -132,9 +134,7 @@ const GanttChartComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   },
 
   /**
@@ -163,15 +163,8 @@ const GanttChartComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = GanttChartComponent;
-}
-if (typeof window !== 'undefined') {
-  window.GanttChartComponent = GanttChartComponent;
-}
+export default GanttChartComponent;

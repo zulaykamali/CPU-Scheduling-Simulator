@@ -4,7 +4,9 @@
  * serta kartu ringkasan statistik rata-rata (Average WT, Average TAT, Average RT).
  */
 
-const ResultTableComponent = {
+import { refreshIcons } from '../utils/helpers.js';
+
+export const ResultTableComponent = {
   // Palet warna proses untuk tag identitas
   pidColors: ['#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#F97316', '#14B8A6'],
 
@@ -122,9 +124,7 @@ const ResultTableComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   },
 
   /**
@@ -153,15 +153,8 @@ const ResultTableComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = ResultTableComponent;
-}
-if (typeof window !== 'undefined') {
-  window.ResultTableComponent = ResultTableComponent;
-}
+export default ResultTableComponent;

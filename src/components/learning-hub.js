@@ -6,7 +6,11 @@
  * - Sub-navigasi terencana untuk Tips & Trik, Latihan Soal, dan Step-by-Step Learning
  */
 
-const LearningHubComponent = {
+import { LearningMaterials } from '../data/learning-materials.js';
+import { LearningProgress } from '../utils/learning-progress.js';
+import { refreshIcons } from '../utils/helpers.js';
+
+export const LearningHubComponent = {
   // Sub-state navigasi internal di dalam Media Pembelajaran
   internalState: {
     subView: 'dashboard',    // 'dashboard' | 'materials' | 'tips' | 'quiz' | 'step-learning'
@@ -14,50 +18,18 @@ const LearningHubComponent = {
   },
 
   /**
-   * Mendapatkan dependensi data materi secara aman (Browser & Node.js)
-   */
-  getMaterials() {
-    if (typeof window !== 'undefined' && window.LearningMaterials) {
-      return window.LearningMaterials;
-    }
-    if (typeof require !== 'undefined') {
-      return require('../data/learning-materials.js');
-    }
-    return null;
-  },
-
-  /**
-   * Mendapatkan dependensi progress manager secara aman
-   */
-  getProgressManager() {
-    if (typeof window !== 'undefined' && window.LearningProgress) {
-      return window.LearningProgress;
-    }
-    if (typeof require !== 'undefined') {
-      return require('../utils/learning-progress.js');
-    }
-    return null;
-  },
-
-  /**
    * Render utama ke container #view-learning
    * @param {string|HTMLElement} container
    * @param {Object} appState
+   * @param {Object} callbacks - Opsional { onTrySimulator }
    */
-  render(container, appState) {
+  render(container, appState, callbacks = {}) {
     const el = typeof container === 'string' ? document.getElementById(container) : container;
     if (!el) return;
 
-    const materialsStore = this.getMaterials();
-    const progressMgr = this.getProgressManager();
-    if (!materialsStore || !progressMgr) {
-      el.innerHTML = `<div class="p-6 text-red-400 text-sm">Gagal memuat modul data Media Pembelajaran.</div>`;
-      return;
-    }
-
-    const modules = materialsStore.getAllModules();
-    const progress = progressMgr.getProgress();
-    const stats = progressMgr.getOverallStats(modules.length);
+    const modules = LearningMaterials.getAllModules();
+    const progress = LearningProgress.getProgress();
+    const stats = LearningProgress.getOverallStats(modules.length);
 
     // Render top sub-navigation bar + active sub-view
     el.innerHTML = `
@@ -67,11 +39,8 @@ const LearningHubComponent = {
       </div>
     `;
 
-    this.attachEventListeners(el, appState);
-
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    this.attachEventListeners(el, appState, callbacks);
+    refreshIcons();
   },
 
   /**
@@ -959,9 +928,8 @@ const LearningHubComponent = {
   /**
    * Pasang event listeners di dalam container Media Pembelajaran
    */
-  attachEventListeners(container, appState) {
+  attachEventListeners(container, appState, callbacks = {}) {
     const self = this;
-    const progressMgr = this.getProgressManager();
 
     // 1. Sub-view tab navigation
     container.querySelectorAll('[data-learning-subview]').forEach(btn => {
@@ -970,7 +938,7 @@ const LearningHubComponent = {
         const targetSub = btn.getAttribute('data-learning-subview');
         if (targetSub) {
           self.internalState.subView = targetSub;
-          self.render(container, appState);
+          self.render(container, appState, callbacks);
         }
       });
     });
@@ -983,8 +951,8 @@ const LearningHubComponent = {
         if (modId) {
           self.internalState.subView = 'materials';
           self.internalState.activeModuleId = modId;
-          progressMgr?.setLastVisitedModule(modId);
-          self.render(container, appState);
+          LearningProgress.setLastVisitedModule(modId);
+          self.render(container, appState, callbacks);
         }
       });
     });
@@ -996,8 +964,8 @@ const LearningHubComponent = {
         const modId = btn.getAttribute('data-select-module');
         if (modId) {
           self.internalState.activeModuleId = modId;
-          progressMgr?.setLastVisitedModule(modId);
-          self.render(container, appState);
+          LearningProgress.setLastVisitedModule(modId);
+          self.render(container, appState, callbacks);
         }
       });
     });
@@ -1007,9 +975,9 @@ const LearningHubComponent = {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const modId = btn.getAttribute('data-toggle-complete');
-        if (modId && progressMgr) {
-          progressMgr.toggleModuleCompleted(modId);
-          self.render(container, appState);
+        if (modId) {
+          LearningProgress.toggleModuleCompleted(modId);
+          self.render(container, appState, callbacks);
         }
       });
     });
@@ -1019,11 +987,11 @@ const LearningHubComponent = {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const modId = btn.getAttribute('data-try-simulator');
-        const mod = self.getMaterials()?.getModuleById(modId);
+        const mod = LearningMaterials.getModuleById(modId);
         const preset = mod?.content?.simulatorPreset;
 
-        if (preset && typeof window.loadExampleIntoSimulator === 'function') {
-          window.loadExampleIntoSimulator(preset);
+        if (preset && typeof callbacks.onTrySimulator === 'function') {
+          callbacks.onTrySimulator(preset);
         }
       });
     });
@@ -1033,19 +1001,11 @@ const LearningHubComponent = {
     if (btnResetProgress) {
       btnResetProgress.addEventListener('click', (e) => {
         e.preventDefault();
-        if (progressMgr) {
-          progressMgr.resetProgress();
-          self.render(container, appState);
-        }
+        LearningProgress.resetProgress();
+        self.render(container, appState, callbacks);
       });
     }
   }
 };
 
-// Ekspor untuk Node.js testing dan browser window
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = LearningHubComponent;
-}
-if (typeof window !== 'undefined') {
-  window.LearningHubComponent = LearningHubComponent;
-}
+export default LearningHubComponent;

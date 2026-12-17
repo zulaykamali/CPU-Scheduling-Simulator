@@ -9,7 +9,7 @@
  *   kelebihan & kekurangan, kesalahan umum, dan preset untuk tombol "Coba di Simulator".
  */
 
-const LearningMaterials = {
+export const LearningMaterials = {
   /**
    * Daftar seluruh modul Materi Dasar (A - G) sesuai silabus
    */
@@ -310,10 +310,4 @@ const LearningMaterials = {
   }
 };
 
-// Ekspor untuk Node.js testing dan browser window
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = LearningMaterials;
-}
-if (typeof window !== 'undefined') {
-  window.LearningMaterials = LearningMaterials;
-}
+export default LearningMaterials;

@@ -4,7 +4,7 @@
  * (modul yang telah diselesaikan, skor latihan terakhir, skor terbaik, dan persentase penyelesaian).
  */
 
-const LearningProgress = {
+export const LearningProgress = {
   STORAGE_KEY: 'cpu_scheduling_learning_progress_v1',
 
   /**
@@ -24,10 +24,11 @@ const LearningProgress = {
    */
   getProgress() {
     try {
-      if (typeof window === 'undefined' || !window.localStorage) {
+      const storage = typeof globalThis !== 'undefined' ? globalThis.localStorage : null;
+      if (!storage) {
         return this.getDefaultState();
       }
-      const raw = window.localStorage.getItem(this.STORAGE_KEY);
+      const raw = storage.getItem(this.STORAGE_KEY);
       if (!raw) return this.getDefaultState();
       const parsed = JSON.parse(raw);
       return {
@@ -47,12 +48,13 @@ const LearningProgress = {
    */
   saveProgress(data) {
     try {
-      if (typeof window === 'undefined' || !window.localStorage) return false;
+      const storage = typeof globalThis !== 'undefined' ? globalThis.localStorage : null;
+      if (!storage) return false;
       const payload = {
         ...data,
         updatedAt: new Date().toISOString()
       };
-      window.localStorage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
+      storage.setItem(this.STORAGE_KEY, JSON.stringify(payload));
       return true;
     } catch (err) {
       console.warn('Gagal menyimpan progress belajar ke LocalStorage:', err);
@@ -179,10 +181,4 @@ const LearningProgress = {
   }
 };
 
-// Ekspor untuk Node.js testing dan browser window
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = LearningProgress;
-}
-if (typeof window !== 'undefined') {
-  window.LearningProgress = LearningProgress;
-}
+export default LearningProgress;

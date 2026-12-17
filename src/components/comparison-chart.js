@@ -4,7 +4,14 @@
  * merender tabel komparasi metrik, ringkasan algoritma terbaik, dan visualisasi grafik performa (Chart.js / CSS Bar).
  */
 
-const ComparisonChartComponent = {
+import { runFCFS } from '../algorithms/fcfs.js';
+import { runSJF } from '../algorithms/sjf.js';
+import { runPriority } from '../algorithms/priority.js';
+import { runRoundRobin } from '../algorithms/round-robin.js';
+import { runHRN } from '../algorithms/hrn.js';
+import { refreshIcons } from '../utils/helpers.js';
+
+export const ComparisonChartComponent = {
   chartInstances: {},
 
   // Dataset benchmark default
@@ -21,11 +28,11 @@ const ComparisonChartComponent = {
    * @param {number} timeQuantum - Nilai Time Quantum
    */
   runAllBenchmarks(processes, timeQuantum = 2) {
-    const fcfs = (typeof window !== 'undefined' && window.runFCFS) ? window.runFCFS(processes) : require('../algorithms/fcfs.js')(processes);
-    const sjf = (typeof window !== 'undefined' && window.runSJF) ? window.runSJF(processes) : require('../algorithms/sjf.js')(processes);
-    const prio = (typeof window !== 'undefined' && window.runPriority) ? window.runPriority(processes) : require('../algorithms/priority.js')(processes);
-    const rr = (typeof window !== 'undefined' && window.runRoundRobin) ? window.runRoundRobin(processes, timeQuantum) : require('../algorithms/round-robin.js')(processes, timeQuantum);
-    const hrn = (typeof window !== 'undefined' && window.runHRN) ? window.runHRN(processes) : require('../algorithms/hrn.js')(processes);
+    const fcfs = runFCFS(processes);
+    const sjf = runSJF(processes);
+    const prio = runPriority(processes);
+    const rr = runRoundRobin(processes, timeQuantum);
+    const hrn = runHRN(processes);
 
     return [
       { key: 'fcfs', name: 'FCFS (FIFO)', type: 'Non-Preemptive', special: 'Urutan Kedatangan', result: fcfs },
@@ -40,8 +47,9 @@ const ComparisonChartComponent = {
    * Render seluruh halaman perbandingan algoritma
    * @param {string|HTMLElement} container - Target container (#view-comparison)
    * @param {Object} state - State aplikasi (AppState)
+   * @param {Object} callbacks - Opsional { onEditData }
    */
-  render(container, state) {
+  render(container, state, callbacks = {}) {
     const el = typeof container === 'string' ? document.getElementById(container) : container;
     if (!el) return;
 
@@ -302,15 +310,13 @@ const ComparisonChartComponent = {
     `;
 
     // Pasang Event Listeners pada Halaman Komparasi
-    this.attachEventListeners(el, state);
+    this.attachEventListeners(el, state, callbacks);
 
     // Inisialisasi Grafik Chart.js
     this.renderCharts(benchmarkResults);
 
     // Refresh ikon Lucide
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   },
 
   /**
@@ -468,15 +474,15 @@ const ComparisonChartComponent = {
   /**
    * Setup event listeners interaktif pada halaman komparasi
    */
-  attachEventListeners(container, state) {
+  attachEventListeners(container, state, callbacks = {}) {
     const self = this;
 
     // Tombol Edit Data: Pindah ke Workspace Simulasi
     const btnEdit = container.querySelector('#btn-compare-edit-data');
     if (btnEdit) {
       btnEdit.addEventListener('click', () => {
-        if (typeof window.switchView === 'function') {
-          window.switchView('simulation');
+        if (typeof callbacks.onEditData === 'function') {
+          callbacks.onEditData();
         }
       });
     }
@@ -485,7 +491,7 @@ const ComparisonChartComponent = {
     const btnReRun = container.querySelector('#btn-compare-re-run');
     if (btnReRun) {
       btnReRun.addEventListener('click', () => {
-        self.render(container, state);
+        self.render(container, state, callbacks);
       });
     }
 
@@ -497,17 +503,11 @@ const ComparisonChartComponent = {
         const val = parseInt(inputTQ.value, 10);
         if (!isNaN(val) && val > 0) {
           state.timeQuantum = val;
-          self.render(container, state);
+          self.render(container, state, callbacks);
         }
       });
     }
   }
 };
 
-// Ekspor untuk environment Node.js testing dan browser window
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = ComparisonChartComponent;
-}
-if (typeof window !== 'undefined') {
-  window.ComparisonChartComponent = ComparisonChartComponent;
-}
+export default ComparisonChartComponent;

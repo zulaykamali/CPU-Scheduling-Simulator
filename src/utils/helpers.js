@@ -1,6 +1,6 @@
 /**
  * Helper utilities
- * Tanggung jawab: Format angka, pewarnaan blok proses, dan generator preset data contoh.
+ * Tanggung jawab: Format angka, pewarnaan blok proses, dan refresh ikon Lucide secara aman.
  */
 
 export const Helpers = {
@@ -20,3 +20,18 @@ export const Helpers = {
     return Helpers.processColors[index % Helpers.processColors.length];
   }
 };
+
+/**
+ * Merender ulang ikon Lucide secara aman pada DOM (jika tersedia)
+ */
+export function refreshIcons() {
+  try {
+    if (typeof globalThis !== 'undefined' && globalThis.lucide && typeof globalThis.lucide.createIcons === 'function') {
+      globalThis.lucide.createIcons();
+    }
+  } catch (err) {
+    console.warn('Lucide icons initialization warning:', err);
+  }
+}
+
+export default Helpers;

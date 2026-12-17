@@ -8,21 +8,9 @@
  * Menghitung CT, TAT, WT, RT (First Start Time - AT), dan rata-rata.
  */
 
-function runRoundRobin(processes, timeQuantum = 2) {
-  // Dapatkan modul kalkulasi metrik
-  let calc = null;
-  if (typeof window !== 'undefined' && window.MetricCalculations) {
-    calc = window.MetricCalculations;
-  } else if (typeof require !== 'undefined') {
-    calc = require('../utils/calculations.js');
-  } else {
-    calc = {
-      calculateTAT: (ct, at) => ct - at,
-      calculateWT: (tat, bt) => tat - bt,
-      calculateRT: (st, at) => st - at,
-      calculateAverage: (vals) => vals.length ? parseFloat((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0
-    };
-  }
+import { MetricCalculations as calc } from '../utils/calculations.js';
+
+export function runRoundRobin(processes, timeQuantum = 2) {
 
   const tq = Math.max(1, parseInt(timeQuantum, 10) || 2);
 
@@ -210,10 +198,4 @@ function runRoundRobin(processes, timeQuantum = 2) {
   };
 }
 
-// Ekspor untuk Node.js testing dan browser window
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = runRoundRobin;
-}
-if (typeof window !== 'undefined') {
-  window.runRoundRobin = runRoundRobin;
-}
+export default runRoundRobin;

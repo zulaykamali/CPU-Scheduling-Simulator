@@ -8,21 +8,9 @@
  * Mendukung penanganan CPU IDLE, kalkulasi CT, TAT, WT, RT, dan rata-rata.
  */
 
-function runPriority(processes) {
-  // Dapatkan modul kalkulasi metrik
-  let calc = null;
-  if (typeof window !== 'undefined' && window.MetricCalculations) {
-    calc = window.MetricCalculations;
-  } else if (typeof require !== 'undefined') {
-    calc = require('../utils/calculations.js');
-  } else {
-    calc = {
-      calculateTAT: (ct, at) => ct - at,
-      calculateWT: (tat, bt) => tat - bt,
-      calculateRT: (st, at) => st - at,
-      calculateAverage: (vals) => vals.length ? parseFloat((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0
-    };
-  }
+import { MetricCalculations as calc } from '../utils/calculations.js';
+
+export function runPriority(processes) {
 
   // 1. Kloning proses, catat urutan input awal (originalIndex), dan inisialisasi status selesai
   const procs = processes.map((p, idx) => ({
@@ -174,10 +162,4 @@ function runPriority(processes) {
   };
 }
 
-// Ekspor untuk Node.js testing dan browser
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = runPriority;
-}
-if (typeof window !== 'undefined') {
-  window.runPriority = runPriority;
-}
+export default runPriority;

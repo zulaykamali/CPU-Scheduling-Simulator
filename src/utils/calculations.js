@@ -3,7 +3,7 @@
  * Tanggung jawab: Menyediakan fungsi perhitungan standar CT, TAT, WT, RT, dan rata-rata.
  */
 
-const MetricCalculations = {
+export const MetricCalculations = {
   // TAT = CT - AT
   calculateTAT: (ct, at) => Number(ct) - Number(at),
 
@@ -21,10 +21,4 @@ const MetricCalculations = {
   }
 };
 
-// Ekspor untuk Node.js testing dan browser window
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = MetricCalculations;
-}
-if (typeof window !== 'undefined') {
-  window.MetricCalculations = MetricCalculations;
-}
+export default MetricCalculations;

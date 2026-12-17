@@ -4,7 +4,9 @@
  * termasuk peristiwa CPU IDLE dan perhitungan waktu secara detail.
  */
 
-const StepExplanationComponent = {
+import { refreshIcons } from '../utils/helpers.js';
+
+export const StepExplanationComponent = {
   /**
    * Render langkah-langkah simulasi ke container target
    * @param {string|HTMLElement} container - Target container
@@ -86,9 +88,7 @@ const StepExplanationComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   },
 
   /**
@@ -111,15 +111,8 @@ const StepExplanationComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   }
 };
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = StepExplanationComponent;
-}
-if (typeof window !== 'undefined') {
-  window.StepExplanationComponent = StepExplanationComponent;
-}
+export default StepExplanationComponent;

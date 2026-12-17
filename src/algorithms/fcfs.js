@@ -4,21 +4,9 @@
  * Non-preemptive, mendukung penanganan CPU IDLE, tie-breaker input order, serta metrik CT, TAT, WT, RT.
  */
 
-function runFCFS(processes) {
-  // Dapatkan modul kalkulasi metrik
-  let calc = null;
-  if (typeof window !== 'undefined' && window.MetricCalculations) {
-    calc = window.MetricCalculations;
-  } else if (typeof require !== 'undefined') {
-    calc = require('../utils/calculations.js');
-  } else {
-    calc = {
-      calculateTAT: (ct, at) => ct - at,
-      calculateWT: (tat, bt) => tat - bt,
-      calculateRT: (st, at) => st - at,
-      calculateAverage: (vals) => vals.length ? parseFloat((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)) : 0
-    };
-  }
+import { MetricCalculations as calc } from '../utils/calculations.js';
+
+export function runFCFS(processes) {
 
   // 1. Clone data proses dan catat urutan input awal (originalIndex) untuk aturan tie-breaker
   const procs = processes.map((p, idx) => ({
@@ -145,10 +133,4 @@ function runFCFS(processes) {
   };
 }
 
-// Ekspor untuk environment Node.js (testing) dan browser
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = runFCFS;
-}
-if (typeof window !== 'undefined') {
-  window.runFCFS = runFCFS;
-}
+export default runFCFS;

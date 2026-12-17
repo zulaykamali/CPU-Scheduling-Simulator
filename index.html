@@ -38,8 +38,8 @@
   <!-- Chart.js CDN (Allowed by PRD for Comparison Charts) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css">
+  <!-- Custom CSS (Vite Stylesheet Entry) -->
+  <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="bg-[#0F172A] text-[#F8FAFC] min-h-screen flex flex-col md:flex-row antialiased selection:bg-blue-600 selection:text-white">
 
@@ -561,24 +561,7 @@
 
   </div>
 
-  <!-- Modular Utilities, Algorithms & Components (Vanilla JS - Cross-Protocol Support) -->
-  <script src="src/utils/calculations.js"></script>
-  <script src="src/utils/validation.js"></script>
-  <script src="src/utils/learning-progress.js"></script>
-  <script src="src/data/learning-materials.js"></script>
-  <script src="src/algorithms/fcfs.js"></script>
-  <script src="src/algorithms/sjf.js"></script>
-  <script src="src/algorithms/priority.js"></script>
-  <script src="src/algorithms/round-robin.js"></script>
-  <script src="src/algorithms/hrn.js"></script>
-  <script src="src/components/gantt-chart.js"></script>
-  <script src="src/components/result-table.js"></script>
-  <script src="src/components/step-explanation.js"></script>
-  <script src="src/components/process-table.js"></script>
-  <script src="src/components/comparison-chart.js"></script>
-  <script src="src/components/learning-hub.js"></script>
-
-  <!-- Main JavaScript Controller -->
-  <script src="script.js"></script>
+  <!-- Vite ES Module Entry Point -->
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

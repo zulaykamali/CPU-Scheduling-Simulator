@@ -4,7 +4,7 @@
  * serta memastikan tidak ada PID kosong atau duplikat.
  */
 
-const InputValidation = {
+export const InputValidation = {
   /**
    * Memvalidasi seluruh kumpulan proses dan parameter algoritma
    * @param {Array} processes - Daftar objek proses [{ pid, arrivalTime, burstTime, priority }]
@@ -104,10 +104,4 @@ const InputValidation = {
   }
 };
 
-// Ekspor untuk environment Node.js (testing) dan browser
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = InputValidation;
-}
-if (typeof window !== 'undefined') {
-  window.InputValidation = InputValidation;
-}
+export default InputValidation;

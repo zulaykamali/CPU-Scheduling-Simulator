@@ -1,12 +1,20 @@
 /**
- * CPU Scheduling Simulator - Main Application Controller
- * Tanggung jawab: Pengendali navigasi Single Page Application (SPA), interaksi antarmuka,
- * dan manajemen state dasar (Vanilla JavaScript tanpa dependensi modul eksternal).
+ * CPU Scheduling Simulator - Main ES Module Entry Point (Vite)
+ * Tanggung jawab: Mengimpor stylesheet dan seluruh modul aplikasi,
+ * mengendalikan navigasi SPA, manajemen state, serta integrasi antarfitur.
  */
 
+import { refreshIcons } from './utils/helpers.js';
+import { ProcessTableComponent } from './components/process-table.js';
+import { GanttChartComponent } from './components/gantt-chart.js';
+import { ResultTableComponent } from './components/result-table.js';
+import { StepExplanationComponent } from './components/step-explanation.js';
+import { ComparisonChartComponent } from './components/comparison-chart.js';
+import { LearningHubComponent } from './components/learning-hub.js';
+
 // Application State
-const AppState = {
-  currentView: 'dashboard',          // 'dashboard' | 'simulation' | 'comparison'
+export const AppState = {
+  currentView: 'dashboard',          // 'dashboard' | 'simulation' | 'comparison' | 'learning'
   selectedAlgorithm: 'fcfs',         // 'fcfs' | 'sjf' | 'priority' | 'round-robin' | 'hrn'
   timeQuantum: 2,
   processes: [
@@ -18,23 +26,10 @@ const AppState = {
 };
 
 /**
- * Inisialisasi ikon Lucide secara aman
- */
-function initIcons() {
-  try {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  } catch (err) {
-    console.warn('Lucide icons initialization warning:', err);
-  }
-}
-
-/**
  * Mengganti tampilan antarmuka (SPA View Switcher)
- * @param {string} viewId - ID view tujuan ('dashboard', 'simulation', 'comparison')
+ * @param {string} viewId - ID view tujuan ('dashboard', 'simulation', 'comparison', 'learning')
  */
-function switchView(viewId) {
+export function switchView(viewId) {
   if (!viewId) return;
   AppState.currentView = viewId;
 
@@ -80,18 +75,22 @@ function switchView(viewId) {
   }
 
   // 4. Perbarui form input proses saat view simulation aktif
-  if (viewId === 'simulation' && window.ProcessTableComponent) {
-    window.ProcessTableComponent.render('process-input-container', AppState);
+  if (viewId === 'simulation') {
+    ProcessTableComponent.render('process-input-container', AppState);
   }
 
   // 5. Jalankan dan render benchmark saat view comparison aktif
-  if (viewId === 'comparison' && window.ComparisonChartComponent) {
-    window.ComparisonChartComponent.render('view-comparison', AppState);
+  if (viewId === 'comparison') {
+    ComparisonChartComponent.render('view-comparison', AppState, {
+      onEditData: () => switchView('simulation')
+    });
   }
 
   // 6. Render Media Pembelajaran saat view learning aktif
-  if (viewId === 'learning' && window.LearningHubComponent) {
-    window.LearningHubComponent.render('view-learning', AppState);
+  if (viewId === 'learning') {
+    LearningHubComponent.render('view-learning', AppState, {
+      onTrySimulator: (preset) => loadExampleIntoSimulator(preset)
+    });
   }
 
   // 7. Tutup sidebar mobile jika sedang terbuka
@@ -101,14 +100,14 @@ function switchView(viewId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // 9. Refresh ikon Lucide
-  initIcons();
+  refreshIcons();
 }
 
 /**
  * Memilih algoritma aktif pada ruang kerja simulasi
  * @param {string} algoKey - 'fcfs' | 'sjf' | 'priority' | 'round-robin' | 'hrn'
  */
-function selectAlgorithm(algoKey) {
+export function selectAlgorithm(algoKey) {
   if (!algoKey) return;
   AppState.selectedAlgorithm = algoKey;
 
@@ -126,28 +125,50 @@ function selectAlgorithm(algoKey) {
   });
 
   // Re-render form input proses agar kolom kondisional (Priority / Time Quantum) otomatis menyesuaikan
-  if (window.ProcessTableComponent) {
-    window.ProcessTableComponent.render('process-input-container', AppState);
-  }
+  ProcessTableComponent.render('process-input-container', AppState);
 
   // Sinkronkan panel hasil di sebelah kanan
   if (AppState.simulationResult && AppState.simulationResult.algorithm === algoKey) {
     const res = AppState.simulationResult;
-    window.GanttChartComponent?.render('gantt-chart-container', res.ganttChart, res.totalExecutionTime);
-    window.ResultTableComponent?.render('results-table-container', res);
-    window.StepExplanationComponent?.render('step-explanation-container', res.steps, res.algorithmName);
+    GanttChartComponent.render('gantt-chart-container', res.ganttChart, res.totalExecutionTime);
+    ResultTableComponent.render('results-table-container', res);
+    StepExplanationComponent.render('step-explanation-container', res.steps, res.algorithmName);
   } else {
     // Kosongkan hasil lama jika algoritma yang dipilih berbeda
-    window.GanttChartComponent?.renderPlaceholder('gantt-chart-container');
-    window.ResultTableComponent?.renderPlaceholder('results-table-container');
-    window.StepExplanationComponent?.renderPlaceholder('step-explanation-container');
+    GanttChartComponent.renderPlaceholder('gantt-chart-container');
+    ResultTableComponent.renderPlaceholder('results-table-container');
+    StepExplanationComponent.renderPlaceholder('step-explanation-container');
+  }
+}
+
+/**
+ * Memuat contoh data dari Media Pembelajaran atau Latihan Soal langsung ke Simulator
+ * Menggunakan engine algoritma yang sudah ada tanpa duplikasi logika.
+ * @param {{ algorithm: string, processes: Array, timeQuantum?: number, autoRun?: boolean }} preset
+ */
+export function loadExampleIntoSimulator(preset) {
+  if (!preset || !Array.isArray(preset.processes)) return;
+
+  AppState.processes = JSON.parse(JSON.stringify(preset.processes));
+  if (preset.timeQuantum !== undefined && preset.timeQuantum !== null) {
+    AppState.timeQuantum = Number(preset.timeQuantum) || 2;
+  }
+  AppState.simulationResult = null;
+
+  const targetAlgo = preset.algorithm || 'fcfs';
+  selectAlgorithm(targetAlgo);
+  switchView('simulation');
+
+  const inputContainer = document.getElementById('process-input-container');
+  if (preset.autoRun !== false && inputContainer) {
+    ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
   }
 }
 
 /**
  * Membuka sidebar pada layar mobile
  */
-function openMobileSidebar() {
+export function openMobileSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   sidebar?.classList.remove('-translate-x-full');
@@ -157,7 +178,7 @@ function openMobileSidebar() {
 /**
  * Menutup sidebar pada layar mobile
  */
-function closeMobileSidebar() {
+export function closeMobileSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   sidebar?.classList.add('-translate-x-full');
@@ -166,10 +187,9 @@ function closeMobileSidebar() {
 
 /**
  * Setup Event Delegation untuk seluruh navigasi dan interaksi antarmuka
- * Menggunakan document-level event delegation agar tahan terhadap re-render ikon dan nested children (<i>, <svg>, <span>)
  */
 function setupEventDelegation() {
-  document.addEventListener('click', function(e) {
+  document.addEventListener('click', (e) => {
     // 1. Klik menu navigasi (sidebar & link bernavigasi data-view)
     const navLink = e.target.closest('[data-view]');
     if (navLink) {
@@ -179,7 +199,7 @@ function setupEventDelegation() {
       return;
     }
 
-    // 2. Klik tombol shortcut algoritma (data-algo pada dashboard atau sidebar)
+    // 2. Klik tombol shortcut algoritma (data-algo pada dashboard, sidebar, atau media pembelajaran)
     const algoBtn = e.target.closest('[data-algo]');
     if (algoBtn) {
       e.preventDefault();
@@ -231,72 +251,32 @@ function setupEventDelegation() {
 }
 
 /**
- * Memuat contoh data dari Media Pembelajaran atau Latihan Soal langsung ke Simulator
- * Menggunakan engine algoritma yang sudah ada tanpa duplikasi logika.
- * @param {{ algorithm: string, processes: Array, timeQuantum?: number, autoRun?: boolean }} preset
- */
-function loadExampleIntoSimulator(preset) {
-  if (!preset || !Array.isArray(preset.processes)) return;
-
-  AppState.processes = JSON.parse(JSON.stringify(preset.processes));
-  if (preset.timeQuantum !== undefined && preset.timeQuantum !== null) {
-    AppState.timeQuantum = Number(preset.timeQuantum) || 2;
-  }
-  AppState.simulationResult = null;
-
-  const targetAlgo = preset.algorithm || 'fcfs';
-  selectAlgorithm(targetAlgo);
-  switchView('simulation');
-
-  // Jalankan simulasi otomatis menggunakan engine algoritma yang sudah ada agar hasil langsung terlihat
-  // sementara form input tetap dapat diedit oleh pengguna
-  const inputContainer = document.getElementById('process-input-container');
-  if (preset.autoRun !== false && inputContainer && window.ProcessTableComponent) {
-    window.ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
-  }
-}
-
-/**
  * Inisialisasi Aplikasi
  */
-function initApp() {
+export function initApp() {
   setupEventDelegation();
-  // Render awal form input data proses
-  if (window.ProcessTableComponent) {
-    window.ProcessTableComponent.render('process-input-container', AppState);
-  }
-  // Render awal panel visualisasi di sebelah kanan
-  if (window.GanttChartComponent) {
-    window.GanttChartComponent.renderPlaceholder('gantt-chart-container');
-  }
-  if (window.ResultTableComponent) {
-    window.ResultTableComponent.renderPlaceholder('results-table-container');
-  }
-  if (window.StepExplanationComponent) {
-    window.StepExplanationComponent.renderPlaceholder('step-explanation-container');
-  }
-  initIcons();
-  console.log('CPU Scheduling Simulator initialized successfully (SPA, Process Input & FCFS Ready)');
+  ProcessTableComponent.render('process-input-container', AppState);
+  GanttChartComponent.renderPlaceholder('gantt-chart-container');
+  ResultTableComponent.renderPlaceholder('results-table-container');
+  StepExplanationComponent.renderPlaceholder('step-explanation-container');
+  refreshIcons();
 }
 
 // Eksekusi inisialisasi yang aman untuk semua kondisi pemuatan DOM
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initApp);
 } else {
-  // DOM telah siap saat skrip dieksekusi
   initApp();
 }
 
-// Mengekspos fungsi dan state ke window agar mudah diakses/diuji
-window.CPUSimulator = {
-  AppState,
-  switchView,
-  selectAlgorithm,
-  loadExampleIntoSimulator,
-  openMobileSidebar,
-  closeMobileSidebar
-};
-window.switchView = switchView;
-window.selectAlgorithm = selectAlgorithm;
-window.loadExampleIntoSimulator = loadExampleIntoSimulator;
-window.AppState = AppState;
+// Ekspos API diagnostik opsional pada window untuk kemudahan debugging di DevTools
+if (typeof window !== 'undefined') {
+  window.CPUSimulator = {
+    AppState,
+    switchView,
+    selectAlgorithm,
+    loadExampleIntoSimulator,
+    openMobileSidebar,
+    closeMobileSidebar
+  };
+}

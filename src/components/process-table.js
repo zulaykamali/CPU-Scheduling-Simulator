@@ -4,7 +4,18 @@
  * input kondisional (Priority & Time Quantum), serta sinkronisasi state.
  */
 
-const ProcessTableComponent = {
+import { InputValidation } from '../utils/validation.js';
+import { refreshIcons } from '../utils/helpers.js';
+import { runFCFS } from '../algorithms/fcfs.js';
+import { runSJF } from '../algorithms/sjf.js';
+import { runPriority } from '../algorithms/priority.js';
+import { runRoundRobin } from '../algorithms/round-robin.js';
+import { runHRN } from '../algorithms/hrn.js';
+import { GanttChartComponent } from './gantt-chart.js';
+import { ResultTableComponent } from './result-table.js';
+import { StepExplanationComponent } from './step-explanation.js';
+
+export const ProcessTableComponent = {
   // Preset data contoh sesuai PRD dan instruksi pengguna
   sampleData: [
     { pid: 'P1', arrivalTime: 0, burstTime: 5, priority: 2 },
@@ -133,9 +144,7 @@ const ProcessTableComponent = {
     this.attachEventListeners(el, state);
 
     // Refresh ikon Lucide
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   },
 
   /**
@@ -310,15 +319,9 @@ const ProcessTableComponent = {
         state.simulationResult = null;
 
         // Reset dan bersihkan hasil visualisasi lama
-        if (window.GanttChartComponent) {
-          window.GanttChartComponent.renderPlaceholder('gantt-chart-container');
-        }
-        if (window.ResultTableComponent) {
-          window.ResultTableComponent.renderPlaceholder('results-table-container');
-        }
-        if (window.StepExplanationComponent) {
-          window.StepExplanationComponent.renderPlaceholder('step-explanation-container');
-        }
+        GanttChartComponent.renderPlaceholder('gantt-chart-container');
+        ResultTableComponent.renderPlaceholder('results-table-container');
+        StepExplanationComponent.renderPlaceholder('step-explanation-container');
 
         self.render(container, state);
         self.showAlert(container, 'info', ['Data proses dan hasil perhitungan lama telah direset.']);
@@ -335,16 +338,21 @@ const ProcessTableComponent = {
   },
 
   /**
+   * Merender hasil simulasi ke panel Gantt Chart, Tabel Hasil, dan Penjelasan Langkah
+   */
+  renderSimulationOutput(container, state, result, alertMessages) {
+    state.simulationResult = result;
+    GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
+    ResultTableComponent.render('results-table-container', result);
+    StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
+    this.showAlert(container, 'success', alertMessages);
+  },
+
+  /**
    * Menangani aksi klik tombol Hitung Simulasi
    */
   handleRunSimulation(container, state) {
-    const validator = window.InputValidation;
-    if (!validator) {
-      console.error('Modul InputValidation tidak ditemukan');
-      return;
-    }
-
-    const validation = validator.validateProcesses(
+    const validation = InputValidation.validateProcesses(
       state.processes,
       state.selectedAlgorithm,
       state.timeQuantum
@@ -355,157 +363,72 @@ const ProcessTableComponent = {
       return;
     }
 
-    // Eksekusi FCFS jika FCFS dipilih
-    if (state.selectedAlgorithm === 'fcfs') {
-      if (typeof window.runFCFS === 'function') {
-        const result = window.runFCFS(state.processes);
-        state.simulationResult = result;
-
-        // Render Gantt Chart proporsional
-        if (window.GanttChartComponent) {
-          window.GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
-        }
-
-        // Render Tabel Hasil & Metrik Rata-rata
-        if (window.ResultTableComponent) {
-          window.ResultTableComponent.render('results-table-container', result);
-        }
-
-        // Render Log Penjelasan Langkah-langkah
-        if (window.StepExplanationComponent) {
-          window.StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
-        }
-
-        this.showAlert(container, 'success', [
-          `Simulasi FCFS (FIFO) berhasil dihitung (${result.processResults.length} proses).`,
-          `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-          `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
-        ]);
-        return;
+    const algorithmHandlers = {
+      'fcfs': () => {
+        const result = runFCFS(state.processes);
+        return {
+          result,
+          messages: [
+            `Simulasi FCFS (FIFO) berhasil dihitung (${result.processResults.length} proses).`,
+            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
+            `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
+          ]
+        };
+      },
+      'sjf': () => {
+        const result = runSJF(state.processes);
+        return {
+          result,
+          messages: [
+            `Simulasi SJF Non-Preemptive berhasil dihitung (${result.processResults.length} proses).`,
+            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
+            `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
+          ]
+        };
+      },
+      'priority': () => {
+        const result = runPriority(state.processes);
+        return {
+          result,
+          messages: [
+            `Simulasi Priority Scheduling Non-Preemptive berhasil dihitung (${result.processResults.length} proses).`,
+            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
+            `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
+          ]
+        };
+      },
+      'round-robin': () => {
+        const result = runRoundRobin(state.processes, state.timeQuantum);
+        return {
+          result,
+          messages: [
+            `Simulasi Round Robin (Time Quantum = ${result.timeQuantum}) berhasil dihitung (${result.processResults.length} proses).`,
+            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
+            `Setiap potongan time slice telah divisualisasikan secara terpisah pada Gantt Chart.`
+          ]
+        };
+      },
+      'hrn': () => {
+        const result = runHRN(state.processes);
+        return {
+          result,
+          messages: [
+            `Simulasi HRN (Highest Response Ratio Next) berhasil dihitung (${result.processResults.length} proses).`,
+            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
+            `Rincian Response Ratio setiap proses pada setiap momen keputusan ditampilkan pada log langkah.`
+          ]
+        };
       }
+    };
+
+    const handler = algorithmHandlers[state.selectedAlgorithm];
+    if (handler) {
+      const { result, messages } = handler();
+      this.renderSimulationOutput(container, state, result, messages);
+      return;
     }
 
-    // Eksekusi SJF jika SJF Non-Preemptive dipilih
-    if (state.selectedAlgorithm === 'sjf') {
-      if (typeof window.runSJF === 'function') {
-        const result = window.runSJF(state.processes);
-        state.simulationResult = result;
-
-        // Render Gantt Chart proporsional
-        if (window.GanttChartComponent) {
-          window.GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
-        }
-
-        // Render Tabel Hasil & Metrik Rata-rata
-        if (window.ResultTableComponent) {
-          window.ResultTableComponent.render('results-table-container', result);
-        }
-
-        // Render Log Penjelasan Langkah-langkah
-        if (window.StepExplanationComponent) {
-          window.StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
-        }
-
-        this.showAlert(container, 'success', [
-          `Simulasi SJF Non-Preemptive berhasil dihitung (${result.processResults.length} proses).`,
-          `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-          `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
-        ]);
-        return;
-      }
-    }
-
-    // Eksekusi Priority jika Priority Scheduling Non-Preemptive dipilih
-    if (state.selectedAlgorithm === 'priority') {
-      if (typeof window.runPriority === 'function') {
-        const result = window.runPriority(state.processes);
-        state.simulationResult = result;
-
-        // Render Gantt Chart proporsional
-        if (window.GanttChartComponent) {
-          window.GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
-        }
-
-        // Render Tabel Hasil & Metrik Rata-rata
-        if (window.ResultTableComponent) {
-          window.ResultTableComponent.render('results-table-container', result);
-        }
-
-        // Render Log Penjelasan Langkah-langkah
-        if (window.StepExplanationComponent) {
-          window.StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
-        }
-
-        this.showAlert(container, 'success', [
-          `Simulasi Priority Scheduling Non-Preemptive berhasil dihitung (${result.processResults.length} proses).`,
-          `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-          `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
-        ]);
-        return;
-      }
-    }
-
-    // Eksekusi Round Robin jika Round Robin dipilih
-    if (state.selectedAlgorithm === 'round-robin') {
-      if (typeof window.runRoundRobin === 'function') {
-        const result = window.runRoundRobin(state.processes, state.timeQuantum);
-        state.simulationResult = result;
-
-        // Render Gantt Chart proporsional
-        if (window.GanttChartComponent) {
-          window.GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
-        }
-
-        // Render Tabel Hasil & Metrik Rata-rata
-        if (window.ResultTableComponent) {
-          window.ResultTableComponent.render('results-table-container', result);
-        }
-
-        // Render Log Penjelasan Langkah-langkah
-        if (window.StepExplanationComponent) {
-          window.StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
-        }
-
-        this.showAlert(container, 'success', [
-          `Simulasi Round Robin (Time Quantum = ${result.timeQuantum}) berhasil dihitung (${result.processResults.length} proses).`,
-          `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-          `Setiap potongan time slice telah divisualisasikan secara terpisah pada Gantt Chart.`
-        ]);
-        return;
-      }
-    }
-
-    // Eksekusi HRN jika HRN (Highest Response Ratio Next) dipilih
-    if (state.selectedAlgorithm === 'hrn') {
-      if (typeof window.runHRN === 'function') {
-        const result = window.runHRN(state.processes);
-        state.simulationResult = result;
-
-        // Render Gantt Chart proporsional
-        if (window.GanttChartComponent) {
-          window.GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
-        }
-
-        // Render Tabel Hasil & Metrik Rata-rata
-        if (window.ResultTableComponent) {
-          window.ResultTableComponent.render('results-table-container', result);
-        }
-
-        // Render Log Penjelasan Langkah-langkah
-        if (window.StepExplanationComponent) {
-          window.StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
-        }
-
-        this.showAlert(container, 'success', [
-          `Simulasi HRN (Highest Response Ratio Next) berhasil dihitung (${result.processResults.length} proses).`,
-          `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-          `Rincian Response Ratio setiap proses pada setiap momen keputusan ditampilkan pada log langkah.`
-        ]);
-        return;
-      }
-    }
-
-    // Algoritma lainnya yang belum diimplementasikan
+    // Fallback bila algoritma tidak dikenal
     const pCount = state.processes.length;
     const algoName = state.selectedAlgorithm.toUpperCase();
     this.showAlert(container, 'info', [
@@ -558,9 +481,7 @@ const ProcessTableComponent = {
       </div>
     `;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    refreshIcons();
   },
 
   /**
@@ -572,10 +493,4 @@ const ProcessTableComponent = {
   }
 };
 
-// Ekspor untuk environment Node.js dan browser
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = ProcessTableComponent;
-}
-if (typeof window !== 'undefined') {
-  window.ProcessTableComponent = ProcessTableComponent;
-}
+export default ProcessTableComponent;
