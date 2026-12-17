@@ -9,6 +9,7 @@ import { refreshIcons } from '../utils/helpers.js';
 import { getAlgorithmMeta, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { SCENARIO_PRESETS, generateRandomProcesses } from '../data/scenario-presets.js';
 import { CSVUtils } from '../utils/csv.js';
+import { WorkspaceStorage } from '../utils/workspace-storage.js';
 import { GanttChartComponent } from './gantt-chart.js';
 import { TimelinePlayerComponent } from './timeline-player.js';
 import { ResultTableComponent } from './result-table.js';
@@ -52,9 +53,15 @@ export const ProcessTableComponent = {
             <p class="text-[11px] text-slate-400">Mode: <span class="text-blue-400 font-semibold">${currentAlgoName}</span></p>
           </div>
         </div>
-        <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700 font-mono">
-          ${processes.length} Proses
-        </span>
+        <div class="flex items-center space-x-1.5">
+          <button id="btn-share-sim" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Salin tautan simulasi untuk dibagikan">
+            <i data-lucide="share-2" class="w-3 h-3"></i>
+            <span>Bagikan</span>
+          </button>
+          <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700 font-mono">
+            ${processes.length} Proses
+          </span>
+        </div>
       </div>
 
       <!-- Field Kondisional: Time Quantum (Hanya untuk Round Robin) -->
@@ -273,6 +280,7 @@ export const ProcessTableComponent = {
     const self = this;
 
     const markStale = () => {
+      WorkspaceStorage.saveWorkspace(state);
       if (state.simulationResult) {
         state.isResultStale = true;
         const staleBox = container.querySelector('#process-stale-notice');
@@ -509,8 +517,29 @@ export const ProcessTableComponent = {
         }
         state.processes = res.processes;
         if (state.simulationResult) state.isResultStale = true;
+        WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
         self.showAlert(container, 'success', [`Berhasil mengimpor ${res.processes.length} proses dari CSV.`]);
+      });
+    }
+
+    // 11. Tombol Bagikan Tautan Simulasi (#sim=...)
+    const btnShare = container.querySelector('#btn-share-sim');
+    if (btnShare) {
+      btnShare.addEventListener('click', async () => {
+        const hash = WorkspaceStorage.encodeShareHash(state);
+        const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+        window.history.replaceState(null, '', hash);
+        try {
+          if (navigator?.clipboard?.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+            self.showAlert(container, 'success', ['Tautan skenario simulasi berhasil disalin ke clipboard!']);
+          } else {
+            self.showAlert(container, 'info', [`Tautan skenario: ${shareUrl}`]);
+          }
+        } catch {
+          self.showAlert(container, 'info', [`Tautan skenario: ${shareUrl}`]);
+        }
       });
     }
   },
@@ -521,6 +550,7 @@ export const ProcessTableComponent = {
   renderSimulationOutput(container, state, result, alertMessages) {
     state.simulationResult = result;
     state.isResultStale = false;
+    WorkspaceStorage.saveWorkspace(state);
     const staleBox = container.querySelector('#process-stale-notice');
     if (staleBox) staleBox.classList.add('hidden');
     TimelinePlayerComponent.render('gantt-chart-container', state.processes, result, {

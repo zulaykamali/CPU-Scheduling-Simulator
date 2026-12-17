@@ -5,6 +5,7 @@
  */
 
 import { refreshIcons } from './utils/helpers.js';
+import { WorkspaceStorage } from './utils/workspace-storage.js';
 import { ProcessTableComponent } from './components/process-table.js';
 import { GanttChartComponent } from './components/gantt-chart.js';
 import { TimelinePlayerComponent } from './components/timeline-player.js';
@@ -123,6 +124,7 @@ export function switchView(viewId) {
 export function selectAlgorithm(algoKey) {
   if (!algoKey) return;
   AppState.selectedAlgorithm = algoKey;
+  WorkspaceStorage.saveWorkspace(AppState);
 
   // Perbarui tab selector algoritma
   const algoTabs = document.querySelectorAll('.algo-tab');
@@ -272,10 +274,30 @@ function setupEventDelegation() {
  */
 export function initApp() {
   setupEventDelegation();
+
+  const shared = typeof window !== 'undefined' ? WorkspaceStorage.decodeShareHash(window.location.hash) : null;
+  const saved = shared || WorkspaceStorage.loadWorkspace();
+  if (saved) {
+    AppState.selectedAlgorithm = saved.selectedAlgorithm;
+    AppState.timeQuantum = saved.timeQuantum;
+    AppState.priorityOrder = saved.priorityOrder;
+    AppState.processes = saved.processes;
+  }
+
+  selectAlgorithm(AppState.selectedAlgorithm);
   ProcessTableComponent.render('process-input-container', AppState);
   GanttChartComponent.renderPlaceholder('gantt-chart-container');
   ResultTableComponent.renderPlaceholder('results-table-container');
   StepExplanationComponent.renderPlaceholder('step-explanation-container');
+
+  if (shared) {
+    switchView('simulation');
+    const inputContainer = document.getElementById('process-input-container');
+    if (inputContainer) {
+      ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
+    }
+  }
+
   refreshIcons();
 }
 

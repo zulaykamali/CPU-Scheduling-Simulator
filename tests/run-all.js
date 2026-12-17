@@ -15,6 +15,7 @@ import { InputValidation } from '../src/utils/validation.js';
 import { MetricCalculations } from '../src/utils/calculations.js';
 import { CSVUtils } from '../src/utils/csv.js';
 import { VisualExport } from '../src/utils/export-visual.js';
+import { WorkspaceStorage } from '../src/utils/workspace-storage.js';
 import { buildTimelineSnapshots } from '../src/utils/timeline-snapshots.js';
 import { LearningProgress } from '../src/utils/learning-progress.js';
 import { LearningMaterials } from '../src/data/learning-materials.js';
@@ -336,6 +337,41 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   // Quantum kecil (q=1) selalu punya context switch >= quantum besar
   assert(qRows[0].contextSwitches >= qRows[qRows.length - 1].contextSwitches);
   console.log('✔ Test 15: Quantum Sensitivity Analyzer LULUS 100%');
+}
+
+// 16. Workspace Persistence & Shareable URL (#sim=...)
+{
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v))
+  };
+
+  const sampleState = {
+    selectedAlgorithm: 'priority-preemptive',
+    timeQuantum: 3,
+    priorityOrder: 'desc',
+    processes: [
+      { pid: 'P1', arrivalTime: 0, burstTime: 6, priority: 2 },
+      { pid: 'P2', arrivalTime: 1, burstTime: 4, priority: 5 }
+    ]
+  };
+  assert.strictEqual(WorkspaceStorage.saveWorkspace(sampleState), true);
+  const loaded = WorkspaceStorage.loadWorkspace();
+  assert.strictEqual(loaded.selectedAlgorithm, 'priority-preemptive');
+  assert.strictEqual(loaded.priorityOrder, 'desc');
+  assert.strictEqual(loaded.processes.length, 2);
+
+  const hash = WorkspaceStorage.encodeShareHash(sampleState);
+  assert(hash.startsWith('#sim='));
+  const decoded = WorkspaceStorage.decodeShareHash(hash);
+  assert.strictEqual(decoded.selectedAlgorithm, 'priority-preemptive');
+  assert.strictEqual(decoded.timeQuantum, 3);
+  assert.strictEqual(decoded.priorityOrder, 'desc');
+  assert.strictEqual(decoded.processes[1].priority, 5);
+  assert.strictEqual(WorkspaceStorage.decodeShareHash('#invalid'), null);
+  delete globalThis.localStorage;
+  console.log('✔ Test 16: Workspace Persistence & Shareable URL LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');
