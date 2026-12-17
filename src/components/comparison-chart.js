@@ -7,6 +7,7 @@
 import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { InputValidation } from '../utils/validation.js';
 import { VisualExport } from '../utils/export-visual.js';
+import { GanttChartComponent } from './gantt-chart.js';
 import { refreshIcons } from '../utils/helpers.js';
 
 export const ComparisonChartComponent = {
@@ -319,6 +320,47 @@ export const ComparisonChartComponent = {
               }).join('')}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Perbandingan Visual Gantt Chart 7 Algoritma -->
+      <div class="dashboard-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+              <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+              <span>Perbandingan Visual Gantt Chart (${benchmarkResults.length} Algoritma)</span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Bandingkan pola eksekusi, preemption, dan celah IDLE antaralgoritma secara langsung</p>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">Klik algoritma untuk membuka di Simulator</span>
+        </div>
+
+        <div class="space-y-4">
+          ${benchmarkResults.map(b => {
+            const csCount = b.result.systemMetrics?.contextSwitches ?? 0;
+            return `
+              <div class="p-3.5 rounded-xl bg-slate-900/55 border border-slate-800 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center space-x-2">
+                    <button data-algo="${b.key}" class="text-xs font-bold text-white hover:text-blue-400 transition-colors flex items-center space-x-1.5">
+                      <span>${b.name}</span>
+                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                    </button>
+                    <span class="badge-pill ${b.type === 'Preemptive' ? 'bg-blue-950 text-blue-400 border border-blue-800/40' : 'bg-slate-800 text-slate-400 border border-slate-700/60'} text-[10px]">
+                      ${b.type}
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono tabular-nums">
+                    <span class="px-2 py-0.5 rounded bg-amber-950/40 border border-amber-800/40 text-amber-300">AWT: ${b.result.averageWaitingTime}u</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-800/40 text-emerald-300">ATAT: ${b.result.averageTurnaroundTime}u</span>
+                    <span class="px-2 py-0.5 rounded bg-cyan-950/40 border border-cyan-800/40 text-cyan-300">CS: ${csCount}x</span>
+                  </div>
+                </div>
+                ${GanttChartComponent.renderTimelineTrack(b.result.ganttChart, b.result.totalExecutionTime)}
+              </div>
+            `;
+          }).join('')}
         </div>
       </div>
 
