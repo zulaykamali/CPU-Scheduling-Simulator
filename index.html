@@ -115,14 +115,26 @@
           </li>
           <li>
             <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="sjf">
-              <span>Shortest Job First</span>
+              <span>SJF (Non-Preemptive)</span>
               <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Non-P</span>
             </button>
           </li>
           <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="srtf">
+              <span>SJF Preemptive (SRTF)</span>
+              <span class="text-[10px] bg-blue-950 text-blue-400 px-1.5 py-0.5 rounded border border-blue-800/50">Preemptive</span>
+            </button>
+          </li>
+          <li>
             <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="priority">
-              <span>Priority Scheduling</span>
+              <span>Priority (Non-Preemptive)</span>
               <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Non-P</span>
+            </button>
+          </li>
+          <li>
+            <button class="quick-algo-btn w-full text-left px-3 py-2 rounded-md hover:bg-slate-800/80 hover:text-blue-400 flex items-center justify-between" data-algo="priority-preemptive">
+              <span>Priority (Preemptive)</span>
+              <span class="text-[10px] bg-blue-950 text-blue-400 px-1.5 py-0.5 rounded border border-blue-800/50">Preemptive</span>
             </button>
           </li>
           <li>
@@ -193,7 +205,7 @@
             CPU Scheduling <span class="gradient-text">Simulator</span>
           </h1>
           <p class="text-sm md:text-base text-slate-300 leading-relaxed">
-            Eksplorasi dan pahami mekanisme alokasi prosesor komputer secara interaktif. Dilengkapi simulasi 5 algoritma penjadwalan, visualisasi Gantt Chart proporsional, serta perhitungan otomatis Completion Time, Turnaround Time, Waiting Time, dan Response Time.
+            Eksplorasi dan pahami mekanisme alokasi prosesor komputer secara interaktif. Dilengkapi simulasi 7 algoritma penjadwalan (Non-Preemptive &amp; Preemptive), pemutar simulasi langkah demi langkah, visualisasi Gantt Chart proporsional, serta kalkulasi metrik lengkap.
           </p>
           <div class="pt-3 flex flex-wrap items-center gap-3">
             <button id="hero-start-btn" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm flex items-center space-x-2 shadow-lg shadow-blue-600/30 transition-all">
@@ -279,10 +291,10 @@
         </div>
       </section>
 
-      <!-- 5 Algorithm Showcase Cards (FT-01 Core) -->
+      <!-- 7 Algorithm Showcase Cards -->
       <section class="space-y-4">
         <div>
-          <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">5 Algoritma CPU Scheduling</h2>
+          <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">7 Algoritma CPU Scheduling</h2>
           <p class="text-xs text-slate-400">Pilih algoritma untuk melihat ringkasan mekanisme dan langsung menjalankan simulasi</p>
         </div>
 
@@ -415,6 +427,56 @@
             </button>
           </div>
 
+          <!-- Card 6: SRTF -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-blue-950 text-blue-400 border border-blue-800">Preemptive</span>
+                <span class="font-mono text-xs text-cyan-400 font-semibold">Algoritma 06</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-cyan-400 transition-colors">SJF Preemptive (SRTF)</h3>
+                <p class="text-xs text-slate-400 font-medium">Shortest Remaining Time First</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Versi preemptive dari SJF. Setiap proses baru tiba, CPU membandingkan sisa waktu burst dan langsung menyela proses berjalan bila pendatang lebih singkat.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">AWT Paling Optimal</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800/40">Potensi Starvation</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-cyan-600/10 hover:bg-cyan-600 text-cyan-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-cyan-500/30" data-algo="srtf">
+              <span>Buka Simulasi SRTF</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Card 7: Priority Preemptive -->
+          <div class="dashboard-card p-6 flex flex-col justify-between space-y-4 relative group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="badge-pill bg-blue-950 text-blue-400 border border-blue-800">Preemptive</span>
+                <span class="font-mono text-xs text-rose-400 font-semibold">Algoritma 07</span>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-white group-hover:text-rose-400 transition-colors">Priority Preemptive</h3>
+                <p class="text-xs text-slate-400 font-medium">Preemptive Priority Scheduling</p>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Proses berprioritas lebih tinggi yang baru tiba akan langsung menyela proses berprioritas lebih rendah yang sedang dieksekusi CPU.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Respons Tugas Kritis</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800/40">Risiko Starvation</span>
+              </div>
+            </div>
+            <button class="quick-algo-btn w-full mt-4 py-2 px-3 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg text-xs font-semibold transition-all flex items-center justify-center space-x-1.5 border border-rose-500/30" data-algo="priority-preemptive">
+              <span>Buka Simulasi Priority (P)</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
         </div>
       </section>
 
@@ -465,10 +527,12 @@
         </div>
         
         <!-- Algorithm Selector Tabs -->
-        <div id="sim-algo-selector" class="flex flex-wrap items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+        <div id="sim-algo-selector" class="flex flex-wrap items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
           <button data-algo-tab="fcfs" class="algo-tab active px-3 py-1.5 rounded-lg font-medium text-white bg-blue-600 transition-all">FCFS</button>
-          <button data-algo-tab="sjf" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">SJF</button>
-          <button data-algo-tab="priority" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Priority</button>
+          <button data-algo-tab="sjf" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">SJF (NP)</button>
+          <button data-algo-tab="srtf" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">SRTF (P)</button>
+          <button data-algo-tab="priority" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Priority (NP)</button>
+          <button data-algo-tab="priority-preemptive" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Priority (P)</button>
           <button data-algo-tab="round-robin" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Round Robin</button>
           <button data-algo-tab="hrn" class="algo-tab px-3 py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">HRN</button>
         </div>

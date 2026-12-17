@@ -4,11 +4,8 @@
  * merender tabel komparasi metrik, ringkasan algoritma terbaik, dan visualisasi grafik performa (Chart.js / CSS Bar).
  */
 
-import { runFCFS } from '../algorithms/fcfs.js';
-import { runSJF } from '../algorithms/sjf.js';
-import { runPriority } from '../algorithms/priority.js';
-import { runRoundRobin } from '../algorithms/round-robin.js';
-import { runHRN } from '../algorithms/hrn.js';
+import { ALGORITHMS_META } from '../data/algorithms-meta.js';
+import { InputValidation } from '../utils/validation.js';
 import { refreshIcons } from '../utils/helpers.js';
 
 export const ComparisonChartComponent = {
@@ -23,24 +20,19 @@ export const ComparisonChartComponent = {
   ],
 
   /**
-   * Menjalankan seluruh 5 algoritma CPU Scheduling pada kumpulan proses yang sama
+   * Menjalankan seluruh 7 algoritma CPU Scheduling pada kumpulan proses yang sama
    * @param {Array} processes - Dataset proses
    * @param {number} timeQuantum - Nilai Time Quantum
    */
   runAllBenchmarks(processes, timeQuantum = 2) {
-    const fcfs = runFCFS(processes);
-    const sjf = runSJF(processes);
-    const prio = runPriority(processes);
-    const rr = runRoundRobin(processes, timeQuantum);
-    const hrn = runHRN(processes);
-
-    return [
-      { key: 'fcfs', name: 'FCFS (FIFO)', type: 'Non-Preemptive', special: 'Urutan Kedatangan', result: fcfs },
-      { key: 'sjf', name: 'SJF Non-Preemptive', type: 'Non-Preemptive', special: 'Burst Time Terkecil', result: sjf },
-      { key: 'priority', name: 'Priority Scheduling', type: 'Non-Preemptive', special: 'Angka Prioritas', result: prio },
-      { key: 'round-robin', name: `Round Robin (q=${timeQuantum})`, type: 'Preemptive', special: `Time Quantum = ${timeQuantum}`, result: rr },
-      { key: 'hrn', name: 'HRN', type: 'Non-Preemptive', special: 'Highest Response Ratio', result: hrn }
-    ];
+    return ALGORITHMS_META.map(meta => ({
+      key: meta.key,
+      name: meta.requiresQuantum ? `Round Robin (q=${timeQuantum})` : meta.name,
+      shortName: meta.shortName,
+      type: meta.type,
+      special: meta.requiresQuantum ? `Time Quantum = ${timeQuantum}` : meta.special,
+      result: meta.run(processes, timeQuantum)
+    }));
   },
 
   /**
@@ -59,7 +51,47 @@ export const ComparisonChartComponent = {
       processes = this.defaultBenchmarkData;
       state.processes = JSON.parse(JSON.stringify(this.defaultBenchmarkData));
     }
-    const tq = Math.max(1, parseInt(state.timeQuantum, 10) || 2);
+    const rawTQ = state.timeQuantum ?? 2;
+    const validation = InputValidation.validateProcesses(processes, 'priority', rawTQ);
+    const tqNum = Number(rawTQ);
+    if (!Number.isInteger(tqNum) || tqNum <= 0) {
+      validation.isValid = false;
+      validation.errors.push('Time Quantum Round Robin harus berupa bilangan bulat positif (> 0).');
+    }
+
+    if (!validation.isValid) {
+      Object.values(this.chartInstances).forEach(chart => {
+        if (chart && typeof chart.destroy === 'function') chart.destroy();
+      });
+      this.chartInstances = {};
+
+      el.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-white">Algorithm Comparison</h2>
+            <p class="text-xs text-slate-400">Validasi dataset diperlukan sebelum menjalankan benchmark</p>
+          </div>
+          <button id="btn-compare-edit-data" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+            <span>Perbaiki Data Proses</span>
+          </button>
+        </div>
+        <div class="p-5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-200 space-y-2 text-xs">
+          <div class="flex items-center space-x-2 font-bold text-red-300">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>Dataset Proses Tidak Valid untuk Benchmark</span>
+          </div>
+          <ul class="list-disc list-inside space-y-1 text-red-200/90">
+            ${validation.errors.map(err => `<li>${err}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+      this.attachEventListeners(el, state, callbacks);
+      refreshIcons();
+      return;
+    }
+
+    const tq = Math.max(1, parseInt(rawTQ, 10) || 2);
 
     // Jalankan seluruh 5 algoritma
     const benchmarkResults = this.runAllBenchmarks(processes, tq);
@@ -81,10 +113,10 @@ export const ComparisonChartComponent = {
             <span class="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[11px] font-semibold uppercase">
               Benchmarking Engine
             </span>
-            <span class="text-xs text-slate-400">• 5 Algoritma Unik</span>
+            <span class="text-xs text-slate-400">• ${benchmarkResults.length} Algoritma Unik</span>
           </div>
           <h2 class="text-xl md:text-2xl font-bold text-white mt-1">Algorithm Comparison</h2>
-          <p class="text-xs text-slate-400">Evaluasi performa FCFS, SJF, Priority, Round Robin, dan HRN pada dataset proses yang identik</p>
+          <p class="text-xs text-slate-400">Evaluasi performa FCFS, SJF (NP), SRTF (P), Priority (NP &amp; P), Round Robin, dan HRN pada dataset proses yang identik</p>
         </div>
 
         <!-- Tombol Aksi Cepat -->
@@ -191,7 +223,7 @@ export const ComparisonChartComponent = {
         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
           <h3 class="text-sm font-bold text-white flex items-center space-x-2">
             <i data-lucide="table" class="w-4 h-4 text-blue-400"></i>
-            <span>Tabel Perbandingan 5 Algoritma</span>
+            <span>Tabel Perbandingan ${benchmarkResults.length} Algoritma</span>
           </h3>
           <span class="text-[10px] text-slate-400 font-mono">Dataset Identik</span>
         </div>
@@ -203,9 +235,10 @@ export const ComparisonChartComponent = {
                 <th class="py-3 px-4">Algoritma</th>
                 <th class="py-3 px-3">Tipe Eksekusi</th>
                 <th class="py-3 px-3">Prinsip Penjadwalan</th>
-                <th class="py-3 px-3 text-amber-400 text-center">Avg Waiting Time (AWT)</th>
-                <th class="py-3 px-3 text-emerald-400 text-center">Avg Turnaround Time (ATAT)</th>
-                <th class="py-3 px-3 text-blue-400 text-center">Avg Response Time (ART)</th>
+                <th class="py-3 px-3 text-amber-400 text-center">Avg WT</th>
+                <th class="py-3 px-3 text-emerald-400 text-center">Avg TAT</th>
+                <th class="py-3 px-3 text-blue-400 text-center">Avg RT</th>
+                <th class="py-3 px-3 text-cyan-400 text-center">Context Switch</th>
                 <th class="py-3 px-3 text-slate-300 text-center">Total Durasi</th>
               </tr>
             </thead>
@@ -214,6 +247,7 @@ export const ComparisonChartComponent = {
                 const isBestWT = b.result.averageWaitingTime === minWT;
                 const isBestTAT = b.result.averageTurnaroundTime === minTAT;
                 const isBestRT = b.result.averageResponseTime === minRT;
+                const csCount = b.result.systemMetrics?.contextSwitches ?? 0;
 
                 return `
                   <tr class="hover:bg-slate-800/40 transition-colors">
@@ -238,6 +272,7 @@ export const ComparisonChartComponent = {
                       <span>${b.result.averageResponseTime}</span>
                       ${isBestRT ? '<span class="text-[9px] ml-1 bg-blue-500/20 text-blue-300 px-1 py-0.5 rounded font-sans">Terbaik</span>' : ''}
                     </td>
+                    <td class="py-3 px-3 font-mono text-center text-cyan-300">${csCount}x</td>
                     <td class="py-3 px-3 font-mono text-center text-slate-400">${b.result.totalExecutionTime}u</td>
                   </tr>
                 `;
@@ -407,13 +442,14 @@ export const ComparisonChartComponent = {
       });
     }
 
+    const shortLabels = benchmarkResults.map(b => b.shortName || b.name);
     // 2. Chart Spesifik AWT
     const awtCanvas = document.getElementById('chart-awt');
     if (awtCanvas) {
       this.chartInstances.awt = new Chart(awtCanvas, {
         type: 'bar',
         data: {
-          labels: ['FCFS', 'SJF', 'Priority', 'RR', 'HRN'],
+          labels: shortLabels,
           datasets: [{
             label: 'AWT',
             data: awtData,
@@ -434,7 +470,7 @@ export const ComparisonChartComponent = {
       this.chartInstances.atat = new Chart(atatCanvas, {
         type: 'bar',
         data: {
-          labels: ['FCFS', 'SJF', 'Priority', 'RR', 'HRN'],
+          labels: shortLabels,
           datasets: [{
             label: 'ATAT',
             data: atatData,
@@ -455,7 +491,7 @@ export const ComparisonChartComponent = {
       this.chartInstances.art = new Chart(artCanvas, {
         type: 'bar',
         data: {
-          labels: ['FCFS', 'SJF', 'Priority', 'RR', 'HRN'],
+          labels: shortLabels,
           datasets: [{
             label: 'ART',
             data: artData,

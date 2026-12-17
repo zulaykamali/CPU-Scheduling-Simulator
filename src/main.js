@@ -7,6 +7,7 @@
 import { refreshIcons } from './utils/helpers.js';
 import { ProcessTableComponent } from './components/process-table.js';
 import { GanttChartComponent } from './components/gantt-chart.js';
+import { TimelinePlayerComponent } from './components/timeline-player.js';
 import { ResultTableComponent } from './components/result-table.js';
 import { StepExplanationComponent } from './components/step-explanation.js';
 import { ComparisonChartComponent } from './components/comparison-chart.js';
@@ -22,7 +23,8 @@ export const AppState = {
     { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 1 },
     { pid: 'P3', arrivalTime: 2, burstTime: 4, priority: 3 }
   ],
-  simulationResult: null
+  simulationResult: null,
+  isResultStale: false
 };
 
 /**
@@ -72,6 +74,16 @@ export function switchView(viewId) {
       learning: 'Media Pembelajaran'
     };
     breadcrumb.textContent = titles[viewId] || 'Dashboard';
+  }
+
+  // Hentikan pemutar animasi bila berpindah view agar tidak berjalan di latar belakang
+  if (viewId !== 'simulation') {
+    const simPlayer = TimelinePlayerComponent.instances.get('gantt-chart-container');
+    if (simPlayer) TimelinePlayerComponent.stopPlayback(simPlayer);
+  }
+  if (viewId !== 'learning') {
+    const learnPlayer = TimelinePlayerComponent.instances.get('learning-step-player');
+    if (learnPlayer) TimelinePlayerComponent.stopPlayback(learnPlayer);
   }
 
   // 4. Perbarui form input proses saat view simulation aktif
@@ -130,11 +142,15 @@ export function selectAlgorithm(algoKey) {
   // Sinkronkan panel hasil di sebelah kanan
   if (AppState.simulationResult && AppState.simulationResult.algorithm === algoKey) {
     const res = AppState.simulationResult;
-    GanttChartComponent.render('gantt-chart-container', res.ganttChart, res.totalExecutionTime);
+    TimelinePlayerComponent.render('gantt-chart-container', AppState.processes, res, {
+      initialStep: 'end',
+      title: 'Visualisasi Gantt Chart & Pemutar Simulasi'
+    });
     ResultTableComponent.render('results-table-container', res);
     StepExplanationComponent.render('step-explanation-container', res.steps, res.algorithmName);
   } else {
     // Kosongkan hasil lama jika algoritma yang dipilih berbeda
+    TimelinePlayerComponent.destroy('gantt-chart-container');
     GanttChartComponent.renderPlaceholder('gantt-chart-container');
     ResultTableComponent.renderPlaceholder('results-table-container');
     StepExplanationComponent.renderPlaceholder('step-explanation-container');

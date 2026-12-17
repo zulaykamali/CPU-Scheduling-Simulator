@@ -1,19 +1,75 @@
 /**
  * CPU Scheduling Simulator - Results Table Component
- * Tanggung jawab: Menampilkan tabel hasil perhitungan metrik setiap proses (AT, BT, CT, TAT, WT, RT)
- * serta kartu ringkasan statistik rata-rata (Average WT, Average TAT, Average RT).
+ * Menampilkan tabel hasil perhitungan metrik setiap proses (AT, BT, CT, TAT, WT, RT),
+ * ringkasan rata-rata & metrik sistem (CPU Utilization, Throughput, Context Switches),
+ * serta Interactive Formula Inspector (sorot sel sumber + substitusi angka aktual).
  */
 
 import { refreshIcons } from '../utils/helpers.js';
+import { CSVUtils } from '../utils/csv.js';
 
 export const ResultTableComponent = {
-  // Palet warna proses untuk tag identitas
   pidColors: ['#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#F97316', '#14B8A6'],
 
   /**
+   * Membangun deskripsi substitusi rumus untuk sel tertentu
+   */
+  getFormulaInfo(results, rowIndex, metricKey) {
+    const rows = results.processResults;
+    if (rowIndex === 'avg') {
+      const labels = {
+        waitingTime: { name: 'Average Waiting Time (AWT)', symbol: 'Avg WT', formula: 'Σ WT / N', color: 'text-amber-400', val: results.averageWaitingTime },
+        turnaroundTime: { name: 'Average Turnaround Time (ATAT)', symbol: 'Avg TAT', formula: 'Σ TAT / N', color: 'text-emerald-400', val: results.averageTurnaroundTime },
+        responseTime: { name: 'Average Response Time (ART)', symbol: 'Avg RT', formula: 'Σ RT / N', color: 'text-blue-400', val: results.averageResponseTime }
+      };
+      const meta = labels[metricKey];
+      if (!meta) return null;
+      const vals = rows.map(r => r[metricKey]);
+      return {
+        title: meta.name,
+        color: meta.color,
+        expression: `${meta.symbol} = ${meta.formula}`,
+        substitution: `(${vals.join(' + ')}) / ${rows.length} = ${meta.val}`,
+        sources: [],
+        highlightCol: metricKey
+      };
+    }
+
+    const row = rows[Number(rowIndex)];
+    if (!row) return null;
+
+    if (metricKey === 'turnaroundTime') {
+      return {
+        title: `Turnaround Time (${row.pid})`,
+        color: 'text-emerald-400',
+        expression: 'TAT = CT − AT',
+        substitution: `${row.completionTime} − ${row.arrivalTime} = ${row.turnaroundTime}`,
+        sources: ['completionTime', 'arrivalTime']
+      };
+    }
+    if (metricKey === 'waitingTime') {
+      return {
+        title: `Waiting Time (${row.pid})`,
+        color: 'text-amber-400',
+        expression: 'WT = TAT − BT',
+        substitution: `${row.turnaroundTime} − ${row.burstTime} = ${row.waitingTime}`,
+        sources: ['turnaroundTime', 'burstTime']
+      };
+    }
+    if (metricKey === 'responseTime') {
+      return {
+        title: `Response Time (${row.pid})`,
+        color: 'text-purple-400',
+        expression: 'RT = First Start − AT',
+        substitution: `${row.firstStartTime} − ${row.arrivalTime} = ${row.responseTime}`,
+        sources: ['arrivalTime']
+      };
+    }
+    return null;
+  },
+
+  /**
    * Render tabel hasil dan kartu ringkasan
-   * @param {string|HTMLElement} container - Target container
-   * @param {Object} results - Objek hasil simulasi
    */
   render(container, results = null) {
     const el = typeof container === 'string' ? document.getElementById(container) : container;
@@ -26,10 +82,11 @@ export const ResultTableComponent = {
 
     const rows = results.processResults;
     const hasPriority = rows.some(r => r.priority !== null && r.priority !== undefined);
+    const sys = results.systemMetrics || {};
 
     el.innerHTML = `
       <!-- Header Tabel Hasil -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
         <div class="flex items-center space-x-2">
           <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20">
             <i data-lucide="calculator" class="w-4 h-4"></i>
@@ -39,46 +96,65 @@ export const ResultTableComponent = {
             <p class="text-[11px] text-slate-400">Algoritma: <span class="text-purple-400 font-semibold">${results.algorithmName || 'Simulasi'}</span></p>
           </div>
         </div>
-        <span class="text-[10px] bg-purple-950 text-purple-300 border border-purple-800/50 px-2 py-0.5 rounded font-mono">
-          ${rows.length} Proses Selesai
-        </span>
+        <div class="flex items-center space-x-2">
+          <button id="btn-export-results-csv" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Unduh hasil tabel ke CSV">
+            <i data-lucide="download" class="w-3 h-3 text-emerald-400"></i>
+            <span>Ekspor CSV</span>
+          </button>
+          <span class="text-[10px] bg-purple-950 text-purple-300 border border-purple-800/50 px-2 py-0.5 rounded font-mono">
+            ${rows.length} Proses Selesai
+          </span>
+        </div>
       </div>
 
       <!-- Kartu Ringkasan Statistik Rata-rata -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-        <!-- Average Waiting Time -->
         <div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider block">Avg Waiting Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white">${results.averageWaitingTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${results.averageWaitingTime}</span>
             <span class="text-xs text-amber-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total WT / N</span>
         </div>
 
-        <!-- Average Turnaround Time -->
         <div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block">Avg Turnaround Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white">${results.averageTurnaroundTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${results.averageTurnaroundTime}</span>
             <span class="text-xs text-emerald-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total TAT / N</span>
         </div>
 
-        <!-- Average Response Time -->
         <div class="p-3.5 rounded-xl bg-blue-950/20 border border-blue-800/40 space-y-1">
           <span class="text-[11px] font-semibold text-blue-400 uppercase tracking-wider block">Avg Response Time</span>
           <div class="flex items-baseline space-x-1.5">
-            <span class="text-xl font-bold font-mono text-white">${results.averageResponseTime}</span>
+            <span class="text-xl font-bold font-mono text-white tabular-nums">${results.averageResponseTime}</span>
             <span class="text-xs text-blue-400/80 font-mono">unit</span>
           </div>
           <span class="text-[10px] text-slate-400 block font-mono">Total RT / N</span>
         </div>
       </div>
 
-      <!-- Tabel Detail Setiap Proses -->
-      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60 mt-3">
+      <!-- Strip Metrik Sistem -->
+      <div class="grid grid-cols-3 gap-2.5 text-[11px]">
+        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
+          <span class="text-slate-400">CPU Utilization</span>
+          <span class="font-mono font-bold text-emerald-400 tabular-nums">${sys.cpuUtilization ?? 100}%</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
+          <span class="text-slate-400">Throughput</span>
+          <span class="font-mono font-bold text-cyan-400 tabular-nums">${sys.throughput ?? 0}/u</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between">
+          <span class="text-slate-400">Context Switch</span>
+          <span class="font-mono font-bold text-amber-400 tabular-nums">${sys.contextSwitches ?? 0}x</span>
+        </div>
+      </div>
+
+      <!-- Tabel Detail Setiap Proses (dengan Interactive Formula Inspector) -->
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60 mt-2">
         <table class="w-full text-left text-xs">
           <thead>
             <tr class="bg-slate-800/70 text-slate-400 font-semibold border-b border-slate-800 text-[11px]">
@@ -92,27 +168,43 @@ export const ResultTableComponent = {
               <th class="py-2.5 px-3 text-purple-400">Response (RT)</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-800/60 text-slate-200 font-mono text-[11px]">
+          <tbody class="divide-y divide-slate-800/60 text-slate-200 font-mono text-[11px] tabular-nums">
             ${rows.map((row, idx) => {
               const color = this.pidColors[idx % this.pidColors.length];
               return `
-                <tr class="hover:bg-slate-800/40 transition-colors">
+                <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${idx}">
                   <td class="py-2.5 px-3 font-bold flex items-center space-x-1.5">
                     <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
                     <span>${row.pid}</span>
                   </td>
-                  <td class="py-2.5 px-3 text-slate-300">${row.arrivalTime}</td>
-                  <td class="py-2.5 px-3 text-slate-300">${row.burstTime}</td>
+                  <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${idx}" data-cell-col="arrivalTime">${row.arrivalTime}</td>
+                  <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${idx}" data-cell-col="burstTime">${row.burstTime}</td>
                   ${hasPriority ? `<td class="py-2.5 px-3 text-amber-300">${row.priority ?? '-'}</td>` : ''}
-                  <td class="py-2.5 px-3 font-semibold text-blue-400">${row.completionTime}</td>
-                  <td class="py-2.5 px-3 font-semibold text-emerald-400">${row.turnaroundTime}</td>
-                  <td class="py-2.5 px-3 font-semibold text-amber-400">${row.waitingTime}</td>
-                  <td class="py-2.5 px-3 font-semibold text-purple-400">${row.responseTime}</td>
+                  <td class="py-2.5 px-3 font-semibold text-blue-400 transition-colors" data-cell-row="${idx}" data-cell-col="completionTime">${row.completionTime}</td>
+                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-emerald-400 cursor-help underline decoration-dotted decoration-emerald-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${idx}" data-inspect-metric="turnaroundTime" data-cell-row="${idx}" data-cell-col="turnaroundTime">${row.turnaroundTime}</td>
+                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-amber-400 cursor-help underline decoration-dotted decoration-amber-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${idx}" data-inspect-metric="waitingTime" data-cell-row="${idx}" data-cell-col="waitingTime">${row.waitingTime}</td>
+                  <td tabindex="0" class="inspect-cell py-2.5 px-3 font-semibold text-purple-400 cursor-help underline decoration-dotted decoration-purple-500/50 underline-offset-4 transition-colors focus:outline-none" data-inspect-row="${idx}" data-inspect-metric="responseTime" data-cell-row="${idx}" data-cell-col="responseTime">${row.responseTime}</td>
                 </tr>
               `;
             }).join('')}
           </tbody>
+          <tfoot>
+            <tr class="bg-slate-800/50 border-t border-slate-700 font-mono text-[11px] tabular-nums">
+              <td class="py-2.5 px-3 font-sans font-bold text-slate-300" colspan="${hasPriority ? 5 : 4}">Rata-rata</td>
+              <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-emerald-400 cursor-help underline decoration-dotted decoration-emerald-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="turnaroundTime">${results.averageTurnaroundTime}</td>
+              <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-amber-400 cursor-help underline decoration-dotted decoration-amber-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="waitingTime">${results.averageWaitingTime}</td>
+              <td tabindex="0" class="inspect-cell py-2.5 px-3 font-bold text-purple-400 cursor-help underline decoration-dotted decoration-purple-500/50 underline-offset-4 focus:outline-none" data-inspect-row="avg" data-inspect-metric="responseTime">${results.averageResponseTime}</td>
+            </tr>
+          </tfoot>
         </table>
+      </div>
+
+      <!-- Interactive Formula Inspector Bar -->
+      <div id="formula-inspector-bar" class="p-3 rounded-xl bg-slate-900/70 border border-slate-700/80 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all">
+        <div class="flex items-center space-x-2 text-slate-400 text-[11px]">
+          <i data-lucide="sigma" class="w-4 h-4 text-blue-400 shrink-0"></i>
+          <span>Arahkan kursor atau klik nilai <strong class="text-emerald-400">TAT</strong>, <strong class="text-amber-400">WT</strong>, <strong class="text-purple-400">RT</strong>, atau <strong class="text-slate-200">Rata-rata</strong> untuk inspeksi substitusi rumus.</span>
+        </div>
       </div>
 
       <!-- Keterangan Rumus Perhitungan -->
@@ -124,7 +216,72 @@ export const ResultTableComponent = {
       </div>
     `;
 
+    this.attachInspectorListeners(el, results);
     refreshIcons();
+  },
+
+  /**
+   * Memasang event hover/focus/click untuk menyorot sel sumber & menampilkan substitusi rumus
+   */
+  attachInspectorListeners(el, results) {
+    const inspectorBar = el.querySelector('#formula-inspector-bar');
+    const allCells = el.querySelectorAll('[data-cell-row][data-cell-col]');
+    const inspectCells = el.querySelectorAll('.inspect-cell');
+
+    const clearHighlights = () => {
+      allCells.forEach(c => {
+        c.classList.remove('ring-2', 'ring-inset', 'ring-blue-400', 'bg-blue-500/15', 'ring-white/40');
+      });
+    };
+
+    const showInspection = (rowIdx, metricKey, triggerEl) => {
+      clearHighlights();
+      const info = this.getFormulaInfo(results, rowIdx, metricKey);
+      if (!info || !inspectorBar) return;
+
+      if (triggerEl) {
+        triggerEl.classList.add('ring-2', 'ring-inset', 'ring-white/40', 'bg-blue-500/15');
+      }
+
+      if (rowIdx === 'avg' && info.highlightCol) {
+        el.querySelectorAll(`[data-cell-col="${info.highlightCol}"]`).forEach(c => {
+          c.classList.add('ring-2', 'ring-inset', 'ring-blue-400', 'bg-blue-500/15');
+        });
+      } else {
+        info.sources.forEach(srcCol => {
+          const srcCell = el.querySelector(`[data-cell-row="${rowIdx}"][data-cell-col="${srcCol}"]`);
+          if (srcCell) {
+            srcCell.classList.add('ring-2', 'ring-inset', 'ring-blue-400', 'bg-blue-500/15');
+          }
+        });
+      }
+
+      inspectorBar.innerHTML = `
+        <div class="flex items-center space-x-2">
+          <span class="px-2 py-0.5 rounded bg-blue-950 border border-blue-700/50 text-[10px] font-bold ${info.color}">${info.title}</span>
+          <span class="font-mono text-[11px] text-slate-300">${info.expression}</span>
+        </div>
+        <div class="font-mono text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 tabular-nums">
+          ${info.substitution}
+        </div>
+      `;
+    };
+
+    inspectCells.forEach(cell => {
+      const rowIdx = cell.getAttribute('data-inspect-row');
+      const metricKey = cell.getAttribute('data-inspect-metric');
+      cell.addEventListener('mouseenter', () => showInspection(rowIdx, metricKey, cell));
+      cell.addEventListener('focus', () => showInspection(rowIdx, metricKey, cell));
+      cell.addEventListener('click', () => showInspection(rowIdx, metricKey, cell));
+    });
+
+    const btnExport = el.querySelector('#btn-export-results-csv');
+    if (btnExport) {
+      btnExport.addEventListener('click', () => {
+        const slug = String(results.algorithm || 'simulasi').toLowerCase();
+        CSVUtils.downloadCSV(`hasil-${slug}.csv`, CSVUtils.resultsToCSV(results));
+      });
+    }
   },
 
   /**

@@ -6,12 +6,11 @@
 
 import { InputValidation } from '../utils/validation.js';
 import { refreshIcons } from '../utils/helpers.js';
-import { runFCFS } from '../algorithms/fcfs.js';
-import { runSJF } from '../algorithms/sjf.js';
-import { runPriority } from '../algorithms/priority.js';
-import { runRoundRobin } from '../algorithms/round-robin.js';
-import { runHRN } from '../algorithms/hrn.js';
+import { getAlgorithmMeta, runAlgorithmByKey } from '../data/algorithms-meta.js';
+import { SCENARIO_PRESETS, generateRandomProcesses } from '../data/scenario-presets.js';
+import { CSVUtils } from '../utils/csv.js';
 import { GanttChartComponent } from './gantt-chart.js';
+import { TimelinePlayerComponent } from './timeline-player.js';
 import { ResultTableComponent } from './result-table.js';
 import { StepExplanationComponent } from './step-explanation.js';
 
@@ -35,19 +34,11 @@ export const ProcessTableComponent = {
     const el = typeof container === 'string' ? document.getElementById(container) : container;
     if (!el) return;
 
-    const isPriority = state.selectedAlgorithm === 'priority';
-    const isRoundRobin = state.selectedAlgorithm === 'round-robin';
+    const algoMeta = getAlgorithmMeta(state.selectedAlgorithm);
+    const isPriority = algoMeta.requiresPriority;
+    const isRoundRobin = algoMeta.requiresQuantum;
     const processes = state.processes || [];
-
-    // Label algoritma yang sedang aktif
-    const algoLabels = {
-      'fcfs': 'FCFS (FIFO)',
-      'sjf': 'SJF Non-Preemptive',
-      'priority': 'Priority Scheduling',
-      'round-robin': 'Round Robin',
-      'hrn': 'HRN (Highest Response Ratio)'
-    };
-    const currentAlgoName = algoLabels[state.selectedAlgorithm] || 'Simulasi';
+    const currentAlgoName = algoMeta.name || 'Simulasi';
 
     el.innerHTML = `
       <!-- Header Form Input -->
@@ -110,16 +101,21 @@ export const ProcessTableComponent = {
         </div>
       </div>
 
-      <!-- Action Buttons (Tambah, Contoh, Reset) -->
+      <!-- Action Buttons (Tambah, Preset, Random, Reset, CSV) -->
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button id="btn-add-process" class="flex-1 min-w-[120px] px-3 py-2 bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 border border-slate-700 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all">
+        <button id="btn-add-process" class="flex-1 min-w-[115px] px-3 py-2 bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 border border-slate-700 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>Tambah Proses</span>
         </button>
 
-        <button id="btn-load-sample" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Muat Data Contoh PRD (P1: AT 0, BT 5; P2: AT 1, BT 3; P3: AT 2, BT 4)">
-          <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>Data Contoh</span>
+        <button id="btn-random-process" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Generate dataset proses acak yang valid">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+          <span>Acak</span>
+        </button>
+
+        <button id="btn-toggle-csv" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Impor atau ekspor data proses dalam format CSV">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>CSV</span>
         </button>
 
         <button id="btn-reset-process" class="px-3 py-2 bg-slate-800/60 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-700/80 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all" title="Reset Data Proses">
@@ -128,12 +124,53 @@ export const ProcessTableComponent = {
         </button>
       </div>
 
+      <!-- Preset Skenario Edukatif -->
+      <div class="flex items-center gap-2 pt-0.5">
+        <select id="select-scenario-preset" aria-label="Pilih Preset Skenario Edukatif" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-blue-500">
+          <option value="">-- Muat Preset Skenario Edukatif --</option>
+          ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
+        </select>
+        <button id="btn-load-sample" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg text-[11px] font-semibold flex items-center space-x-1 transition-all shrink-0" title="Muat Data Contoh PRD (P1, P2, P3)">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>Contoh</span>
+        </button>
+      </div>
+
+      <!-- Panel Impor / Ekspor CSV (Collapsible) -->
+      <div id="csv-panel" class="hidden p-3.5 rounded-xl bg-slate-900/90 border border-cyan-800/50 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-cyan-300 flex items-center space-x-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Impor / Ekspor CSV</span>
+          </span>
+          <div class="flex items-center space-x-1.5">
+            <button id="btn-csv-template" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-slate-700">Template</button>
+            <button id="btn-csv-export-input" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[10px] font-medium border border-slate-700">Ekspor Data</button>
+          </div>
+        </div>
+        <textarea id="csv-import-textarea" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500" placeholder="pid,arrival,burst${isPriority ? ',priority' : ''}&#10;P1,0,5${isPriority ? ',2' : ''}&#10;P2,1,3${isPriority ? ',1' : ''}"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] cursor-pointer inline-flex items-center space-x-1.5">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Pilih File .csv</span>
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden">
+          </label>
+          <button id="btn-csv-apply" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-semibold">Terapkan CSV</button>
+        </div>
+      </div>
+
       <!-- Primary Action: Hitung Simulasi -->
       <div class="pt-2">
         <button id="btn-run-simulation" class="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/25 flex items-center justify-center space-x-2 transition-all">
           <i data-lucide="play" class="w-4 h-4 fill-current"></i>
           <span>Hitung Simulasi (${currentAlgoName})</span>
         </button>
+      </div>
+
+      <!-- Stale Result Notice -->
+      <div id="process-stale-notice" class="${state.isResultStale && state.simulationResult ? '' : 'hidden'} p-3 rounded-xl bg-amber-950/35 border border-amber-700/50 text-amber-200 text-[11px] flex items-center space-x-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <span>Data proses atau parameter berubah. Klik <strong>Hitung Simulasi</strong> untuk memperbarui hasil di sebelah kanan.</span>
       </div>
 
       <!-- Alert & Notification Container -->
@@ -220,11 +257,20 @@ export const ProcessTableComponent = {
   attachEventListeners(container, state) {
     const self = this;
 
+    const markStale = () => {
+      if (state.simulationResult) {
+        state.isResultStale = true;
+        const staleBox = container.querySelector('#process-stale-notice');
+        if (staleBox) staleBox.classList.remove('hidden');
+      }
+    };
+
     // 1. Input Time Quantum
     const tqInput = container.querySelector('#input-time-quantum');
     if (tqInput) {
       tqInput.addEventListener('input', (e) => {
         state.timeQuantum = parseInt(e.target.value, 10) || 0;
+        markStale();
       });
     }
 
@@ -234,6 +280,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].pid = e.target.value.trim().toUpperCase();
+          markStale();
         }
       });
     });
@@ -243,6 +290,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].arrivalTime = e.target.value === '' ? '' : Number(e.target.value);
+          markStale();
         }
       });
     });
@@ -252,6 +300,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].burstTime = e.target.value === '' ? '' : Number(e.target.value);
+          markStale();
         }
       });
     });
@@ -261,6 +310,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].priority = e.target.value === '' ? '' : Number(e.target.value);
+          markStale();
         }
       });
     });
@@ -271,6 +321,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(btn.getAttribute('data-index'), 10);
         if (state.processes.length > 1) {
           state.processes.splice(idx, 1);
+          if (state.simulationResult) state.isResultStale = true;
           self.render(container, state);
           self.clearAlert(container);
         } else {
@@ -290,6 +341,7 @@ export const ProcessTableComponent = {
           burstTime: 2,
           priority: nextNum
         });
+        if (state.simulationResult) state.isResultStale = true;
         self.render(container, state);
         self.clearAlert(container);
       });
@@ -301,6 +353,7 @@ export const ProcessTableComponent = {
       btnSample.addEventListener('click', () => {
         state.processes = JSON.parse(JSON.stringify(self.sampleData));
         state.timeQuantum = 2;
+        if (state.simulationResult) state.isResultStale = true;
         self.render(container, state);
         self.showAlert(container, 'success', [
           'Data contoh berhasil dimuat (P1: AT 0, BT 5; P2: AT 1, BT 3; P3: AT 2, BT 4).'
@@ -317,8 +370,10 @@ export const ProcessTableComponent = {
         ];
         state.timeQuantum = 2;
         state.simulationResult = null;
+        state.isResultStale = false;
 
         // Reset dan bersihkan hasil visualisasi lama
+        TimelinePlayerComponent.destroy('gantt-chart-container');
         GanttChartComponent.renderPlaceholder('gantt-chart-container');
         ResultTableComponent.renderPlaceholder('results-table-container');
         StepExplanationComponent.renderPlaceholder('step-explanation-container');
@@ -335,6 +390,86 @@ export const ProcessTableComponent = {
         self.handleRunSimulation(container, state);
       });
     }
+
+    // 8. Tombol Randomize Dataset
+    const btnRandom = container.querySelector('#btn-random-process');
+    if (btnRandom) {
+      btnRandom.addEventListener('click', () => {
+        state.processes = generateRandomProcesses(Math.max(3, Math.min(6, state.processes.length || 4)));
+        if (state.simulationResult) state.isResultStale = true;
+        self.render(container, state);
+        self.showAlert(container, 'info', [`Dataset acak (${state.processes.length} proses) berhasil dibuat. Klik Hitung Simulasi untuk melihat hasilnya.`]);
+      });
+    }
+
+    // 9. Dropdown Preset Skenario Edukatif
+    const presetSelect = container.querySelector('#select-scenario-preset');
+    if (presetSelect) {
+      presetSelect.addEventListener('change', (e) => {
+        const preset = SCENARIO_PRESETS.find(p => p.id === e.target.value);
+        if (!preset) return;
+        state.processes = JSON.parse(JSON.stringify(preset.processes));
+        if (preset.timeQuantum) state.timeQuantum = preset.timeQuantum;
+        if (state.simulationResult) state.isResultStale = true;
+        self.render(container, state);
+        self.showAlert(container, 'success', [`Preset "${preset.label}" dimuat (${preset.processes.length} proses). Rekomendasi: uji pada ${preset.recommendedAlgo.toUpperCase()}.`]);
+      });
+    }
+
+    // 10. Toggle & Aksi Panel CSV
+    const csvPanel = container.querySelector('#csv-panel');
+    const btnToggleCsv = container.querySelector('#btn-toggle-csv');
+    if (btnToggleCsv && csvPanel) {
+      btnToggleCsv.addEventListener('click', () => {
+        csvPanel.classList.toggle('hidden');
+      });
+    }
+
+    const btnCsvTemplate = container.querySelector('#btn-csv-template');
+    if (btnCsvTemplate) {
+      btnCsvTemplate.addEventListener('click', () => {
+        const isPriority = getAlgorithmMeta(state.selectedAlgorithm).requiresPriority;
+        CSVUtils.downloadCSV('processqueue-template.csv', CSVUtils.getTemplateCSV(isPriority));
+      });
+    }
+
+    const btnCsvExportInput = container.querySelector('#btn-csv-export-input');
+    if (btnCsvExportInput) {
+      btnCsvExportInput.addEventListener('click', () => {
+        const isPriority = getAlgorithmMeta(state.selectedAlgorithm).requiresPriority;
+        CSVUtils.downloadCSV('dataset-proses.csv', CSVUtils.processesToCSV(state.processes, isPriority));
+      });
+    }
+
+    const csvTextarea = container.querySelector('#csv-import-textarea');
+    const csvFileInput = container.querySelector('#csv-file-input');
+    if (csvFileInput && csvTextarea) {
+      csvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          csvTextarea.value = String(reader.result || '');
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    const btnCsvApply = container.querySelector('#btn-csv-apply');
+    if (btnCsvApply && csvTextarea) {
+      btnCsvApply.addEventListener('click', () => {
+        const isPriority = getAlgorithmMeta(state.selectedAlgorithm).requiresPriority;
+        const res = CSVUtils.parseProcessCSV(csvTextarea.value, isPriority);
+        if (!res.ok) {
+          self.showAlert(container, 'error', [res.error]);
+          return;
+        }
+        state.processes = res.processes;
+        if (state.simulationResult) state.isResultStale = true;
+        self.render(container, state);
+        self.showAlert(container, 'success', [`Berhasil mengimpor ${res.processes.length} proses dari CSV.`]);
+      });
+    }
   },
 
   /**
@@ -342,7 +477,13 @@ export const ProcessTableComponent = {
    */
   renderSimulationOutput(container, state, result, alertMessages) {
     state.simulationResult = result;
-    GanttChartComponent.render('gantt-chart-container', result.ganttChart, result.totalExecutionTime);
+    state.isResultStale = false;
+    const staleBox = container.querySelector('#process-stale-notice');
+    if (staleBox) staleBox.classList.add('hidden');
+    TimelinePlayerComponent.render('gantt-chart-container', state.processes, result, {
+      initialStep: 'end',
+      title: 'Visualisasi Gantt Chart & Pemutar Simulasi'
+    });
     ResultTableComponent.render('results-table-container', result);
     StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName);
     this.showAlert(container, 'success', alertMessages);
@@ -363,78 +504,23 @@ export const ProcessTableComponent = {
       return;
     }
 
-    const algorithmHandlers = {
-      'fcfs': () => {
-        const result = runFCFS(state.processes);
-        return {
-          result,
-          messages: [
-            `Simulasi FCFS (FIFO) berhasil dihitung (${result.processResults.length} proses).`,
-            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-            `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
-          ]
-        };
-      },
-      'sjf': () => {
-        const result = runSJF(state.processes);
-        return {
-          result,
-          messages: [
-            `Simulasi SJF Non-Preemptive berhasil dihitung (${result.processResults.length} proses).`,
-            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-            `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
-          ]
-        };
-      },
-      'priority': () => {
-        const result = runPriority(state.processes);
-        return {
-          result,
-          messages: [
-            `Simulasi Priority Scheduling Non-Preemptive berhasil dihitung (${result.processResults.length} proses).`,
-            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-            `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
-          ]
-        };
-      },
-      'round-robin': () => {
-        const result = runRoundRobin(state.processes, state.timeQuantum);
-        return {
-          result,
-          messages: [
-            `Simulasi Round Robin (Time Quantum = ${result.timeQuantum}) berhasil dihitung (${result.processResults.length} proses).`,
-            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-            `Setiap potongan time slice telah divisualisasikan secara terpisah pada Gantt Chart.`
-          ]
-        };
-      },
-      'hrn': () => {
-        const result = runHRN(state.processes);
-        return {
-          result,
-          messages: [
-            `Simulasi HRN (Highest Response Ratio Next) berhasil dihitung (${result.processResults.length} proses).`,
-            `Rata-rata: Waiting Time = ${result.averageWaitingTime}u | Turnaround Time = ${result.averageTurnaroundTime}u | Response Time = ${result.averageResponseTime}u`,
-            `Rincian Response Ratio setiap proses pada setiap momen keputusan ditampilkan pada log langkah.`
-          ]
-        };
-      }
-    };
-
-    const handler = algorithmHandlers[state.selectedAlgorithm];
-    if (handler) {
-      const { result, messages } = handler();
+    try {
+      const result = runAlgorithmByKey(state.selectedAlgorithm, state.processes, state.timeQuantum);
+      const messages = [
+        `Simulasi ${result.algorithmName} berhasil dihitung (${result.processResults.length} proses).`,
+        `Rata-rata: WT = ${result.averageWaitingTime}u | TAT = ${result.averageTurnaroundTime}u | RT = ${result.averageResponseTime}u`,
+        result.systemMetrics
+          ? `Utilitas CPU: ${result.systemMetrics.cpuUtilization}% | Context Switch: ${result.systemMetrics.contextSwitches}x | Throughput: ${result.systemMetrics.throughput}/u`
+          : `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
+      ];
       this.renderSimulationOutput(container, state, result, messages);
-      return;
+    } catch (err) {
+      const pCount = state.processes.length;
+      const algoName = state.selectedAlgorithm.toUpperCase();
+      this.showAlert(container, 'error', [
+        `Gagal menjalankan simulasi [${algoName}] untuk ${pCount} proses: ${err.message}`
+      ]);
     }
-
-    // Fallback bila algoritma tidak dikenal
-    const pCount = state.processes.length;
-    const algoName = state.selectedAlgorithm.toUpperCase();
-    this.showAlert(container, 'info', [
-      `Validasi Berhasil: ${pCount} proses valid dan tersimpan di memori state.`,
-      `Algoritma [${algoName}] dijadwalkan pada tahap pengembangan berikutnya.`
-    ]);
   },
 
   /**
