@@ -239,12 +239,12 @@ export const TimelinePlayerComponent = {
         </div>
       </div>
 
-      <!-- CPU Core & Live Ready Queue State -->
+      <!-- 4-State Process Lifecycle (Belum Tiba, Ready, Running, Selesai) -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <!-- CPU Core Slot -->
+        <!-- CPU Core Slot (Running) -->
         <div class="md:col-span-4 p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-            <span>CPU Core Aktif</span>
+            <span>Running (CPU Core)</span>
             <i data-lucide="cpu" class="w-3.5 h-3.5 text-blue-400"></i>
           </div>
           ${snap.activePid ? `
@@ -268,7 +268,7 @@ export const TimelinePlayerComponent = {
         <!-- Live Ready Queue -->
         <div class="md:col-span-8 p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-            <span>Live Ready Queue (Antrean Siap pada t = ${snap.time})</span>
+            <span>Ready Queue (Siap pada t = ${snap.time})</span>
             <span class="font-mono text-slate-300">${snap.readyQueue.length} Antre</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 min-h-[42px]">
@@ -287,6 +287,27 @@ export const TimelinePlayerComponent = {
               <span class="text-xs text-slate-500 italic">Ready Queue kosong pada titik waktu ini.</span>
             `}
           </div>
+        </div>
+      </div>
+
+      <!-- New (Belum Tiba) & Terminated (Selesai) Lifecycle Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+        <div class="p-2.5 rounded-xl bg-slate-900/55 border border-slate-800 flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mr-1">Belum Tiba:</span>
+          ${(snap.upcomingProcesses || []).length > 0 ? snap.upcomingProcesses.map(u => `
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300 tabular-nums">
+              ${u.pid} <span class="text-slate-500">@t=${u.arrivalTime}</span>
+            </span>
+          `).join('') : '<span class="text-slate-500 italic">Semua proses sudah tiba</span>'}
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-900/55 border border-slate-800 flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] uppercase tracking-wider text-emerald-400/80 font-semibold mr-1">Selesai (${snap.completedPids.length}):</span>
+          ${snap.completedPids.length > 0 ? snap.completedPids.map(pid => `
+            <span class="px-2 py-0.5 rounded bg-emerald-950/50 border border-emerald-800/40 font-mono text-emerald-300">
+              ✔ ${pid}
+            </span>
+          `).join('') : '<span class="text-slate-500 italic">Belum ada</span>'}
         </div>
       </div>
 

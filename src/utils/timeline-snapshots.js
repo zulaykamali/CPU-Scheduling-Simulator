@@ -76,6 +76,18 @@ export function buildTimelineSnapshots(processes = [], result = null) {
     }));
   };
 
+  const makeUpcoming = (atTime, excludePid = null) => {
+    return procs
+      .filter(p => !completed.has(p.pid) && p.pid !== excludePid && p.arrivalTime > atTime)
+      .sort((a, b) => a.arrivalTime - b.arrivalTime || a.originalIndex - b.originalIndex)
+      .map(p => ({
+        pid: p.pid,
+        arrivalTime: p.arrivalTime,
+        burstTime: p.burstTime,
+        priority: p.priority
+      }));
+  };
+
   // Snapshot 0: Kondisi Awal
   const initialReady = sortReadyList(
     procs.filter(p => p.arrivalTime <= 0),
@@ -95,6 +107,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
     activePid: null,
     activeDuration: 0,
     segmentIndex: -1,
+    upcomingProcesses: makeUpcoming(0),
     readyQueue: initialReady,
     remainingTimes: makeRemainingObj(),
     completedPids: [],
@@ -126,6 +139,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
         activePid: null,
         activeDuration: seg.duration,
         segmentIndex: segIdx,
+        upcomingProcesses: makeUpcoming(seg.start),
         readyQueue: [],
         remainingTimes: makeRemainingObj(),
         completedPids: Array.from(completed),
@@ -149,6 +163,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
       activeRemainingBefore: remBefore,
       activeRemainingAfter: Math.max(0, remBefore - seg.duration),
       segmentIndex: segIdx,
+      upcomingProcesses: makeUpcoming(seg.start, seg.pid),
       readyQueue,
       remainingTimes: makeRemainingObj(),
       completedPids: Array.from(completed),
@@ -174,6 +189,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
     activePid: null,
     activeDuration: 0,
     segmentIndex: -1,
+    upcomingProcesses: [],
     readyQueue: [],
     remainingTimes: makeRemainingObj(),
     completedPids: procs.map(p => p.pid),

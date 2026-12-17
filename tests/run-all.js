@@ -270,6 +270,10 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert.strictEqual(snaps[snaps.length - 1].status, 'completed');
   assert.strictEqual(snaps[snaps.length - 1].time, rrRes.totalExecutionTime);
   assert.strictEqual(snaps[snaps.length - 1].ganttSegments.length, rrRes.ganttChart.length);
+  for (const s of snaps) {
+    const totalTracked = (s.upcomingProcesses?.length || 0) + s.readyQueue.length + (s.activePid ? 1 : 0) + s.completedPids.length;
+    assert.strictEqual(totalTracked, rrProcs.length, `Invarian 4-state snapshot #${s.index}`);
+  }
   console.log('✔ Test 11: System Metrics (IDLE), CSV Strict Parser, & Timeline Snapshots LULUS 100%');
 }
 
