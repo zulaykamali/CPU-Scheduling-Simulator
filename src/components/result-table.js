@@ -6,6 +6,7 @@
  */
 
 import { getProcessColor, refreshIcons } from '../utils/helpers.js';
+import { MetricCalculations } from '../utils/calculations.js';
 import { CSVUtils } from '../utils/csv.js';
 
 export const ResultTableComponent = {
@@ -119,6 +120,7 @@ export const ResultTableComponent = {
     const rows = results.processResults;
     const hasPriority = rows.some(r => r.priority !== null && r.priority !== undefined);
     const sys = results.systemMetrics || {};
+    const execSummary = MetricCalculations.summarizeProcessExecutions(results.ganttChart || []);
     const isManual = this.manualState.active;
     const evalRes = isManual && this.manualState.checked
       ? this.evaluateManualAnswers(results, this.manualState.inputs)
@@ -261,11 +263,17 @@ export const ResultTableComponent = {
                 `;
               }
 
+              const pidKey = String(row.pid || '').trim().toUpperCase();
+              const execInfo = execSummary[pidKey];
               return `
                 <tr class="hover:bg-slate-800/40 transition-colors" data-result-row="${idx}">
-                  <td class="py-2.5 px-3 font-bold flex items-center space-x-1.5">
-                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
-                    <span>${row.pid}</span>
+                  <td class="py-2.5 px-3">
+                    <div class="font-bold flex items-center space-x-1.5">
+                      <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background-color: ${color}"></span>
+                      <span>${row.pid}</span>
+                      ${execInfo && execInfo.preemptions > 0 ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-700/50 text-rose-300 font-sans font-semibold" title="Terinterupsi ${execInfo.preemptions}x (${execInfo.segmentCount} segmen)">${execInfo.segmentCount} seg</span>` : ''}
+                    </div>
+                    ${execInfo ? `<div class="text-[10px] text-slate-400 font-normal pl-3.5 mt-0.5" title="Interval eksekusi CPU">[${execInfo.intervalsText}]</div>` : ''}
                   </td>
                   <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${idx}" data-cell-col="arrivalTime">${row.arrivalTime}</td>
                   <td class="py-2.5 px-3 text-slate-300 transition-colors" data-cell-row="${idx}" data-cell-col="burstTime">${row.burstTime}</td>

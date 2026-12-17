@@ -432,4 +432,22 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 18: Konsistensi Warna PID Lintas Komponen LULUS 100%');
 }
 
+// 19. Ringkasan Segmen Eksekusi & Preemption per Proses
+{
+  const rr = runRoundRobin([
+    { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 3 }
+  ], 2);
+  const summary = MetricCalculations.summarizeProcessExecutions(rr.ganttChart);
+  // RR q=2: P1(0-2), P2(2-4), P1(4-6), P2(6-7), P1(7-8)
+  assert.strictEqual(summary.P1.segmentCount, 3);
+  assert.strictEqual(summary.P1.preemptions, 2);
+  assert.strictEqual(summary.P1.firstStart, 0);
+  assert.strictEqual(summary.P1.completion, 8);
+  assert.strictEqual(summary.P1.intervalsText, '0–2, 4–6, 7–8');
+  assert.strictEqual(summary.P2.segmentCount, 2);
+  assert.strictEqual(summary.P2.preemptions, 1);
+  console.log('✔ Test 19: Ringkasan Segmen Eksekusi & Preemption LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

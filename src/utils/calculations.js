@@ -67,6 +67,43 @@ export const MetricCalculations = {
       throughput,
       contextSwitches
     };
+  },
+
+  /**
+   * Merangkum segmen eksekusi CPU per proses dari ganttChart
+   * @param {Array} ganttChart
+   * @returns {Object<string, { segments: Array, segmentCount: number, preemptions: number, firstStart: number, completion: number, intervalsText: string }>}
+   */
+  summarizeProcessExecutions: (ganttChart = []) => {
+    const map = {};
+    for (const seg of ganttChart) {
+      if (!seg || seg.isIdle || seg.pid === 'IDLE') continue;
+      const key = String(seg.pid).trim().toUpperCase();
+      if (!map[key]) {
+        map[key] = {
+          segments: [],
+          segmentCount: 0,
+          preemptions: 0,
+          firstStart: Number(seg.start),
+          completion: Number(seg.end),
+          intervalsText: ''
+        };
+      }
+      const start = Number(seg.start);
+      const end = Number(seg.end);
+      const duration = Number(seg.duration ?? (end - start));
+      map[key].segments.push({ start, end, duration });
+      map[key].firstStart = Math.min(map[key].firstStart, start);
+      map[key].completion = Math.max(map[key].completion, end);
+    }
+
+    Object.values(map).forEach(entry => {
+      entry.segmentCount = entry.segments.length;
+      entry.preemptions = Math.max(0, entry.segmentCount - 1);
+      entry.intervalsText = entry.segments.map(s => `${s.start}–${s.end}`).join(', ');
+    });
+
+    return map;
   }
 };
 
