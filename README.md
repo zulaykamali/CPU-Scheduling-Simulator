@@ -2,7 +2,7 @@
 
 Aplikasi simulasi dan media pembelajaran interaktif algoritma **Penjadwalan CPU (CPU Scheduling)** berbasis web dengan desain **Neubrutalism**, animasi *tick-by-tick* sesuai teori Sistem Operasi, pelacakan *per-process swimlane*, serta bank soal terverifikasi engine.
 
-Live Demo (GitHub Pages): [cpuscedule-simulator.amali.loc.cc](https://cpuscedule-simulator.amali.loc.cc)  
+Live Demo (GitHub Pages): [cpuscedule-simulator.amali.loc.cc](https://cpuscedule.amali.loc.cc)  
 Repository: [github.com/zulaykamali/CPU-Scheduling-Simulator](https://github.com/zulaykamali/CPU-Scheduling-Simulator)
 
 ---
