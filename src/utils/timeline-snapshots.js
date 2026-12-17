@@ -129,8 +129,69 @@ export function buildTimelineSnapshots(processes = [], result = null) {
       remainingTime: remaining.get(p.pid) ?? p.burstTime,
       priority: p.priority,
       waitingSoFar: waitingAccum.get(p.pid) ?? 0,
+      isPreempted: firstStart.has(p.pid) && !completed.has(p.pid),
       responseRatio: algo === 'hrn' ? calcResponseRatio(p, atTime) : null
     }));
+  };
+
+  const buildProcessStates = (atTime, activePidNow) => {
+    return procs.map(p => {
+      const rem = remaining.get(p.pid) ?? p.burstTime;
+      const wt = waitingAccum.get(p.pid) ?? 0;
+      if (completed.has(p.pid)) {
+        return {
+          pid: p.pid,
+          state: 'completed',
+          label: 'Selesai',
+          remainingTime: 0,
+          burstTime: p.burstTime,
+          arrivalTime: p.arrivalTime,
+          waitingSoFar: wt
+        };
+      }
+      if (p.pid === activePidNow) {
+        return {
+          pid: p.pid,
+          state: 'running',
+          label: 'Running (CPU)',
+          remainingTime: rem,
+          burstTime: p.burstTime,
+          arrivalTime: p.arrivalTime,
+          waitingSoFar: wt
+        };
+      }
+      if (p.arrivalTime > atTime) {
+        return {
+          pid: p.pid,
+          state: 'upcoming',
+          label: `Belum Tiba (@t=${p.arrivalTime})`,
+          remainingTime: rem,
+          burstTime: p.burstTime,
+          arrivalTime: p.arrivalTime,
+          waitingSoFar: wt
+        };
+      }
+      if (firstStart.has(p.pid)) {
+        return {
+          pid: p.pid,
+          state: 'preempted',
+          label: `Belum Selesai • Tertunda (${rem}u)`,
+          remainingTime: rem,
+          burstTime: p.burstTime,
+          arrivalTime: p.arrivalTime,
+          waitingSoFar: wt
+        };
+      }
+      return {
+        pid: p.pid,
+        state: 'waiting',
+        label: `Sudah Tiba • Antre (${wt}u)`,
+        remainingTime: rem,
+        burstTime: p.burstTime,
+        arrivalTime: p.arrivalTime,
+        waitingSoFar: wt
+      };
+    });
   };
 
   const makeUpcoming = (atTime, excludePid = null) => {
@@ -226,6 +287,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
     segmentIndex: activeAt0 ? segIndexAtTick[0] : (segIndexAtTick[0] ?? -1),
     upcomingProcesses: makeUpcoming(0, activeAt0),
     readyQueue: readyAt0,
+    processStates: buildProcessStates(0, activeAt0),
     remainingTimes: makeRemainingObj(),
     waitingTimes: makeWaitingObj(),
     completedPids: [],
@@ -395,6 +457,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
       segmentIndex: activeSegIdx,
       upcomingProcesses: t < totalTime ? makeUpcoming(t, activeAtT) : [],
       readyQueue: t < totalTime ? readyAtT : [],
+      processStates: buildProcessStates(t, activeAtT),
       remainingTimes: makeRemainingObj(),
       waitingTimes: makeWaitingObj(),
       completedPids: procs.filter(p => completed.has(p.pid)).map(p => p.pid),
@@ -407,6 +470,78 @@ export function buildTimelineSnapshots(processes = [], result = null) {
   }
 
   return snapshots;
+}
+
+/**
+ * Membangun data swimlane siklus hidup tiap proses (Running, Sudah Tiba/Antre, Tertunda/Belum Selesai, Selesai)
+ * sepanjang sumbu waktu [0, totalTime] untuk ditampilkan tepat di bawah CPU Gantt Chart.
+ */
+export function buildProcessSwimlanes(processes = [], result = null, uptoTime = null) {
+  if (!result || !Array.isArray(result.ganttChart) || result.ganttChart.length === 0) {
+    return [];
+  }
+
+  const totalTime = Number(result.totalExecutionTime) || result.ganttChart.reduce((acc, g) => acc + (Number(g.duration) || (g.end - g.start)), 0);
+  if (totalTime <= 0) return [];
+
+  const limit = uptoTime === null || uptoTime === undefined
+    ? totalTime
+    : Math.min(totalTime, Math.max(0, Number(uptoTime)));
+
+  const cpuAtTick = new Array(totalTime).fill('IDLE');
+  const firstStartMap = new Map();
+  const completionMap = new Map();
+
+  for (const seg of result.ganttChart) {
+    if (!seg || seg.isIdle || seg.pid === 'IDLE') continue;
+    const pid = String(seg.pid).trim().toUpperCase();
+    const start = Math.max(0, Number(seg.start));
+    const end = Math.min(totalTime, Number(seg.end));
+    for (let u = start; u < end; u++) {
+      cpuAtTick[u] = pid;
+    }
+    if (!firstStartMap.has(pid)) firstStartMap.set(pid, start);
+    completionMap.set(pid, Math.max(completionMap.get(pid) ?? 0, end));
+  }
+
+  return processes.map((proc) => {
+    const pid = String(proc.pid).trim().toUpperCase();
+    const at = Number(proc.arrivalTime) || 0;
+    const firstStart = firstStartMap.get(pid) ?? totalTime;
+    const ct = completionMap.get(pid) ?? totalTime;
+
+    const segments = [];
+    for (let u = 0; u < limit; u++) {
+      let state;
+      if (cpuAtTick[u] === pid) {
+        state = 'running';
+      } else if (u < at) {
+        state = 'not_arrived';
+      } else if (u >= ct) {
+        state = 'completed';
+      } else if (u >= firstStart) {
+        state = 'preempted_wait';
+      } else {
+        state = 'waiting_initial';
+      }
+
+      const prev = segments[segments.length - 1];
+      if (prev && prev.state === state) {
+        prev.end = u + 1;
+        prev.duration += 1;
+      } else {
+        segments.push({ state, start: u, end: u + 1, duration: 1 });
+      }
+    }
+
+    return {
+      pid,
+      arrivalTime: at,
+      firstStartTime: firstStart,
+      completionTime: ct,
+      segments
+    };
+  });
 }
 
 export default buildTimelineSnapshots;

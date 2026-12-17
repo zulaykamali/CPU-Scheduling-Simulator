@@ -16,7 +16,7 @@ import { MetricCalculations } from '../src/utils/calculations.js';
 import { CSVUtils } from '../src/utils/csv.js';
 import { VisualExport } from '../src/utils/export-visual.js';
 import { WorkspaceStorage } from '../src/utils/workspace-storage.js';
-import { buildTimelineSnapshots } from '../src/utils/timeline-snapshots.js';
+import { buildTimelineSnapshots, buildProcessSwimlanes } from '../src/utils/timeline-snapshots.js';
 import { LearningProgress } from '../src/utils/learning-progress.js';
 import { LearningMaterials } from '../src/data/learning-materials.js';
 import { QUIZ_QUESTIONS } from '../src/data/quiz-questions.js';
@@ -598,6 +598,40 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert(p2AtT2 && p2AtT3 && p2AtT3.responseRatio > p2AtT2.responseRatio);
 
   console.log('✔ Test 27: Akurasi Teori Animasi Tick-by-Tick (RR, SRTF, HRN) LULUS 100%');
+}
+
+// 28. Visualisasi Swimlane & Pelacakan Proses Belum Selesai / Sudah Tiba saat Proses Lain Jalan
+{
+  // Kasus 1: FCFS — saat P1 berjalan [0..5], P2 tiba @1 harus tampil waiting_initial [1..5]
+  const fcfsProcs = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 3 }
+  ];
+  const fcfsRes = runFCFS(fcfsProcs);
+  const fcfsSnaps = buildTimelineSnapshots(fcfsProcs, fcfsRes);
+  const p2StateAtT2 = fcfsSnaps[2].processStates.find(p => p.pid === 'P2');
+  assert.strictEqual(p2StateAtT2.state, 'waiting');
+  const fcfsLanesAtT3 = buildProcessSwimlanes(fcfsProcs, fcfsRes, 3);
+  assert.deepStrictEqual(fcfsLanesAtT3[1].segments.map(s => `${s.state}:${s.start}-${s.end}`), ['not_arrived:0-1', 'waiting_initial:1-3']);
+
+  // Kasus 2: SRTF — saat P2 dieksekusi [1..5], P1 belum selesai dan tampil preempted / Tertunda!
+  const srtfProcs = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 8 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 4 }
+  ];
+  const srtfRes = runSRTF(srtfProcs);
+  const srtfSnaps = buildTimelineSnapshots(srtfProcs, srtfRes);
+  const p1AtT2 = srtfSnaps[2].processStates.find(p => p.pid === 'P1');
+  assert.strictEqual(p1AtT2.state, 'preempted');
+  assert.strictEqual(p1AtT2.remainingTime, 7);
+  assert.strictEqual(srtfSnaps[2].readyQueue[0].isPreempted, true);
+
+  const srtfLanesFull = buildProcessSwimlanes(srtfProcs, srtfRes);
+  assert.deepStrictEqual(
+    srtfLanesFull[0].segments.map(s => `${s.state}:${s.start}-${s.end}`),
+    ['running:0-1', 'preempted_wait:1-5', 'running:5-12']
+  );
+  console.log('✔ Test 28: Jejak Swimlane & Status Proses Tertunda / Sudah Tiba LULUS 100%');
 }
 
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

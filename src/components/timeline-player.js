@@ -76,7 +76,7 @@ export const TimelinePlayerComponent = {
       isPlaying: false,
       speed: 1,
       timerId: null,
-      showDetails: options.initialStep === 'start',
+      showDetails: options.showDetails !== false,
       title: options.title || 'Gantt Chart & Timeline Trace'
     };
 
@@ -202,9 +202,10 @@ export const TimelinePlayerComponent = {
         </div>
       </div>
 
-      <!-- Gantt Chart Progresif (Visualisasi Utama di Atas) -->
-      <div>
+      <!-- Gantt Chart Progresif & Jejak Status Tiap Proses -->
+      <div class="space-y-3">
         ${GanttChartComponent.renderTimelineTrack(snap.ganttSegments, totalTime, { activeIndex: snap.segmentIndex, clickable: true, progressive: true })}
+        ${GanttChartComponent.renderProcessSwimlanes(state.processes, state.result, { uptoTime: snap.time })}
       </div>
 
       <!-- Kontrol Pemutaran Ringkas -->
@@ -290,6 +291,7 @@ export const TimelinePlayerComponent = {
                       <span class="text-[9px] text-zinc-600 font-bold">#${qIdx + 1}</span>
                       <span class="w-2 h-2 rounded-full border border-zinc-950" style="background-color: ${qColor}"></span>
                       <strong class="text-zinc-950">${escapeHtml(q.pid)}</strong>
+                      ${q.isPreempted ? `<span class="px-1 rounded bg-[#FECDD3] border border-zinc-950 text-[9px] font-extrabold text-zinc-950" title="Sudah mulai dieksekusi sebelumnya namun belum selesai">Tertunda</span>` : ''}
                       <span class="text-zinc-800 font-semibold">Sisa:${q.remainingTime}u</span>
                       <span class="text-zinc-600 font-bold">WT:${q.waitingSoFar ?? 0}u</span>
                       ${q.responseRatio !== null && q.responseRatio !== undefined ? `<span class="px-1 rounded bg-[#E9D5FF] border border-zinc-950 text-[9px] font-extrabold text-zinc-950">RR:${q.responseRatio}</span>` : ''}
@@ -303,7 +305,39 @@ export const TimelinePlayerComponent = {
             </div>
           </div>
 
-          <!-- Transisi 4-State Lifecycle (New & Terminated) + Sisa Burst per Proses -->
+          <!-- Status Lengkap Semua Proses pada t (Tiba, Antre, Tertunda/Belum Selesai, Running, Selesai) -->
+          ${Array.isArray(snap.processStates) && snap.processStates.length > 0 ? `
+            <div class="p-3 rounded-lg bg-white border-2 border-zinc-950 space-y-2">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-extrabold text-zinc-950">
+                <span>Status Semua Proses pada t = ${snap.time}</span>
+                <span class="font-mono text-zinc-600">Lifecycle Langsung</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
+                ${snap.processStates.map(ps => {
+                  const pColor = GanttChartComponent.getColor(ps.pid);
+                  const badgeStyles = {
+                    running: 'bg-[#60A5FA] text-zinc-950',
+                    waiting: 'bg-[#FEF9C3] text-zinc-950',
+                    preempted: 'bg-[#FECDD3] text-zinc-950',
+                    upcoming: 'bg-[#F3EFE4] text-zinc-700',
+                    completed: 'bg-[#DCFCE7] text-zinc-950'
+                  };
+                  const bCls = badgeStyles[ps.state] || badgeStyles.upcoming;
+                  return `
+                    <div class="p-2 rounded-md border-2 border-zinc-950 ${ps.state === 'running' ? 'bg-[#DBEAFE]/40' : 'bg-[#FAF7F0]'} flex items-center justify-between gap-2">
+                      <div class="flex items-center space-x-1.5 font-mono font-extrabold text-zinc-950">
+                        <span class="w-2.5 h-2.5 rounded-full border border-zinc-950 shrink-0" style="background-color: ${pColor}"></span>
+                        <span>${escapeHtml(ps.pid)}</span>
+                      </div>
+                      <span class="px-1.5 py-0.5 rounded border border-zinc-950 text-[10px] font-bold ${bCls} truncate">${escapeHtml(ps.label)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Transisi 4-State Lifecycle (New & Terminated) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
             <div class="p-2.5 rounded-lg bg-white border-2 border-zinc-950 flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold mr-1">Belum Tiba:</span>

@@ -5,6 +5,7 @@
  */
 
 import { getProcessColor, escapeHtml, refreshIcons } from '../utils/helpers.js';
+import { buildProcessSwimlanes } from '../utils/timeline-snapshots.js';
 
 export const GanttChartComponent = {
   getColor(pid) {
@@ -122,6 +123,83 @@ export const GanttChartComponent = {
                 </div>
               </div>
             ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  /**
+   * Merender track status per proses (Swimlane) sejajar di bawah Gantt CPU
+   * Menampilkan kapan proses tiba & antre saat proses lain jalan, serta kapan proses terjeda/belum selesai.
+   */
+  renderProcessSwimlanes(processes = [], result = null, options = {}) {
+    if (!result || !Array.isArray(processes) || processes.length === 0) return '';
+    const totalTime = Number(result.totalExecutionTime) || 0;
+    if (totalTime <= 0) return '';
+
+    const safeTotal = Math.max(1, totalTime);
+    const uptoTime = options.uptoTime !== undefined ? Number(options.uptoTime) : safeTotal;
+    const lanes = buildProcessSwimlanes(processes, result, uptoTime);
+    if (lanes.length === 0) return '';
+
+    const pxPerUnit = Math.max(22, Math.min(54, Math.floor(620 / safeTotal)));
+    const fullTargetWidth = Math.max(Math.round(safeTotal * pxPerUnit), 420);
+    const remainingFuture = Math.max(0, safeTotal - uptoTime);
+
+    return `
+      <div class="space-y-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+          <span class="font-extrabold uppercase tracking-wider text-zinc-950">Jejak Status Tiap Proses (t = 0–${uptoTime})</span>
+          <div class="flex flex-wrap items-center gap-2 font-mono font-bold text-zinc-800">
+            <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#60A5FA] border border-zinc-950 inline-block"></span><span>Eksekusi</span></span>
+            <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#FEF9C3] border border-zinc-950 inline-block"></span><span>Tiba &amp; Antre</span></span>
+            <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#FECDD3] border border-zinc-950 inline-block"></span><span>Belum Selesai (Tertunda)</span></span>
+            <span class="inline-flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#DCFCE7] border border-zinc-950 inline-block"></span><span>Selesai</span></span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-1">
+          <div style="width: ${fullTargetWidth}px; min-width: 100%;" class="rounded-lg border-2 border-zinc-950 bg-white divide-y-2 divide-zinc-950 overflow-hidden">
+            ${lanes.map(lane => {
+              const color = this.getColor(lane.pid);
+              const arrivedByNow = lane.arrivalTime <= uptoTime;
+              const isDoneByNow = uptoTime >= lane.completionTime;
+              return `
+                <div class="flex items-stretch h-7">
+                  <div class="w-20 shrink-0 px-2 bg-[#F3EFE4] border-r-2 border-zinc-950 flex items-center justify-between text-[10px] font-mono font-extrabold text-zinc-950">
+                    <span class="flex items-center space-x-1">
+                      <span class="w-2 h-2 rounded-full border border-zinc-950" style="background-color: ${color}"></span>
+                      <span>${escapeHtml(lane.pid)}</span>
+                    </span>
+                    <span class="text-[9px] ${arrivedByNow ? 'text-zinc-950' : 'text-zinc-500'}">@${lane.arrivalTime}</span>
+                  </div>
+                  <div class="flex-1 flex items-stretch bg-[#FAF7F0]">
+                    ${lane.segments.map(seg => {
+                      const pct = (seg.duration / safeTotal) * 100;
+                      const styleBase = `width: ${pct}%; flex: 0 0 ${pct}%;`;
+                      if (seg.state === 'running') {
+                        return `<div style="${styleBase} background-color: ${color};" class="border-r border-zinc-950/60 flex items-center justify-center text-[9px] font-mono font-extrabold text-white" title="${escapeHtml(lane.pid)} Eksekusi CPU (${seg.start}–${seg.end})">${seg.duration >= 1 ? 'RUN' : ''}</div>`;
+                      }
+                      if (seg.state === 'waiting_initial') {
+                        return `<div style="${styleBase}" class="bg-[#FEF9C3] border-r border-zinc-950/40 flex items-center justify-center text-[9px] font-mono font-bold text-zinc-900" title="${escapeHtml(lane.pid)} Sudah tiba (AT=${lane.arrivalTime}) &amp; menunggu giliran (${seg.start}–${seg.end})">${seg.duration >= 2 ? 'ANTRE' : ''}</div>`;
+                      }
+                      if (seg.state === 'preempted_wait') {
+                        return `<div style="${styleBase} background: repeating-linear-gradient(45deg, #FECDD3, #FECDD3 5px, #FFE4E6 5px, #FFE4E6 10px);" class="border-r border-zinc-950/50 flex items-center justify-center text-[9px] font-mono font-extrabold text-zinc-950" title="${escapeHtml(lane.pid)} Belum selesai / tertunda (${seg.start}–${seg.end})">${seg.duration >= 2 ? 'TERTUNDA' : ''}</div>`;
+                      }
+                      if (seg.state === 'completed') {
+                        return `<div style="${styleBase}" class="bg-[#DCFCE7]/70 flex items-center justify-center text-[9px] font-mono font-bold text-emerald-900" title="${escapeHtml(lane.pid)} Selesai pada t=${lane.completionTime}">${seg.duration >= 2 ? '✔' : ''}</div>`;
+                      }
+                      return `<div style="${styleBase}" class="bg-[#FAF7F0]" title="${escapeHtml(lane.pid)} Belum tiba (tiba @t=${lane.arrivalTime})"></div>`;
+                    }).join('')}
+                    ${remainingFuture > 0 ? `<div style="width: ${(remainingFuture / safeTotal) * 100}%; flex: 0 0 ${(remainingFuture / safeTotal) * 100}%;" class="bg-white/60"></div>` : ''}
+                  </div>
+                  <div class="w-14 shrink-0 px-1.5 border-l-2 border-zinc-950 bg-white flex items-center justify-center text-[9px] font-mono font-extrabold text-zinc-950">
+                    ${isDoneByNow ? '✔' : (arrivedByNow ? 'SIAP' : 'BELUM')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       </div>
