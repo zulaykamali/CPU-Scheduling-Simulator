@@ -19,7 +19,8 @@ import { LearningHubComponent } from './components/learning-hub.js';
 
 // Application State
 export const AppState = {
-  currentView: 'dashboard',          // 'dashboard' | 'simulation' | 'comparison' | 'learning'
+  currentView: 'simulation',         // 'simulation' | 'comparison' | 'learning' | 'dashboard'
+  activeOutputTab: 'results',        // 'results' | 'steps' | 'guide'
   selectedAlgorithm: 'fcfs',         // 'fcfs' | 'sjf' | 'srtf' | 'priority' | 'priority-preemptive' | 'round-robin' | 'hrn'
   timeQuantum: 2,
   priorityOrder: 'asc',              // 'asc' (angka kecil = tinggi) | 'desc' (angka besar = tinggi)
@@ -31,6 +32,31 @@ export const AppState = {
   simulationResult: null,
   isResultStale: false
 };
+
+/**
+ * Mengganti tab detail pada panel output simulasi ('results' | 'steps' | 'guide')
+ */
+export function switchOutputTab(tabId = 'results') {
+  AppState.activeOutputTab = tabId;
+  const panels = {
+    results: document.getElementById('results-table-container'),
+    steps: document.getElementById('step-explanation-container'),
+    guide: document.getElementById('algo-guide-container')
+  };
+  Object.entries(panels).forEach(([key, el]) => {
+    if (!el) return;
+    el.classList.toggle('hidden', key !== tabId);
+  });
+
+  document.querySelectorAll('.sim-output-tab').forEach(btn => {
+    const active = btn.getAttribute('data-sim-tab') === tabId;
+    btn.classList.toggle('bg-zinc-800', active);
+    btn.classList.toggle('text-white', active);
+    btn.classList.toggle('font-semibold', active);
+    btn.classList.toggle('text-zinc-400', !active);
+    btn.classList.toggle('font-medium', !active);
+  });
+}
 
 /**
  * Mengganti tampilan antarmuka (SPA View Switcher)
@@ -73,12 +99,12 @@ export function switchView(viewId) {
   const breadcrumb = document.getElementById('breadcrumb-current');
   if (breadcrumb) {
     const titles = {
-      dashboard: 'Dashboard Pembelajaran',
       simulation: 'Simulation Workspace',
       comparison: 'Algorithm Comparison',
-      learning: 'Media Pembelajaran'
+      learning: 'Belajar & Kuis',
+      dashboard: 'Referensi Sistem'
     };
-    breadcrumb.textContent = titles[viewId] || 'Dashboard';
+    breadcrumb.textContent = titles[viewId] || 'Simulation Workspace';
   }
 
   // Hentikan pemutar animasi bila berpindah view agar tidak berjalan di latar belakang
@@ -142,10 +168,10 @@ export function selectAlgorithm(algoKey, options = {}) {
     const tabAlgo = tab.getAttribute('data-algo-tab');
     if (tabAlgo === algoKey) {
       tab.classList.add('active', 'bg-blue-600', 'text-white');
-      tab.classList.remove('text-slate-400');
+      tab.classList.remove('text-zinc-400', 'text-slate-400');
     } else {
       tab.classList.remove('active', 'bg-blue-600', 'text-white');
-      tab.classList.add('text-slate-400');
+      tab.classList.add('text-zinc-400');
     }
   });
 
@@ -157,7 +183,7 @@ export function selectAlgorithm(algoKey, options = {}) {
   const inputContainer = document.getElementById('process-input-container');
   const shouldAutoRun = options.autoRun === true || (hadActiveResult && changedAlgo && options.autoRun !== false);
   if (shouldAutoRun && inputContainer) {
-    ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
+    ProcessTableComponent.handleRunSimulation(inputContainer, AppState, { silentAlert: true });
     return;
   }
 
@@ -208,7 +234,7 @@ export function loadExampleIntoSimulator(preset) {
 
   const inputContainer = document.getElementById('process-input-container');
   if (preset.autoRun !== false && inputContainer) {
-    ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
+    ProcessTableComponent.handleRunSimulation(inputContainer, AppState, { silentAlert: true });
   }
 }
 
@@ -265,6 +291,15 @@ function setupEventDelegation() {
       e.preventDefault();
       const algo = algoTab.getAttribute('data-algo-tab');
       if (algo) selectAlgorithm(algo);
+      return;
+    }
+
+    // 3b. Klik tab output detail pada Simulation Workspace
+    const simTab = e.target.closest('[data-sim-tab]');
+    if (simTab) {
+      e.preventDefault();
+      const tabId = simTab.getAttribute('data-sim-tab');
+      if (tabId) switchOutputTab(tabId);
       return;
     }
 
@@ -327,24 +362,24 @@ export function renderDashboardActivity() {
   const activeAlgoMeta = getAlgorithmMeta(AppState.selectedAlgorithm);
 
   el.innerHTML = `
-    <div class="dashboard-card p-4 flex items-center justify-between gap-4 border-l-4 border-l-blue-500">
+    <div class="dashboard-card p-4 flex items-center justify-between gap-4">
       <div class="space-y-1 min-w-0">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Workspace Tersimpan</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Workspace Aktif</span>
         <p class="text-xs font-bold text-white truncate">${activeAlgoMeta.name} • ${AppState.processes.length} Proses</p>
-        <p class="text-[11px] text-slate-400 truncate">Klik untuk melanjutkan simulasi dengan dataset terakhir Anda</p>
+        <p class="text-[11px] text-zinc-400 truncate">Lanjutkan simulasi dengan dataset terakhir Anda</p>
       </div>
-      <button class="nav-switch-to-sim px-3 py-2 rounded-lg bg-blue-600/15 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-xs font-semibold shrink-0 transition-all">
-        Lanjutkan
+      <button class="nav-switch-to-sim px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shrink-0 transition-colors">
+        Buka Simulator
       </button>
     </div>
 
-    <div class="dashboard-card p-4 flex items-center justify-between gap-4 border-l-4 border-l-emerald-500">
+    <div class="dashboard-card p-4 flex items-center justify-between gap-4">
       <div class="space-y-1 min-w-0">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Progres Belajar Anda</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Progres Belajar</span>
         <p class="text-xs font-bold text-white truncate">${stats.completedCount}/${stats.totalModules} Modul (${stats.percentage}%) • Skor Kuis Terbaik: ${stats.bestQuizScore}%</p>
-        <p class="text-[11px] text-slate-400 truncate">Terakhir dibuka: Modul ${lastMod?.code || 'C'} (${lastMod?.title || 'FCFS'})</p>
+        <p class="text-[11px] text-zinc-400 truncate">Terakhir dibuka: Modul ${lastMod?.code || 'C'} (${lastMod?.title || 'FCFS'})</p>
       </div>
-      <button data-learn-module="${lastMod?.id || 'fcfs'}" class="px-3 py-2 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-semibold shrink-0 transition-all">
+      <button data-learn-module="${lastMod?.id || 'fcfs'}" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 text-xs font-semibold shrink-0 transition-colors">
         Buka Modul
       </button>
     </div>
@@ -362,34 +397,35 @@ export function renderAlgoGuide(containerId, algoKey) {
   const isPreemptive = meta.type === 'Preemptive';
 
   el.innerHTML = `
-    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
       <div class="flex items-center space-x-2">
-        <i data-lucide="book-open" class="w-4 h-4 text-blue-400"></i>
-        <h3 class="text-xs font-bold text-white uppercase tracking-wider">Panduan Cepat: ${meta.shortName}</h3>
+        <h3 class="text-sm font-bold text-white">Panduan Ringkas: ${meta.name}</h3>
       </div>
-      <span class="badge-pill ${isPreemptive ? 'bg-blue-950 text-blue-400 border border-blue-800/50' : 'bg-slate-800 text-slate-300 border border-slate-700'} text-[10px]">
+      <span class="badge-pill ${isPreemptive ? 'bg-blue-500/15 text-blue-300 border border-blue-500/30' : 'bg-zinc-800 text-zinc-300 border border-zinc-700'} text-[10px]">
         ${meta.type}
       </span>
     </div>
-    <p class="text-xs text-slate-300 leading-relaxed">${meta.summary}</p>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
-      <div class="p-2.5 rounded-lg bg-emerald-950/20 border border-emerald-800/30 space-y-1">
-        <span class="font-bold text-emerald-400 block text-[10px] uppercase">Kelebihan</span>
-        <ul class="space-y-1 text-slate-300">
-          ${meta.pros.map(p => `<li class="flex items-start space-x-1"><span class="text-emerald-400">•</span><span>${p}</span></li>`).join('')}
+    <p class="text-xs text-zinc-300 leading-relaxed">${meta.summary}</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+      <div class="p-3 rounded-lg bg-zinc-900/90 border border-zinc-800 space-y-1.5">
+        <span class="font-semibold text-emerald-400 block text-[10px] uppercase tracking-wider">Kelebihan</span>
+        <ul class="space-y-1 text-zinc-300">
+          ${meta.pros.map(p => `<li class="flex items-start space-x-1.5"><span class="text-emerald-400">•</span><span>${p}</span></li>`).join('')}
         </ul>
       </div>
-      <div class="p-2.5 rounded-lg bg-rose-950/20 border border-rose-800/30 space-y-1">
-        <span class="font-bold text-rose-400 block text-[10px] uppercase">Kekurangan</span>
-        <ul class="space-y-1 text-slate-300">
-          ${meta.cons.map(c => `<li class="flex items-start space-x-1"><span class="text-rose-400">•</span><span>${c}</span></li>`).join('')}
+      <div class="p-3 rounded-lg bg-zinc-900/90 border border-zinc-800 space-y-1.5">
+        <span class="font-semibold text-rose-400 block text-[10px] uppercase tracking-wider">Kekurangan</span>
+        <ul class="space-y-1 text-zinc-300">
+          ${meta.cons.map(c => `<li class="flex items-start space-x-1.5"><span class="text-rose-400">•</span><span>${c}</span></li>`).join('')}
         </ul>
       </div>
     </div>
-    <button data-learn-module="${meta.moduleId}" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all">
-      <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
-      <span>Buka Materi Lengkap di Media Pembelajaran</span>
-    </button>
+    <div class="pt-1">
+      <button data-learn-module="${meta.moduleId}" class="px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 text-xs font-semibold inline-flex items-center space-x-1.5 transition-colors">
+        <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-blue-400"></i>
+        <span>Buka Materi Lengkap di Belajar &amp; Kuis</span>
+      </button>
+    </div>
   `;
   refreshIcons();
 }
@@ -409,20 +445,10 @@ export function initApp() {
     AppState.processes = saved.processes;
   }
 
-  selectAlgorithm(AppState.selectedAlgorithm);
+  switchView('simulation');
+  switchOutputTab('results');
+  selectAlgorithm(AppState.selectedAlgorithm, { autoRun: true });
   renderDashboardActivity();
-  ProcessTableComponent.render('process-input-container', AppState);
-  GanttChartComponent.renderPlaceholder('gantt-chart-container');
-  ResultTableComponent.renderPlaceholder('results-table-container');
-  StepExplanationComponent.renderPlaceholder('step-explanation-container');
-
-  if (shared) {
-    switchView('simulation');
-    const inputContainer = document.getElementById('process-input-container');
-    if (inputContainer) {
-      ProcessTableComponent.handleRunSimulation(inputContainer, AppState);
-    }
-  }
 
   refreshIcons();
 }

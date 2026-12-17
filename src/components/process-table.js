@@ -37,6 +37,8 @@ export const ProcessTableComponent = {
     return `P${n}`;
   },
 
+  liveTimerId: null,
+
   /**
    * Render seluruh komponen input ke dalam container target
    * @param {HTMLElement|string} container - Elemen atau ID container target
@@ -54,36 +56,23 @@ export const ProcessTableComponent = {
 
     el.innerHTML = `
       <!-- Header Form Input -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div class="flex items-center space-x-2">
-          <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center border border-blue-500/20">
-            <i data-lucide="list-plus" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Input Data Proses</h3>
-            <p class="text-[11px] text-slate-400">Mode: <span class="text-blue-400 font-semibold">${currentAlgoName}</span></p>
-          </div>
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <div>
+          <h3 class="text-sm font-bold text-white">Dataset Proses</h3>
+          <p class="text-[11px] text-zinc-400">${currentAlgoName} • <span class="font-mono text-zinc-300">${processes.length} proses</span></p>
         </div>
-        <div class="flex items-center space-x-1.5">
-          <button id="btn-share-sim" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 border border-slate-700 text-[10px] font-semibold inline-flex items-center space-x-1 transition-all" title="Salin tautan simulasi untuk dibagikan">
-            <i data-lucide="share-2" class="w-3 h-3"></i>
-            <span>Bagikan</span>
-          </button>
-          <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700 font-mono">
-            ${processes.length} Proses
-          </span>
-        </div>
+        <button id="btn-share-sim" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-[11px] font-medium inline-flex items-center space-x-1.5 transition-colors" title="Salin tautan skenario untuk dibagikan">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 text-blue-400"></i>
+          <span>Bagikan</span>
+        </button>
       </div>
 
-      <!-- Field Kondisional: Time Quantum (Hanya untuk Round Robin) -->
-      <div id="quantum-field-wrapper" class="${isRoundRobin ? 'block' : 'hidden'} p-3.5 rounded-xl bg-blue-950/30 border border-blue-800/40 space-y-2">
-        <div class="flex items-center justify-between">
-          <label for="input-time-quantum" class="text-xs font-semibold text-blue-300 flex items-center space-x-1.5">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-400"></i>
-            <span>Time Quantum (q)</span>
-          </label>
-          <span class="text-[10px] text-blue-400/80 bg-blue-900/40 px-2 py-0.5 rounded">Wajib > 0</span>
-        </div>
+      <!-- Field Kondisional: Time Quantum (Round Robin) -->
+      <div id="quantum-field-wrapper" class="${isRoundRobin ? 'flex' : 'hidden'} items-center justify-between gap-3 p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+        <label for="input-time-quantum" class="text-xs font-medium text-zinc-200 flex items-center space-x-1.5">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-400"></i>
+          <span>Time Quantum (q)</span>
+        </label>
         <div class="flex items-center space-x-2">
           <input 
             type="number" 
@@ -91,133 +80,106 @@ export const ProcessTableComponent = {
             min="1" 
             step="1" 
             value="${state.timeQuantum || 2}" 
-            class="w-full bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-            placeholder="Contoh: 2"
+            class="w-20 bg-zinc-950 border border-zinc-700 rounded-md px-2.5 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
+            placeholder="2"
           >
-          <span class="text-xs text-slate-400 font-mono">time unit</span>
+          <span class="text-[11px] text-zinc-400 font-mono">unit</span>
         </div>
       </div>
 
-      <!-- Field Kondisional: Skala Prioritas (Hanya untuk Priority NP & P) -->
-      <div id="priority-scale-wrapper" class="${isPriority ? 'block' : 'hidden'} p-3 rounded-xl bg-amber-950/25 border border-amber-700/40 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-amber-300 flex items-center space-x-1.5">
-            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span>Konvensi Skala Prioritas</span>
-          </span>
-          <select id="select-priority-order" aria-label="Konvensi Skala Prioritas" class="bg-slate-900 border border-amber-700/50 rounded-lg px-2.5 py-1 text-[11px] text-amber-200 focus:outline-none focus:border-amber-400">
-            <option value="asc" ${(state.priorityOrder || 'asc') === 'asc' ? 'selected' : ''}>Angka Kecil = Tinggi (1 &gt; 3)</option>
-            <option value="desc" ${state.priorityOrder === 'desc' ? 'selected' : ''}>Angka Besar = Tinggi (3 &gt; 1)</option>
-          </select>
-        </div>
+      <!-- Field Kondisional: Skala Prioritas -->
+      <div id="priority-scale-wrapper" class="${isPriority ? 'flex' : 'hidden'} items-center justify-between gap-2 p-3 rounded-lg bg-zinc-900 border border-zinc-800">
+        <span class="text-xs font-medium text-zinc-200">Skala Prioritas</span>
+        <select id="select-priority-order" aria-label="Konvensi Skala Prioritas" class="bg-zinc-950 border border-zinc-700 rounded-md px-2.5 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500">
+          <option value="asc" ${(state.priorityOrder || 'asc') === 'asc' ? 'selected' : ''}>Kecil = Tinggi (1 &gt; 3)</option>
+          <option value="desc" ${state.priorityOrder === 'desc' ? 'selected' : ''}>Besar = Tinggi (3 &gt; 1)</option>
+        </select>
       </div>
 
       <!-- Tabel Input Proses -->
-      <div class="space-y-2">
-        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/50">
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="bg-slate-800/60 text-slate-400 font-semibold border-b border-slate-800 text-[11px]">
-                <th class="py-2.5 px-3 w-10 text-center">#</th>
-                <th class="py-2.5 px-2">PID</th>
-                <th class="py-2.5 px-2">Arrival (AT)</th>
-                <th class="py-2.5 px-2">Burst (BT)</th>
-                ${isPriority ? `<th class="py-2.5 px-2 text-amber-400">Priority</th>` : ''}
-                <th class="py-2.5 px-2 text-center w-10">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="process-table-body" class="divide-y divide-slate-800/60 text-slate-200">
-              ${processes.map((proc, index) => this.renderRow(proc, index, isPriority, processes.length)).join('')}
-            </tbody>
-          </table>
-        </div>
+      <div class="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950/60">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="bg-zinc-900/90 text-zinc-400 font-medium border-b border-zinc-800 text-[11px]">
+              <th class="py-2 px-2.5 w-8 text-center"></th>
+              <th class="py-2 px-2">PID</th>
+              <th class="py-2 px-2">AT</th>
+              <th class="py-2 px-2">BT</th>
+              ${isPriority ? `<th class="py-2 px-2">Prio</th>` : ''}
+              <th class="py-2 px-2 text-center w-9"></th>
+            </tr>
+          </thead>
+          <tbody id="process-table-body" class="divide-y divide-zinc-800/70 text-zinc-200">
+            ${processes.map((proc, index) => this.renderRow(proc, index, isPriority, processes.length)).join('')}
+          </tbody>
+        </table>
       </div>
 
-      <!-- Action Buttons (Tambah, Preset, Random, Reset, CSV) -->
-      <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button id="btn-add-process" class="flex-1 min-w-[115px] px-3 py-2 bg-slate-800 hover:bg-slate-700 text-blue-400 hover:text-blue-300 border border-slate-700 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+      <!-- Baris Aksi Utama Ringkas -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-add-process" type="button" class="flex-1 min-w-[115px] px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-800 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5 text-blue-400"></i>
           <span>Tambah Proses</span>
         </button>
 
-        <button id="btn-random-process" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 hover:text-emerald-300 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Generate dataset proses acak yang valid">
-          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+        <button id="btn-random-process" type="button" class="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Buat dataset proses acak yang valid">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5 text-zinc-400"></i>
           <span>Acak</span>
         </button>
 
-        <button id="btn-toggle-csv" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Impor atau ekspor data proses dalam format CSV">
-          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>CSV</span>
-        </button>
-
-        <button id="btn-reset-process" class="px-3 py-2 bg-slate-800/60 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-700/80 rounded-lg text-xs font-medium flex items-center space-x-1 transition-all" title="Reset Data Proses">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>Reset</span>
+        <button id="btn-toggle-csv" type="button" class="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Buka alat tabel, CSV, dan reset">
+          <i data-lucide="sliders" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <span>Alat</span>
         </button>
       </div>
 
-      <!-- Preset Skenario Edukatif & Sort AT -->
-      <div class="flex items-center gap-2 pt-0.5">
-        <select id="select-scenario-preset" aria-label="Pilih Preset Skenario Edukatif" class="flex-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-blue-500">
-          <option value="">-- Muat Preset Skenario Edukatif --</option>
+      <!-- Preset Skenario Edukatif -->
+      <div class="flex items-center gap-2">
+        <select id="select-scenario-preset" aria-label="Pilih Preset Skenario Edukatif" class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-200 focus:outline-none focus:border-blue-500">
+          <option value="">Muat skenario studi kasus...</option>
           ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
         </select>
-        <button id="btn-sort-at" type="button" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-[11px] font-semibold flex items-center space-x-1 transition-all shrink-0" title="Urutkan tabel berdasarkan Arrival Time (AT) menaik">
-          <i data-lucide="arrow-up-narrow-wide" class="w-3.5 h-3.5 text-blue-400"></i>
-          <span>Urut AT</span>
-        </button>
-        <button id="btn-load-sample" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg text-[11px] font-semibold flex items-center space-x-1 transition-all shrink-0" title="Muat Data Contoh PRD (P1, P2, P3)">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-          <span>Contoh</span>
+        <button id="btn-run-simulation" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors shrink-0" title="Jalankan ulang kalkulasi simulasi">
+          <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+          <span>Hitung</span>
         </button>
       </div>
 
-      <!-- Panel Impor / Ekspor CSV (Collapsible) -->
-      <div id="csv-panel" class="hidden p-3.5 rounded-xl bg-slate-900/90 border border-cyan-800/50 space-y-3 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-cyan-300 flex items-center space-x-1.5">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>Impor / Ekspor CSV</span>
-          </span>
-          <div class="flex items-center space-x-1.5">
-            <button id="btn-csv-ai-prompt" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-medium border border-slate-700" title="Salin prompt AI untuk konversi tabel soal menjadi CSV">Salin Prompt AI</button>
-            <button id="btn-csv-template" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-slate-700">Template</button>
-            <button id="btn-csv-export-input" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[10px] font-medium border border-slate-700">Ekspor Data</button>
+      <!-- Drawer Alat Sekunder & Impor/Ekspor CSV (Hidden by default) -->
+      <div id="csv-panel" class="hidden p-3.5 rounded-lg bg-zinc-900 border border-zinc-800 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
+          <span class="text-[11px] font-semibold text-zinc-300">Utilitas Dataset</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-sort-at" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium">Urut AT</button>
+            <button id="btn-load-sample" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium">Contoh PRD</button>
+            <button id="btn-reset-process" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-rose-950/60 text-zinc-300 hover:text-rose-300 text-[11px] font-medium">Reset</button>
           </div>
         </div>
-        <textarea id="csv-import-textarea" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-cyan-500" placeholder="pid,arrival,burst${isPriority ? ',priority' : ''}&#10;P1,0,5${isPriority ? ',2' : ''}&#10;P2,1,3${isPriority ? ',1' : ''}"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="font-semibold text-zinc-200 text-[11px]">Impor / Ekspor CSV</span>
+          <div class="flex items-center space-x-1.5">
+            <button id="btn-csv-ai-prompt" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-medium">Prompt AI</button>
+            <button id="btn-csv-template" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-medium">Template</button>
+            <button id="btn-csv-export-input" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-medium">Ekspor</button>
+          </div>
+        </div>
+        <textarea id="csv-import-textarea" rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-blue-500" placeholder="pid,arrival,burst${isPriority ? ',priority' : ''}&#10;P1,0,5${isPriority ? ',2' : ''}&#10;P2,1,3${isPriority ? ',1' : ''}"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] cursor-pointer inline-flex items-center space-x-1.5">
-            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-cyan-400"></i>
-            <span>Pilih File .csv</span>
+          <label class="px-2.5 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] cursor-pointer inline-flex items-center space-x-1.5">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span>Pilih .csv</span>
             <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden">
           </label>
-          <button id="btn-csv-apply" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-semibold">Terapkan CSV</button>
+          <button id="btn-csv-apply" type="button" class="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">Terapkan CSV</button>
         </div>
       </div>
 
-      <!-- Primary Action: Hitung Simulasi -->
-      <div class="pt-2">
-        <button id="btn-run-simulation" class="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/25 flex items-center justify-center space-x-2 transition-all">
-          <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-          <span>Hitung Simulasi (${currentAlgoName})</span>
-        </button>
-      </div>
-
-      <!-- Stale Result Notice -->
-      <div id="process-stale-notice" class="${state.isResultStale && state.simulationResult ? '' : 'hidden'} p-3 rounded-xl bg-amber-950/35 border border-amber-700/50 text-amber-200 text-[11px] flex items-center space-x-2">
-        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
-        <span>Data proses atau parameter berubah. Klik <strong>Hitung Simulasi</strong> untuk memperbarui hasil di sebelah kanan.</span>
-      </div>
-
-      <!-- Alert & Notification Container -->
+      <!-- Status Auto-Sync / Validasi -->
+      <div id="process-stale-notice" class="hidden"></div>
       <div id="process-alert-container" class="space-y-2 empty:hidden"></div>
     `;
 
-    // Pasang Event Listeners Form
     this.attachEventListeners(el, state);
-
-    // Refresh ikon Lucide
     refreshIcons();
   },
 
@@ -229,55 +191,55 @@ export const ProcessTableComponent = {
     const canDelete = totalProcesses > 1;
 
     return `
-      <tr class="hover:bg-slate-800/40 transition-colors" data-row-index="${index}">
-        <td class="py-2 px-3 text-center">
+      <tr class="hover:bg-zinc-900/60 transition-colors" data-row-index="${index}">
+        <td class="py-1.5 px-2.5 text-center">
           <span data-row-dot="${index}" class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
         </td>
-        <td class="py-2 px-2">
+        <td class="py-1.5 px-1.5">
           <input 
             type="text" 
-            class="input-proc-pid w-16 bg-slate-900 border border-slate-700/80 rounded px-2 py-1 text-xs text-white font-mono uppercase focus:outline-none focus:border-blue-500" 
+            class="input-proc-pid w-14 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono uppercase focus:outline-none focus:border-blue-500" 
             value="${escapeHtml(proc.pid || '')}" 
             data-index="${index}"
             placeholder="P1"
           >
         </td>
-        <td class="py-2 px-2">
+        <td class="py-1.5 px-1.5">
           <input 
             type="number" 
             min="0" 
             step="1"
-            class="input-proc-at w-16 bg-slate-900 border border-slate-700/80 rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-blue-500" 
+            class="input-proc-at w-14 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-blue-500" 
             value="${proc.arrivalTime ?? 0}" 
             data-index="${index}"
           >
         </td>
-        <td class="py-2 px-2">
+        <td class="py-1.5 px-1.5">
           <input 
             type="number" 
             min="1" 
             step="1"
-            class="input-proc-bt w-16 bg-slate-900 border border-slate-700/80 rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-blue-500" 
+            class="input-proc-bt w-14 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-blue-500" 
             value="${proc.burstTime ?? 1}" 
             data-index="${index}"
           >
         </td>
         ${isPriority ? `
-          <td class="py-2 px-2">
+          <td class="py-1.5 px-1.5">
             <input 
               type="number" 
               min="1" 
               step="1"
-              class="input-proc-priority w-16 bg-slate-900 border border-amber-600/50 rounded px-2 py-1 text-xs text-amber-300 font-mono focus:outline-none focus:border-amber-400" 
+              class="input-proc-priority w-14 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 font-mono focus:outline-none focus:border-blue-500" 
               value="${proc.priority ?? 1}" 
               data-index="${index}"
             >
           </td>
         ` : ''}
-        <td class="py-2 px-2 text-center">
+        <td class="py-1.5 px-1.5 text-center">
           <button 
             type="button" 
-            class="btn-delete-proc p-1.5 rounded text-slate-500 hover:text-red-400 hover:bg-red-950/40 transition-colors ${!canDelete ? 'opacity-30 cursor-not-allowed hover:text-slate-500 hover:bg-transparent' : ''}" 
+            class="btn-delete-proc p-1 rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40 transition-colors ${!canDelete ? 'opacity-25 cursor-not-allowed hover:text-zinc-500 hover:bg-transparent' : ''}" 
             data-index="${index}"
             ${!canDelete ? 'disabled title="Minimal 1 proses harus tersedia"' : 'title="Hapus proses ini"'}
           >
@@ -294,12 +256,14 @@ export const ProcessTableComponent = {
   attachEventListeners(container, state) {
     const self = this;
 
-    const markStale = () => {
+    const scheduleLiveUpdate = (immediate = false) => {
       WorkspaceStorage.saveWorkspace(state);
-      if (state.simulationResult) {
-        state.isResultStale = true;
-        const staleBox = container.querySelector('#process-stale-notice');
-        if (staleBox) staleBox.classList.remove('hidden');
+      if (self.liveTimerId) clearTimeout(self.liveTimerId);
+      const runNow = () => self.handleRunSimulation(container, state, { silentAlert: true });
+      if (immediate) {
+        runNow();
+      } else {
+        self.liveTimerId = setTimeout(runNow, 75);
       }
     };
 
@@ -308,7 +272,7 @@ export const ProcessTableComponent = {
     if (tqInput) {
       tqInput.addEventListener('input', (e) => {
         state.timeQuantum = parseInt(e.target.value, 10) || 0;
-        markStale();
+        scheduleLiveUpdate(false);
       });
     }
 
@@ -317,7 +281,7 @@ export const ProcessTableComponent = {
     if (prioOrderSelect) {
       prioOrderSelect.addEventListener('change', (e) => {
         state.priorityOrder = e.target.value === 'desc' ? 'desc' : 'asc';
-        markStale();
+        scheduleLiveUpdate(true);
       });
     }
 
@@ -330,7 +294,7 @@ export const ProcessTableComponent = {
           state.processes[idx].pid = nextPid;
           const dot = container.querySelector(`[data-row-dot="${idx}"]`);
           if (dot) dot.style.backgroundColor = getProcessColor(nextPid);
-          markStale();
+          scheduleLiveUpdate(false);
         }
       });
     });
@@ -340,7 +304,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].arrivalTime = e.target.value === '' ? '' : Number(e.target.value);
-          markStale();
+          scheduleLiveUpdate(false);
         }
       });
     });
@@ -350,7 +314,7 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].burstTime = e.target.value === '' ? '' : Number(e.target.value);
-          markStale();
+          scheduleLiveUpdate(false);
         }
       });
     });
@@ -360,21 +324,20 @@ export const ProcessTableComponent = {
         const idx = parseInt(e.target.getAttribute('data-index'), 10);
         if (state.processes[idx]) {
           state.processes[idx].priority = e.target.value === '' ? '' : Number(e.target.value);
-          markStale();
+          scheduleLiveUpdate(false);
         }
       });
     });
 
     // 3. Tombol Hapus Baris
     container.querySelectorAll('.btn-delete-proc').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index'), 10);
         if (state.processes.length > 1) {
           state.processes.splice(idx, 1);
-          if (state.simulationResult) state.isResultStale = true;
           WorkspaceStorage.saveWorkspace(state);
           self.render(container, state);
-          self.clearAlert(container);
+          self.handleRunSimulation(container, state, { silentAlert: true });
         } else {
           self.showAlert(container, 'error', ['Minimal satu proses harus tersedia dalam simulasi.']);
         }
@@ -393,10 +356,9 @@ export const ProcessTableComponent = {
           burstTime: 2,
           priority: numericSuffix
         });
-        if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
-        self.clearAlert(container);
+        self.handleRunSimulation(container, state, { silentAlert: true });
       });
     }
 
@@ -406,12 +368,9 @@ export const ProcessTableComponent = {
       btnSample.addEventListener('click', () => {
         state.processes = JSON.parse(JSON.stringify(self.sampleData));
         state.timeQuantum = 2;
-        if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
-        self.showAlert(container, 'success', [
-          'Data contoh berhasil dimuat (P1: AT 0, BT 5; P2: AT 1, BT 3; P3: AT 2, BT 4).'
-        ]);
+        self.handleRunSimulation(container, state, { silentAlert: true });
       });
     }
 
@@ -423,21 +382,12 @@ export const ProcessTableComponent = {
           { pid: 'P1', arrivalTime: 0, burstTime: 5, priority: 1 }
         ];
         state.timeQuantum = 2;
-        state.simulationResult = null;
-        state.isResultStale = false;
         WorkspaceStorage.saveWorkspace(state);
         if (typeof window !== 'undefined' && window.location.hash.startsWith('#sim=')) {
           window.history.replaceState(null, '', window.location.pathname + window.location.search);
         }
-
-        // Reset dan bersihkan hasil visualisasi lama
-        TimelinePlayerComponent.destroy('gantt-chart-container');
-        GanttChartComponent.renderPlaceholder('gantt-chart-container');
-        ResultTableComponent.renderPlaceholder('results-table-container');
-        StepExplanationComponent.renderPlaceholder('step-explanation-container');
-
         self.render(container, state);
-        self.showAlert(container, 'info', ['Data proses dan hasil perhitungan lama telah direset.']);
+        self.handleRunSimulation(container, state, { silentAlert: true });
       });
     }
 
@@ -454,10 +404,9 @@ export const ProcessTableComponent = {
     if (btnRandom) {
       btnRandom.addEventListener('click', () => {
         state.processes = generateRandomProcesses(Math.max(3, Math.min(6, state.processes.length || 4)));
-        if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
-        self.showAlert(container, 'info', [`Dataset acak (${state.processes.length} proses) berhasil dibuat. Klik Hitung Simulasi untuk melihat hasilnya.`]);
+        self.handleRunSimulation(container, state, { silentAlert: true });
       });
     }
 
@@ -469,10 +418,12 @@ export const ProcessTableComponent = {
         if (!preset) return;
         state.processes = JSON.parse(JSON.stringify(preset.processes));
         if (preset.timeQuantum) state.timeQuantum = preset.timeQuantum;
-        if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
-        self.showAlert(container, 'success', [`Preset "${preset.label}" dimuat (${preset.processes.length} proses). Rekomendasi: uji pada ${preset.recommendedAlgo.toUpperCase()}.`]);
+        self.handleRunSimulation(container, state, {
+          silentAlert: false,
+          overrideAlert: [`Preset "${preset.label}" dimuat & langsung disimulasikan (${preset.processes.length} proses).`]
+        });
       });
     }
 
@@ -544,10 +495,12 @@ export const ProcessTableComponent = {
           return;
         }
         state.processes = res.processes;
-        if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
-        self.showAlert(container, 'success', [`Berhasil mengimpor ${res.processes.length} proses dari CSV.`]);
+        self.handleRunSimulation(container, state, {
+          silentAlert: false,
+          overrideAlert: [`Berhasil mengimpor & mensimulasikan ${res.processes.length} proses dari CSV.`]
+        });
       });
     }
 
@@ -566,10 +519,9 @@ export const ProcessTableComponent = {
     if (btnSortAt) {
       btnSortAt.addEventListener('click', () => {
         state.processes.sort((a, b) => (Number(a.arrivalTime) || 0) - (Number(b.arrivalTime) || 0));
-        if (state.simulationResult) state.isResultStale = true;
         WorkspaceStorage.saveWorkspace(state);
         self.render(container, state);
-        self.showAlert(container, 'info', ['Baris proses diurutkan berdasarkan Arrival Time (AT) menaik.']);
+        self.handleRunSimulation(container, state, { silentAlert: true });
       });
     }
 
@@ -597,7 +549,7 @@ export const ProcessTableComponent = {
   /**
    * Merender hasil simulasi ke panel Gantt Chart, Tabel Hasil, dan Penjelasan Langkah
    */
-  renderSimulationOutput(container, state, result, alertMessages) {
+  renderSimulationOutput(container, state, result, alertMessages, options = {}) {
     state.simulationResult = result;
     state.isResultStale = false;
     WorkspaceStorage.saveWorkspace(state);
@@ -605,7 +557,7 @@ export const ProcessTableComponent = {
     if (staleBox) staleBox.classList.add('hidden');
     TimelinePlayerComponent.render('gantt-chart-container', state.processes, result, {
       initialStep: 'end',
-      title: 'Visualisasi Gantt Chart & Pemutar Simulasi'
+      title: 'Gantt Chart & Timeline Trace'
     });
     ResultTableComponent.render('results-table-container', result);
     StepExplanationComponent.render('step-explanation-container', result.steps, result.algorithmName, {
@@ -613,13 +565,23 @@ export const ProcessTableComponent = {
         TimelinePlayerComponent.seekToStepMatch('gantt-chart-container', step);
       }
     });
-    this.showAlert(container, 'success', alertMessages);
+    const stepsBadge = typeof document !== 'undefined' ? document.getElementById('sim-steps-badge') : null;
+    if (stepsBadge) {
+      const count = Array.isArray(result.steps) ? result.steps.length : 0;
+      stepsBadge.textContent = String(count);
+      stepsBadge.classList.toggle('hidden', count === 0);
+    }
+    if (options.silentAlert) {
+      this.clearAlert(container);
+    } else {
+      this.showAlert(container, 'success', alertMessages);
+    }
   },
 
   /**
-   * Menangani aksi klik tombol Hitung Simulasi
+   * Menangani aksi klik tombol Hitung Simulasi atau pembaruan live otomatis
    */
-  handleRunSimulation(container, state) {
+  handleRunSimulation(container, state, options = {}) {
     const validation = InputValidation.validateProcesses(
       state.processes,
       state.selectedAlgorithm,
@@ -635,14 +597,11 @@ export const ProcessTableComponent = {
       const result = runAlgorithmByKey(state.selectedAlgorithm, state.processes, state.timeQuantum, {
         priorityOrder: state.priorityOrder || 'asc'
       });
-      const messages = [
-        `Simulasi ${result.algorithmName} berhasil dihitung (${result.processResults.length} proses).`,
-        `Rata-rata: WT = ${result.averageWaitingTime}u | TAT = ${result.averageTurnaroundTime}u | RT = ${result.averageResponseTime}u`,
-        result.systemMetrics
-          ? `Utilitas CPU: ${result.systemMetrics.cpuUtilization}% | Context Switch: ${result.systemMetrics.contextSwitches}x | Throughput: ${result.systemMetrics.throughput}/u`
-          : `Hasil visualisasi Gantt Chart, tabel metrik, dan log langkah telah diperbarui.`
+      const messages = options.overrideAlert || [
+        `Simulasi ${result.algorithmName} diperbarui (${result.processResults.length} proses).`,
+        `Rata-rata: WT = ${result.averageWaitingTime}u | TAT = ${result.averageTurnaroundTime}u | RT = ${result.averageResponseTime}u`
       ];
-      this.renderSimulationOutput(container, state, result, messages);
+      this.renderSimulationOutput(container, state, result, messages, options);
     } catch (err) {
       const pCount = state.processes.length;
       const algoName = state.selectedAlgorithm.toUpperCase();
