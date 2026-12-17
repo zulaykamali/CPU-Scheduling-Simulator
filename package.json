@@ -1,9 +1,35 @@
 {
   "name": "cpu-scheduling-simulator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Aplikasi pembelajaran dan simulasi algoritma penjadwalan CPU berbasis web (Vanilla JS ES Modules + Vite).",
+  "description": "Aplikasi simulasi dan media pembelajaran interaktif 7 algoritma penjadwalan CPU berbasis web (Neubrutalism, Timeline Player tick-by-tick, Swimlane, Formula Inspector, dan Bank Kuis 30 soal) — Kelompok 3 Sistem Operasi.",
+  "homepage": "https://github.com/zulaykamali/CPU-Scheduling-Simulator",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zulaykamali/CPU-Scheduling-Simulator.git"
+  },
+  "keywords": [
+    "cpu-scheduling",
+    "operating-system",
+    "fcfs",
+    "sjf",
+    "srtf",
+    "priority-scheduling",
+    "round-robin",
+    "hrn",
+    "gantt-chart",
+    "vite",
+    "tailwindcss",
+    "neubrutalism"
+  ],
+  "author": "Kelompok 3 — Sistem Operasi",
+  "contributors": [
+    "Fatih Taqiyyuddin (4253250057)",
+    "Siti Zulayka Maulida Amali (4253250001)",
+    "Ayu Aulia Sariyanti (4251250014)",
+    "Keegan Gibran Jehian (4253250029)"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
