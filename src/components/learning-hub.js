@@ -1187,6 +1187,7 @@ export const LearningHubComponent = {
           callbacks.onTrySimulator({
             algorithm: q.verifyPreset.algorithm,
             timeQuantum: q.verifyPreset.timeQuantum || 2,
+            priorityOrder: q.verifyPreset.priorityOrder || 'asc',
             processes: q.verifyPreset.processes
           });
         }

@@ -178,6 +178,11 @@ export function loadExampleIntoSimulator(preset) {
   if (preset.timeQuantum !== undefined && preset.timeQuantum !== null) {
     AppState.timeQuantum = Number(preset.timeQuantum) || 2;
   }
+  if (preset.priorityOrder === 'desc' || preset.priorityOrder === 'asc') {
+    AppState.priorityOrder = preset.priorityOrder;
+  } else {
+    AppState.priorityOrder = 'asc';
+  }
   AppState.simulationResult = null;
 
   const targetAlgo = preset.algorithm || 'fcfs';

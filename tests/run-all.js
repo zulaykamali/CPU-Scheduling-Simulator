@@ -284,9 +284,14 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
     if (!q.verifyPreset) continue;
     verifiedCount++;
     const p = q.verifyPreset;
-    const sim = runAlgorithmByKey(p.algorithm, p.processes, p.timeQuantum || 2);
+    const sim = runAlgorithmByKey(p.algorithm, p.processes, p.timeQuantum || 2, {
+      priorityOrder: p.priorityOrder || 'asc'
+    });
     if (p.expectedField) {
       assert.strictEqual(sim[p.expectedField], p.expectedValue, `Quiz ${q.id} field ${p.expectedField}`);
+    }
+    if (p.expectedSystemMetric) {
+      assert.strictEqual(sim.systemMetrics[p.expectedSystemMetric], p.expectedValue, `Quiz ${q.id} systemMetrics.${p.expectedSystemMetric}`);
     }
     if (p.expectedOrder) {
       const order = sim.ganttChart.filter(g => !g.isIdle).map(g => g.pid);
@@ -297,7 +302,7 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
       assert.strictEqual(proc[p.expectedProcessField], p.expectedValue, `Quiz ${q.id} proc ${p.expectedProcessPid}`);
     }
   }
-  assert(verifiedCount >= 7, 'Minimal 7 soal perhitungan kuis terverifikasi engine');
+  assert(verifiedCount >= 13, 'Minimal 13 soal perhitungan kuis terverifikasi engine');
   console.log(`✔ Test 12: Verifikasi ${verifiedCount} Soal Kuis terhadap Engine Algoritma LULUS 100%`);
 }
 

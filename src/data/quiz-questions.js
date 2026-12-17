@@ -185,6 +185,159 @@ export const QUIZ_QUESTIONS = [
     correctIndex: 2,
     explanation:
       'Convoy Effect adalah kelemahan klasik FCFS ketika proses ber-BT besar menguasai CPU lebih awal sehingga proses-proses kecil di belakangnya harus menunggu sangat lama.'
+  },
+  {
+    id: 'q11-cpu-util',
+    category: 'Metrik',
+    difficulty: 'Dasar',
+    question: 'Dengan FCFS: P1(AT=2, BT=3) dan P2(AT=7, BT=5). Berapakah persentase CPU Utilization dari t=0 hingga selesai?',
+    options: ['50%', '66.67%', '75%', '100%'],
+    correctIndex: 1,
+    verifyPreset: {
+      algorithm: 'fcfs',
+      processes: [
+        { pid: 'P1', arrivalTime: 2, burstTime: 3 },
+        { pid: 'P2', arrivalTime: 7, burstTime: 5 }
+      ],
+      expectedSystemMetric: 'cpuUtilization',
+      expectedValue: 66.67
+    },
+    explanation:
+      'CPU IDLE pada t=0..2 (2u) dan t=5..7 (2u), sedangkan busy time = 3 + 5 = 8u dari total 12u. CPU Utilization = (8 / 12) × 100% = 66.67%.'
+  },
+  {
+    id: 'q12-fcfs-tie',
+    category: 'FCFS',
+    difficulty: 'Menengah',
+    question: 'Pada FCFS dengan urutan input: P1(AT=1, BT=6), P2(AT=1, BT=2), P3(AT=0, BT=3). Berapakah Average Waiting Time?',
+    options: ['1.67', '2.33', '3.33', '4.00'],
+    correctIndex: 2,
+    verifyPreset: {
+      algorithm: 'fcfs',
+      processes: [
+        { pid: 'P1', arrivalTime: 1, burstTime: 6 },
+        { pid: 'P2', arrivalTime: 1, burstTime: 2 },
+        { pid: 'P3', arrivalTime: 0, burstTime: 3 }
+      ],
+      expectedField: 'averageWaitingTime',
+      expectedValue: 3.33
+    },
+    explanation:
+      'P3 tiba lebih awal (t=0) sehingga berjalan t=0..3 (WT=0). P1 dan P2 sama-sama tiba di t=1; sesuai urutan input, P1 berjalan t=3..9 (WT=2) lalu P2 t=9..11 (WT=8). Rata-rata = (0+2+8)/3 = 3.33.'
+  },
+  {
+    id: 'q13-sjf-arrival',
+    category: 'SJF',
+    difficulty: 'Menengah',
+    question: 'SJF Non-Preemptive: P1(AT=0, BT=6), P2(AT=2, BT=2), P3(AT=5, BT=1). Berapakah Waiting Time P2?',
+    options: ['0', '2', '4', '5'],
+    correctIndex: 3,
+    verifyPreset: {
+      algorithm: 'sjf',
+      processes: [
+        { pid: 'P1', arrivalTime: 0, burstTime: 6 },
+        { pid: 'P2', arrivalTime: 2, burstTime: 2 },
+        { pid: 'P3', arrivalTime: 5, burstTime: 1 }
+      ],
+      expectedProcessPid: 'P2',
+      expectedProcessField: 'waitingTime',
+      expectedValue: 5
+    },
+    explanation:
+      'P1 jalan penuh t=0..6. Di t=6, P2(BT=2) dan P3(BT=1) sudah tiba sehingga P3 dipilih lebih dulu (t=6..7), baru P2 (t=7..9). WT(P2) = 7 − 2 = 5.'
+  },
+  {
+    id: 'q14-srtf-tie',
+    category: 'SRTF',
+    difficulty: 'Lanjutan',
+    question: 'Pada SRTF: P1(AT=0, BT=4) dan P2(AT=2, BT=2). Saat P2 tiba di t=2, sisa BT P1 adalah 2. Berapakah total Context Switch yang terjadi?',
+    options: ['0', '1', '2', '3'],
+    correctIndex: 1,
+    verifyPreset: {
+      algorithm: 'srtf',
+      processes: [
+        { pid: 'P1', arrivalTime: 0, burstTime: 4 },
+        { pid: 'P2', arrivalTime: 2, burstTime: 2 }
+      ],
+      expectedSystemMetric: 'contextSwitches',
+      expectedValue: 1
+    },
+    explanation:
+      'Karena sisa BT P1 (2) sama dengan BT P2 (2), tidak terjadi preemption. P1 tuntas di t=0..4, lalu hanya 1 kali context switch ke P2 (t=4..6).'
+  },
+  {
+    id: 'q15-priority-desc',
+    category: 'Priority',
+    difficulty: 'Menengah',
+    question: 'Priority Non-Preemptive dengan konvensi ANGKA BESAR = PRIORITAS TINGGI: P1(AT=0, BT=4, Prio=1), P2(AT=1, BT=3, Prio=5), P3(AT=1, BT=2, Prio=3). Berapakah Waiting Time P3?',
+    options: ['0', '3', '4', '6'],
+    correctIndex: 3,
+    verifyPreset: {
+      algorithm: 'priority',
+      priorityOrder: 'desc',
+      processes: [
+        { pid: 'P1', arrivalTime: 0, burstTime: 4, priority: 1 },
+        { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 5 },
+        { pid: 'P3', arrivalTime: 1, burstTime: 2, priority: 3 }
+      ],
+      expectedProcessPid: 'P3',
+      expectedProcessField: 'waitingTime',
+      expectedValue: 6
+    },
+    explanation:
+      'P1 jalan t=0..4. Di t=4, karena angka besar = prioritas tinggi, P2 (Prio=5) dipilih lebih dulu (t=4..7), kemudian P3 (t=7..9). WT(P3) = 7 − 1 = 6.'
+  },
+  {
+    id: 'q16-rr-cs',
+    category: 'Round Robin',
+    difficulty: 'Lanjutan',
+    question: 'Round Robin (q=2) pada P1(AT=0, BT=5), P2(AT=1, BT=3), P3(AT=2, BT=4). Berapakah jumlah Context Switch antarproses?',
+    options: ['2', '4', '6', '7'],
+    correctIndex: 2,
+    verifyPreset: {
+      algorithm: 'round-robin',
+      timeQuantum: 2,
+      processes: [
+        { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+        { pid: 'P2', arrivalTime: 1, burstTime: 3 },
+        { pid: 'P3', arrivalTime: 2, burstTime: 4 }
+      ],
+      expectedSystemMetric: 'contextSwitches',
+      expectedValue: 6
+    },
+    explanation:
+      'Gantt terdiri dari 7 segmen: P1(0–2), P2(2–4), P3(4–6), P1(6–8), P2(8–9), P3(9–11), P1(11–12), sehingga terjadi 6 kali pergantian proses di CPU.'
+  },
+  {
+    id: 'q17-rr-large-q',
+    category: 'Round Robin',
+    difficulty: 'Dasar',
+    question: 'Jika nilai Time Quantum (q) pada Round Robin sangat besar (melebihi seluruh Burst Time proses), maka perilaku penjadwalannya menyerupai algoritma...',
+    options: ['SJF', 'Priority Scheduling', 'FCFS (FIFO)', 'HRN'],
+    correctIndex: 2,
+    explanation:
+      'Jika Time Quantum >= Burst Time setiap proses, setiap proses selalu selesai dalam satu kali jatah slice tanpa preemption, sehingga perilakunya identik dengan FCFS (FIFO).'
+  },
+  {
+    id: 'q18-hrn-tat',
+    category: 'HRN',
+    difficulty: 'Menengah',
+    question: 'Pada algoritma HRN: P1(AT=0, BT=5), P2(AT=1, BT=2), P3(AT=1, BT=6). Berapakah Turnaround Time (TAT) proses P3?',
+    options: ['6', '10', '12', '13'],
+    correctIndex: 2,
+    verifyPreset: {
+      algorithm: 'hrn',
+      processes: [
+        { pid: 'P1', arrivalTime: 0, burstTime: 5 },
+        { pid: 'P2', arrivalTime: 1, burstTime: 2 },
+        { pid: 'P3', arrivalTime: 1, burstTime: 6 }
+      ],
+      expectedProcessPid: 'P3',
+      expectedProcessField: 'turnaroundTime',
+      expectedValue: 12
+    },
+    explanation:
+      'P1 jalan t=0..5. Pada t=5: RR(P2)=(4+2)/2=3.00 sedangkan RR(P3)=(4+6)/6=1.67, maka P2 jalan t=5..7 lalu P3 t=7..13. TAT(P3) = CT − AT = 13 − 1 = 12.'
   }
 ];
 
