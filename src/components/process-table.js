@@ -56,21 +56,21 @@ export const ProcessTableComponent = {
 
     el.innerHTML = `
       <!-- Header Form Input -->
-      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-zinc-950">
         <div>
-          <h3 class="text-sm font-bold text-white">Dataset Proses</h3>
-          <p class="text-[11px] text-zinc-400">${currentAlgoName} • <span class="font-mono text-zinc-300">${processes.length} proses</span></p>
+          <h3 class="text-sm font-extrabold text-zinc-950">Dataset Proses</h3>
+          <p class="text-[11px] text-zinc-700 font-medium">${currentAlgoName} • <span class="font-mono font-bold text-zinc-950">${processes.length} proses</span></p>
         </div>
-        <button id="btn-share-sim" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 text-[11px] font-medium inline-flex items-center space-x-1.5 transition-colors" title="Salin tautan skenario untuk dibagikan">
-          <i data-lucide="share-2" class="w-3.5 h-3.5 text-blue-400"></i>
+        <button id="btn-share-sim" type="button" class="nb-btn px-2.5 py-1.5 rounded-lg bg-[#F3EFE4] hover:bg-[#FFE14D] text-zinc-950 text-[11px] font-bold inline-flex items-center space-x-1.5" title="Salin tautan skenario untuk dibagikan">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
           <span>Bagikan</span>
         </button>
       </div>
 
       <!-- Field Kondisional: Time Quantum (Round Robin) -->
-      <div id="quantum-field-wrapper" class="${isRoundRobin ? 'flex' : 'hidden'} items-center justify-between gap-3 p-3 rounded-lg bg-zinc-900 border border-zinc-800">
-        <label for="input-time-quantum" class="text-xs font-medium text-zinc-200 flex items-center space-x-1.5">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-400"></i>
+      <div id="quantum-field-wrapper" class="${isRoundRobin ? 'flex' : 'hidden'} items-center justify-between gap-3 p-3 rounded-lg bg-[#DBEAFE] border-2 border-zinc-950">
+        <label for="input-time-quantum" class="text-xs font-bold text-zinc-950 flex items-center space-x-1.5">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
           <span>Time Quantum (q)</span>
         </label>
         <div class="flex items-center space-x-2">
@@ -80,27 +80,27 @@ export const ProcessTableComponent = {
             min="1" 
             step="1" 
             value="${state.timeQuantum || 2}" 
-            class="w-20 bg-zinc-950 border border-zinc-700 rounded-md px-2.5 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
+            class="w-20 bg-white border-2 border-zinc-950 rounded-md px-2.5 py-1 text-xs text-zinc-950 font-mono font-bold text-center focus:outline-none"
             placeholder="2"
           >
-          <span class="text-[11px] text-zinc-400 font-mono">unit</span>
+          <span class="text-[11px] text-zinc-800 font-mono font-semibold">unit</span>
         </div>
       </div>
 
       <!-- Field Kondisional: Skala Prioritas -->
-      <div id="priority-scale-wrapper" class="${isPriority ? 'flex' : 'hidden'} items-center justify-between gap-2 p-3 rounded-lg bg-zinc-900 border border-zinc-800">
-        <span class="text-xs font-medium text-zinc-200">Skala Prioritas</span>
-        <select id="select-priority-order" aria-label="Konvensi Skala Prioritas" class="bg-zinc-950 border border-zinc-700 rounded-md px-2.5 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500">
+      <div id="priority-scale-wrapper" class="${isPriority ? 'flex' : 'hidden'} items-center justify-between gap-2 p-3 rounded-lg bg-[#FEF9C3] border-2 border-zinc-950">
+        <span class="text-xs font-bold text-zinc-950">Skala Prioritas</span>
+        <select id="select-priority-order" aria-label="Konvensi Skala Prioritas" class="bg-white border-2 border-zinc-950 rounded-md px-2.5 py-1 text-[11px] font-bold text-zinc-950 focus:outline-none">
           <option value="asc" ${(state.priorityOrder || 'asc') === 'asc' ? 'selected' : ''}>Kecil = Tinggi (1 &gt; 3)</option>
           <option value="desc" ${state.priorityOrder === 'desc' ? 'selected' : ''}>Besar = Tinggi (3 &gt; 1)</option>
         </select>
       </div>
 
       <!-- Tabel Input Proses -->
-      <div class="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950/60">
+      <div class="overflow-x-auto rounded-lg border-2 border-zinc-950 bg-white">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="bg-zinc-900/90 text-zinc-400 font-medium border-b border-zinc-800 text-[11px]">
+            <tr class="bg-[#F3EFE4] text-zinc-950 font-extrabold border-b-2 border-zinc-950 text-[11px]">
               <th class="py-2 px-2.5 w-8 text-center"></th>
               <th class="py-2 px-2">PID</th>
               <th class="py-2 px-2">AT</th>
@@ -109,7 +109,7 @@ export const ProcessTableComponent = {
               <th class="py-2 px-2 text-center w-9"></th>
             </tr>
           </thead>
-          <tbody id="process-table-body" class="divide-y divide-zinc-800/70 text-zinc-200">
+          <tbody id="process-table-body" class="divide-y-2 divide-zinc-200 text-zinc-950">
             ${processes.map((proc, index) => this.renderRow(proc, index, isPriority, processes.length)).join('')}
           </tbody>
         </table>
@@ -117,60 +117,60 @@ export const ProcessTableComponent = {
 
       <!-- Baris Aksi Utama Ringkas -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-add-process" type="button" class="flex-1 min-w-[115px] px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 border border-zinc-800 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-colors">
-          <i data-lucide="plus" class="w-3.5 h-3.5 text-blue-400"></i>
+        <button id="btn-add-process" type="button" class="nb-btn flex-1 min-w-[115px] px-3 py-2 bg-[#4ADE80] hover:bg-[#22C55E] text-zinc-950 rounded-lg text-xs font-extrabold flex items-center justify-center space-x-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>Tambah Proses</span>
         </button>
 
-        <button id="btn-random-process" type="button" class="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Buat dataset proses acak yang valid">
-          <i data-lucide="shuffle" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <button id="btn-random-process" type="button" class="nb-btn px-3 py-2 bg-white hover:bg-[#F3EFE4] text-zinc-950 rounded-lg text-xs font-bold flex items-center space-x-1.5" title="Buat dataset proses acak yang valid">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
           <span>Acak</span>
         </button>
 
-        <button id="btn-toggle-csv" type="button" class="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 rounded-lg text-xs font-medium flex items-center space-x-1.5 transition-colors" title="Buka alat tabel, CSV, dan reset">
-          <i data-lucide="sliders" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <button id="btn-toggle-csv" type="button" class="nb-btn px-3 py-2 bg-[#F3EFE4] hover:bg-[#FFE14D] text-zinc-950 rounded-lg text-xs font-bold flex items-center space-x-1.5" title="Buka alat tabel, CSV, dan reset">
+          <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
           <span>Alat</span>
         </button>
       </div>
 
       <!-- Preset Skenario Edukatif -->
       <div class="flex items-center gap-2">
-        <select id="select-scenario-preset" aria-label="Pilih Preset Skenario Edukatif" class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-xs text-zinc-200 focus:outline-none focus:border-blue-500">
+        <select id="select-scenario-preset" aria-label="Pilih Preset Skenario Edukatif" class="flex-1 bg-white border-2 border-zinc-950 rounded-lg px-2.5 py-2 text-xs font-semibold text-zinc-950 focus:outline-none">
           <option value="">Muat skenario studi kasus...</option>
           ${SCENARIO_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}
         </select>
-        <button id="btn-run-simulation" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-colors shrink-0" title="Jalankan ulang kalkulasi simulasi">
+        <button id="btn-run-simulation" type="button" class="nb-btn px-3.5 py-2 bg-[#FFE14D] hover:bg-[#FFD426] text-zinc-950 rounded-lg text-xs font-extrabold flex items-center space-x-1.5 shrink-0" title="Jalankan ulang kalkulasi simulasi">
           <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
           <span>Hitung</span>
         </button>
       </div>
 
       <!-- Drawer Alat Sekunder & Impor/Ekspor CSV (Hidden by default) -->
-      <div id="csv-panel" class="hidden p-3.5 rounded-lg bg-zinc-900 border border-zinc-800 space-y-3 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800">
-          <span class="text-[11px] font-semibold text-zinc-300">Utilitas Dataset</span>
+      <div id="csv-panel" class="hidden p-3.5 rounded-lg bg-[#FAF7F0] border-2 border-zinc-950 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-zinc-950">
+          <span class="text-[11px] font-extrabold text-zinc-950">Utilitas Dataset</span>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btn-sort-at" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium">Urut AT</button>
-            <button id="btn-load-sample" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-medium">Contoh PRD</button>
-            <button id="btn-reset-process" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-rose-950/60 text-zinc-300 hover:text-rose-300 text-[11px] font-medium">Reset</button>
+            <button id="btn-sort-at" type="button" class="px-2 py-1 rounded bg-white hover:bg-[#FFE14D] border border-zinc-950 text-zinc-950 text-[11px] font-bold">Urut AT</button>
+            <button id="btn-load-sample" type="button" class="px-2 py-1 rounded bg-white hover:bg-[#FFE14D] border border-zinc-950 text-zinc-950 text-[11px] font-bold">Contoh PRD</button>
+            <button id="btn-reset-process" type="button" class="px-2 py-1 rounded bg-[#FECDD3] hover:bg-[#FB7185] border border-zinc-950 text-zinc-950 text-[11px] font-bold">Reset</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <span class="font-semibold text-zinc-200 text-[11px]">Impor / Ekspor CSV</span>
+          <span class="font-extrabold text-zinc-950 text-[11px]">Impor / Ekspor CSV</span>
           <div class="flex items-center space-x-1.5">
-            <button id="btn-csv-ai-prompt" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-medium">Prompt AI</button>
-            <button id="btn-csv-template" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-medium">Template</button>
-            <button id="btn-csv-export-input" type="button" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[10px] font-medium">Ekspor</button>
+            <button id="btn-csv-ai-prompt" type="button" class="px-2 py-1 rounded bg-[#FEF9C3] hover:bg-[#FFE14D] border border-zinc-950 text-zinc-950 text-[10px] font-bold">Prompt AI</button>
+            <button id="btn-csv-template" type="button" class="px-2 py-1 rounded bg-white hover:bg-[#F3EFE4] border border-zinc-950 text-zinc-950 text-[10px] font-bold">Template</button>
+            <button id="btn-csv-export-input" type="button" class="px-2 py-1 rounded bg-[#DCFCE7] hover:bg-[#4ADE80] border border-zinc-950 text-zinc-950 text-[10px] font-bold">Ekspor</button>
           </div>
         </div>
-        <textarea id="csv-import-textarea" rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-blue-500" placeholder="pid,arrival,burst${isPriority ? ',priority' : ''}&#10;P1,0,5${isPriority ? ',2' : ''}&#10;P2,1,3${isPriority ? ',1' : ''}"></textarea>
+        <textarea id="csv-import-textarea" rows="3" class="w-full bg-white border-2 border-zinc-950 rounded-md p-2 text-[11px] font-mono text-zinc-950 focus:outline-none" placeholder="pid,arrival,burst${isPriority ? ',priority' : ''}&#10;P1,0,5${isPriority ? ',2' : ''}&#10;P2,1,3${isPriority ? ',1' : ''}"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="px-2.5 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] cursor-pointer inline-flex items-center space-x-1.5">
-            <i data-lucide="folder-open" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <label class="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#F3EFE4] border border-zinc-950 text-zinc-950 text-[11px] font-bold cursor-pointer inline-flex items-center space-x-1.5">
+            <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
             <span>Pilih .csv</span>
             <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden">
           </label>
-          <button id="btn-csv-apply" type="button" class="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">Terapkan CSV</button>
+          <button id="btn-csv-apply" type="button" class="nb-btn px-3 py-1.5 rounded-md bg-[#60A5FA] hover:bg-[#3B82F6] text-zinc-950 text-[11px] font-extrabold">Terapkan CSV</button>
         </div>
       </div>
 
@@ -191,14 +191,14 @@ export const ProcessTableComponent = {
     const canDelete = totalProcesses > 1;
 
     return `
-      <tr class="hover:bg-zinc-900/60 transition-colors" data-row-index="${index}">
+      <tr class="hover:bg-[#FAF7F0] transition-colors" data-row-index="${index}">
         <td class="py-1.5 px-2.5 text-center">
-          <span data-row-dot="${index}" class="w-2 h-2 rounded-full inline-block" style="background-color: ${color}"></span>
+          <span data-row-dot="${index}" class="w-3 h-3 rounded-full inline-block border border-zinc-950" style="background-color: ${color}"></span>
         </td>
         <td class="py-1.5 px-1.5">
           <input 
             type="text" 
-            class="input-proc-pid w-14 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono uppercase focus:outline-none focus:border-blue-500" 
+            class="input-proc-pid w-14 bg-white border-2 border-zinc-950 rounded px-2 py-1 text-xs text-zinc-950 font-mono font-bold uppercase focus:outline-none focus:bg-[#FEF9C3]" 
             value="${escapeHtml(proc.pid || '')}" 
             data-index="${index}"
             placeholder="P1"
@@ -209,7 +209,7 @@ export const ProcessTableComponent = {
             type="number" 
             min="0" 
             step="1"
-            class="input-proc-at w-14 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-blue-500" 
+            class="input-proc-at w-14 bg-white border-2 border-zinc-950 rounded px-2 py-1 text-xs text-zinc-950 font-mono font-bold focus:outline-none focus:bg-[#FEF9C3]" 
             value="${proc.arrivalTime ?? 0}" 
             data-index="${index}"
           >
@@ -219,7 +219,7 @@ export const ProcessTableComponent = {
             type="number" 
             min="1" 
             step="1"
-            class="input-proc-bt w-14 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-blue-500" 
+            class="input-proc-bt w-14 bg-white border-2 border-zinc-950 rounded px-2 py-1 text-xs text-zinc-950 font-mono font-bold focus:outline-none focus:bg-[#FEF9C3]" 
             value="${proc.burstTime ?? 1}" 
             data-index="${index}"
           >
@@ -230,7 +230,7 @@ export const ProcessTableComponent = {
               type="number" 
               min="1" 
               step="1"
-              class="input-proc-priority w-14 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-xs text-zinc-100 font-mono focus:outline-none focus:border-blue-500" 
+              class="input-proc-priority w-14 bg-[#FEF9C3] border-2 border-zinc-950 rounded px-2 py-1 text-xs text-zinc-950 font-mono font-bold focus:outline-none" 
               value="${proc.priority ?? 1}" 
               data-index="${index}"
             >
@@ -239,7 +239,7 @@ export const ProcessTableComponent = {
         <td class="py-1.5 px-1.5 text-center">
           <button 
             type="button" 
-            class="btn-delete-proc p-1 rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40 transition-colors ${!canDelete ? 'opacity-25 cursor-not-allowed hover:text-zinc-500 hover:bg-transparent' : ''}" 
+            class="btn-delete-proc p-1 rounded border border-transparent text-zinc-700 hover:text-zinc-950 hover:bg-[#FECDD3] hover:border-zinc-950 transition-colors ${!canDelete ? 'opacity-25 cursor-not-allowed hover:bg-transparent hover:border-transparent' : ''}" 
             data-index="${index}"
             ${!canDelete ? 'disabled title="Minimal 1 proses harus tersedia"' : 'title="Hapus proses ini"'}
           >
@@ -625,17 +625,17 @@ export const ProcessTableComponent = {
 
     const styles = {
       error: {
-        bg: 'bg-red-950/40 border-red-800/60 text-red-300',
+        bg: 'bg-[#FECDD3] border-zinc-950 text-zinc-950',
         icon: 'alert-circle',
         title: 'Input Tidak Valid'
       },
       success: {
-        bg: 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300',
+        bg: 'bg-[#DCFCE7] border-zinc-950 text-zinc-950',
         icon: 'check-circle-2',
         title: 'Siap Disimulasikan'
       },
       info: {
-        bg: 'bg-blue-950/40 border-blue-800/60 text-blue-300',
+        bg: 'bg-[#DBEAFE] border-zinc-950 text-zinc-950',
         icon: 'info',
         title: 'Informasi'
       }
@@ -644,7 +644,7 @@ export const ProcessTableComponent = {
     const config = styles[type] || styles.info;
 
     alertBox.innerHTML = `
-      <div class="p-3 rounded-xl border ${config.bg} text-xs space-y-1.5 fade-in">
+      <div class="p-3 rounded-lg border-2 shadow-[2px_2px_0_#09090B] ${config.bg} text-xs space-y-1.5 fade-in">
         <div class="flex items-center space-x-1.5 font-bold">
           <i data-lucide="${config.icon}" class="w-4 h-4 shrink-0"></i>
           <span>${config.title}</span>

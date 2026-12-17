@@ -39,11 +39,11 @@ export const GanttChartComponent = {
       <div class="overflow-x-auto pb-3 pt-1">
         <div style="width: ${minTrackWidth}px; min-width: 100%;">
           <!-- Blok-blok Gantt Chart -->
-          <div class="flex items-stretch h-14 w-full rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950/90 shadow-inner ring-1 ring-white/5">
+          <div class="flex items-stretch h-14 w-full rounded-lg overflow-hidden border-2 border-zinc-950 bg-[#F3EFE4] shadow-[3px_3px_0_#09090B]">
             ${items.map((item, idx) => {
               const color = this.getColor(item.pid);
               const isHighlighted = idx === activeIndex;
-              const ringCls = isHighlighted ? 'ring-2 ring-white ring-inset brightness-110 z-10' : '';
+              const ringCls = isHighlighted ? 'ring-2 ring-zinc-950 ring-inset brightness-110 z-10' : '';
               const clickCls = isClickable ? 'cursor-pointer' : '';
               const clickAttr = isClickable ? `data-gantt-seg-index="${idx}"` : '';
 
@@ -51,12 +51,12 @@ export const GanttChartComponent = {
                 return `
                   <div 
                     ${clickAttr}
-                    class="relative flex flex-col items-center justify-center border-r border-slate-700/60 transition-all group select-none ${ringCls} ${clickCls}"
-                    style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: repeating-linear-gradient(45deg, rgba(51, 65, 85, 0.35), rgba(51, 65, 85, 0.35) 7px, rgba(15, 23, 42, 0.8) 7px, rgba(15, 23, 42, 0.8) 14px);"
+                    class="relative flex flex-col items-center justify-center border-r-2 border-zinc-950 last:border-r-0 transition-all group select-none ${ringCls} ${clickCls}"
+                    style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: repeating-linear-gradient(45deg, #E4E4E7, #E4E4E7 7px, #F4F4F5 7px, #F4F4F5 14px);"
                     title="CPU IDLE (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                   >
-                    <span class="text-[11px] font-mono font-bold text-slate-400 tracking-wider">IDLE</span>
-                    <span class="text-[10px] font-mono text-slate-500">${item.duration}u</span>
+                    <span class="text-[11px] font-mono font-extrabold text-zinc-900 tracking-wider">IDLE</span>
+                    <span class="text-[10px] font-mono font-bold text-zinc-700">${item.duration}u</span>
                   </div>
                 `;
               }
@@ -64,31 +64,31 @@ export const GanttChartComponent = {
               return `
                 <div 
                   ${clickAttr}
-                  class="relative flex flex-col items-center justify-center border-r border-slate-950/60 transition-all hover:brightness-110 group select-none text-white shadow-sm ${ringCls} ${clickCls}"
-                  style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: linear-gradient(180deg, ${color}EE 0%, ${color}CC 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);"
+                  class="relative flex flex-col items-center justify-center border-r-2 border-zinc-950 last:border-r-0 transition-all hover:brightness-105 group select-none text-white ${ringCls} ${clickCls}"
+                  style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background-color: ${color};"
                   title="Proses ${escapeHtml(item.pid)} (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                 >
-                  <span class="text-xs font-bold font-mono tracking-wide drop-shadow-sm">${escapeHtml(item.pid)}</span>
-                  <span class="text-[10px] opacity-90 font-mono drop-shadow-sm">${item.duration}u</span>
+                  <span class="text-xs font-extrabold font-mono tracking-wide drop-shadow-[0_1px_0_rgba(0,0,0,0.65)]">${escapeHtml(item.pid)}</span>
+                  <span class="text-[10px] font-bold font-mono drop-shadow-[0_1px_0_rgba(0,0,0,0.65)]">${item.duration}u</span>
                 </div>
               `;
             }).join('')}
           </div>
 
           <!-- Titik Waktu di Bawah Blok Gantt (Time Markers) -->
-          <div class="flex w-full pt-1 font-mono text-[11px] text-slate-400">
+          <div class="flex w-full pt-1 font-mono text-[11px] text-zinc-900">
             ${items.map((item, idx) => {
               const isLast = idx === items.length - 1;
               return `
                 <div class="flex justify-between items-start relative" style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px;">
                   <div class="flex flex-col items-start">
-                    <span class="w-px h-1.5 bg-slate-600/80 mb-0.5"></span>
-                    <span class="text-left -ml-1 text-slate-400 font-semibold tabular-nums">${item.start}</span>
+                    <span class="w-0.5 h-1.5 bg-zinc-950 mb-0.5"></span>
+                    <span class="text-left -ml-1 text-zinc-950 font-extrabold tabular-nums">${item.start}</span>
                   </div>
                   ${isLast ? `
                     <div class="flex flex-col items-end">
-                      <span class="w-px h-1.5 bg-emerald-400/90 mb-0.5"></span>
-                      <span class="text-right -mr-1 text-emerald-400 font-bold tabular-nums">${item.end}</span>
+                      <span class="w-0.5 h-1.5 bg-zinc-950 mb-0.5"></span>
+                      <span class="text-right -mr-1 px-1 rounded bg-[#FFE14D] border border-zinc-950 text-zinc-950 font-extrabold tabular-nums">${item.end}</span>
                     </div>
                   ` : ''}
                 </div>
@@ -120,15 +120,10 @@ export const GanttChartComponent = {
 
     el.innerHTML = `
       <!-- Header Gantt Chart -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-        <div class="flex items-center space-x-2">
-          <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-            <i data-lucide="bar-chart-horizontal" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Visualisasi Gantt Chart</h3>
-            <p class="text-[11px] text-slate-400">Total Waktu Eksekusi: <span class="font-mono text-emerald-400 font-bold tabular-nums">${totalTime} unit</span></p>
-          </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-zinc-950">
+        <div>
+          <h3 class="text-sm font-extrabold text-zinc-950">Visualisasi Gantt Chart</h3>
+          <p class="text-[11px] text-zinc-700 font-medium">Total Durasi: <span class="font-mono text-zinc-950 font-extrabold tabular-nums">${totalTime} unit</span></p>
         </div>
 
         <!-- Legend -->
@@ -136,8 +131,8 @@ export const GanttChartComponent = {
           ${uniquePIDs.map(pid => {
             const color = this.getColor(pid);
             return `
-              <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-mono">
-                <span class="w-2 h-2 rounded-full" style="background-color: ${color}"></span>
+              <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-[#F3EFE4] border border-zinc-950 text-zinc-950 font-mono font-bold">
+                <span class="w-2.5 h-2.5 rounded-full border border-zinc-950" style="background-color: ${color}"></span>
                 <span>${escapeHtml(pid)}</span>
               </span>
             `;
@@ -148,7 +143,7 @@ export const GanttChartComponent = {
       <!-- Timeline Bar Wrapper (Overflow Scrollable) -->
       <div class="space-y-2 pt-2">
         ${this.renderTimelineTrack(ganttData, totalTime)}
-        <p class="text-[11px] text-slate-500 italic">
+        <p class="text-[11px] text-zinc-600 font-medium italic">
           * Lebar setiap blok berskala proporsional terhadap durasinya; angka di bawah menunjukkan titik waktu mulai dan selesai.
         </p>
       </div>
@@ -165,20 +160,17 @@ export const GanttChartComponent = {
     if (!el) return;
 
     el.innerHTML = `
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-          <i data-lucide="bar-chart-horizontal" class="w-4 h-4 text-emerald-400"></i>
+      <div class="flex items-center justify-between pb-3 border-b-2 border-zinc-950">
+        <h3 class="text-sm font-extrabold text-zinc-950 flex items-center space-x-2">
+          <i data-lucide="bar-chart-horizontal" class="w-4 h-4"></i>
           <span>Visualisasi Gantt Chart</span>
         </h3>
-        <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">Belum Dijalankan</span>
+        <span class="text-[10px] bg-[#F3EFE4] border border-zinc-950 text-zinc-950 px-2 py-0.5 rounded font-mono font-bold">Belum Dijalankan</span>
       </div>
-      <div class="py-10 text-center text-slate-400 text-xs space-y-2">
-        <div class="w-10 h-10 rounded-xl bg-slate-800/80 mx-auto flex items-center justify-center text-slate-500 border border-slate-700">
-          <i data-lucide="clock" class="w-5 h-5"></i>
-        </div>
-        <p class="text-slate-400 font-medium">Gantt Chart Siap Dirender</p>
-        <p class="text-[11px] text-slate-500 max-w-sm mx-auto">
-          Klik tombol <strong>Hitung Simulasi</strong> pada form input untuk memvisualisasikan urutan eksekusi proses dan blok CPU IDLE secara proporsional.
+      <div class="py-10 text-center text-zinc-700 text-xs space-y-2">
+        <p class="text-zinc-950 font-bold">Gantt Chart Siap Dirender</p>
+        <p class="text-[11px] text-zinc-600 max-w-sm mx-auto">
+          Klik tombol Hitung pada form input untuk memvisualisasikan urutan eksekusi proses.
         </p>
       </div>
     `;

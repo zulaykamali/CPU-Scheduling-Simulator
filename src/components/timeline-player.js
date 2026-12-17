@@ -164,39 +164,39 @@ export const TimelinePlayerComponent = {
     const totalTime = state.result.totalExecutionTime;
 
     const statusBadges = {
-      initial: { label: 'Awal', cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
-      running: { label: 'Berjalan', cls: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
-      idle: { label: 'CPU IDLE', cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
-      completed: { label: 'Selesai', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' }
+      initial: { label: 'Awal', cls: 'bg-[#F3EFE4] text-zinc-950 border-zinc-950' },
+      running: { label: 'Berjalan', cls: 'bg-[#FFE14D] text-zinc-950 border-zinc-950' },
+      idle: { label: 'CPU IDLE', cls: 'bg-zinc-200 text-zinc-950 border-zinc-950' },
+      completed: { label: 'Selesai', cls: 'bg-[#4ADE80] text-zinc-950 border-zinc-950' }
     };
     const badge = statusBadges[snap.status] || statusBadges.initial;
 
-    const activeColor = snap.activePid ? GanttChartComponent.getColor(snap.activePid) : '#52525B';
+    const activeColor = snap.activePid ? GanttChartComponent.getColor(snap.activePid) : '#71717A';
     const allPids = state.processes.map(p => String(p.pid).trim().toUpperCase());
 
     state.el.innerHTML = `
       <!-- Header Player -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-zinc-950">
         <div>
-          <h3 class="text-sm font-bold text-white">${state.title}</h3>
-          <p class="text-[11px] text-zinc-400">
-            ${state.result.algorithmName} • Total <span class="font-mono text-zinc-200 font-semibold tabular-nums">${totalTime}u</span>
+          <h3 class="text-sm font-extrabold text-zinc-950">${state.title}</h3>
+          <p class="text-[11px] text-zinc-700 font-medium">
+            ${state.result.algorithmName} • Total <span class="font-mono text-zinc-950 font-extrabold tabular-nums">${totalTime}u</span>
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button data-player-export="svg" class="px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-[10px] font-medium inline-flex items-center space-x-1" title="Unduh Gantt Chart sebagai SVG">
-            <i data-lucide="image" class="w-3 h-3 text-zinc-400"></i>
+          <button data-player-export="svg" class="nb-btn px-2 py-1 rounded-md bg-white hover:bg-[#F3EFE4] text-zinc-950 text-[10px] font-bold inline-flex items-center space-x-1" title="Unduh Gantt Chart sebagai SVG">
+            <i data-lucide="image" class="w-3 h-3"></i>
             <span>SVG</span>
           </button>
-          <button data-player-export="png" class="px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-[10px] font-medium inline-flex items-center space-x-1" title="Unduh Gantt Chart sebagai PNG">
-            <i data-lucide="download" class="w-3 h-3 text-zinc-400"></i>
+          <button data-player-export="png" class="nb-btn px-2 py-1 rounded-md bg-white hover:bg-[#F3EFE4] text-zinc-950 text-[10px] font-bold inline-flex items-center space-x-1" title="Unduh Gantt Chart sebagai PNG">
+            <i data-lucide="download" class="w-3 h-3"></i>
             <span>PNG</span>
           </button>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${badge.cls}">
+          <span class="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded border-2 ${badge.cls}">
             ${badge.label}
           </span>
-          <span class="text-[11px] font-mono bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded-md text-zinc-200 tabular-nums">
+          <span class="text-[11px] font-mono font-bold bg-[#F3EFE4] border-2 border-zinc-950 px-2 py-0.5 rounded-md text-zinc-950 tabular-nums">
             t = <strong>${snap.time}</strong>${snap.endTime !== undefined && snap.status !== 'completed' && snap.status !== 'initial' ? `–${snap.endTime}` : ''}
           </span>
         </div>
@@ -206,45 +206,45 @@ export const TimelinePlayerComponent = {
       <div>
         ${snap.ganttSegments.length > 0
           ? GanttChartComponent.renderTimelineTrack(snap.ganttSegments, totalTime, { activeIndex: snap.segmentIndex, clickable: true })
-          : `<div class="h-16 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-500">Gantt Chart akan terisi saat diputar (klik Putar atau Langkah Berikutnya).</div>`
+          : `<div class="h-16 rounded-lg border-2 border-dashed border-zinc-950 bg-[#FAF7F0] flex items-center justify-center text-xs font-semibold text-zinc-700">Gantt Chart akan terisi saat diputar (klik Putar atau Langkah Berikutnya).</div>`
         }
       </div>
 
       <!-- Kontrol Pemutaran Ringkas -->
-      <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-zinc-900/90 border border-zinc-800">
-        <div class="flex items-center space-x-1">
-          <button data-player-action="toggle" class="px-2.5 py-1.5 rounded-md ${state.isPlaying ? 'bg-amber-600 hover:bg-amber-500' : 'bg-blue-600 hover:bg-blue-500'} text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors">
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-[#F3EFE4] border-2 border-zinc-950">
+        <div class="flex items-center space-x-1.5">
+          <button data-player-action="toggle" class="nb-btn px-2.5 py-1.5 rounded-md ${state.isPlaying ? 'bg-[#FB7185]' : 'bg-[#FFE14D]'} text-zinc-950 text-xs font-extrabold flex items-center space-x-1.5">
             <i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
             <span>${state.isPlaying ? 'Jeda' : (state.stepIndex >= totalSteps ? 'Putar Ulang' : 'Putar')}</span>
           </button>
-          <button data-player-action="prev" ${state.stepIndex <= 0 ? 'disabled' : ''} class="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed" title="Langkah Sebelumnya">
+          <button data-player-action="prev" ${state.stepIndex <= 0 ? 'disabled' : ''} class="p-1.5 rounded-md bg-white hover:bg-[#FFE14D] text-zinc-950 border-2 border-zinc-950 disabled:opacity-35 disabled:cursor-not-allowed" title="Langkah Sebelumnya">
             <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
           </button>
-          <button data-player-action="next" ${state.stepIndex >= totalSteps ? 'disabled' : ''} class="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed" title="Langkah Berikutnya">
+          <button data-player-action="next" ${state.stepIndex >= totalSteps ? 'disabled' : ''} class="p-1.5 rounded-md bg-white hover:bg-[#FFE14D] text-zinc-950 border-2 border-zinc-950 disabled:opacity-35 disabled:cursor-not-allowed" title="Langkah Berikutnya">
             <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
           </button>
-          <button data-player-action="reset" class="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300" title="Kembali ke Awal (t = 0)">
+          <button data-player-action="reset" class="p-1.5 rounded-md bg-white hover:bg-[#FECDD3] text-zinc-950 border-2 border-zinc-950" title="Kembali ke Awal (t = 0)">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           </button>
         </div>
 
         <!-- Scrubber -->
         <div class="flex items-center space-x-2 flex-1 min-w-[140px] max-w-xs px-1">
-          <input data-player-action="scrub" type="range" min="0" max="${totalSteps}" value="${state.stepIndex}" class="w-full accent-blue-500 cursor-pointer" aria-label="Slider langkah simulasi">
-          <span class="text-[11px] font-mono text-zinc-400 shrink-0 tabular-nums">${state.stepIndex}/${totalSteps}</span>
+          <input data-player-action="scrub" type="range" min="0" max="${totalSteps}" value="${state.stepIndex}" class="w-full accent-zinc-950 cursor-pointer" aria-label="Slider langkah simulasi">
+          <span class="text-[11px] font-mono font-bold text-zinc-950 shrink-0 tabular-nums">${state.stepIndex}/${totalSteps}</span>
         </div>
 
-        <!-- Speed, Jump & Detail Toggle -->
+        <!-- Speed & Detail Toggle -->
         <div class="flex items-center space-x-1.5">
-          <div class="flex items-center bg-zinc-950 rounded-md p-0.5 border border-zinc-800 text-[10px] font-mono">
+          <div class="flex items-center bg-white rounded-md p-0.5 border-2 border-zinc-950 text-[10px] font-mono font-bold">
             ${[0.5, 1, 2, 4].map(sp => `
-              <button data-player-speed="${sp}" class="px-1.5 py-0.5 rounded ${state.speed === sp ? 'bg-blue-600 text-white font-bold' : 'text-zinc-400 hover:text-white'}">${sp}x</button>
+              <button data-player-speed="${sp}" class="px-1.5 py-0.5 rounded ${state.speed === sp ? 'bg-[#FFE14D] text-zinc-950 border border-zinc-950' : 'text-zinc-700 hover:text-zinc-950'}">${sp}x</button>
             `).join('')}
           </div>
-          <button data-player-action="toggle-details" type="button" class="px-2 py-1 rounded-md border text-[10px] font-medium transition-colors ${
+          <button data-player-action="toggle-details" type="button" class="px-2.5 py-1 rounded-md border-2 border-zinc-950 text-[10px] font-extrabold transition-colors ${
             state.showDetails
-              ? 'bg-zinc-800 border-zinc-700 text-white'
-              : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-white'
+              ? 'bg-[#60A5FA] text-zinc-950'
+              : 'bg-white text-zinc-950 hover:bg-[#FFE14D]'
           }">
             ${state.showDetails ? 'Tutup Detail Queue' : 'Detail CPU & Queue'}
           </button>
@@ -255,76 +255,76 @@ export const TimelinePlayerComponent = {
         <!-- 4-State Process Lifecycle (Expanded saat stepping atau dibuka pengguna) -->
         <div class="space-y-2.5 pt-1">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-            <div class="md:col-span-4 p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+            <div class="md:col-span-4 p-3 rounded-lg bg-[#FAF7F0] border-2 border-zinc-950 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold">
                 <span>Running (CPU)</span>
-                <i data-lucide="cpu" class="w-3.5 h-3.5 text-zinc-400"></i>
+                <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
               </div>
               ${snap.activePid ? `
-                <div class="flex items-center justify-between p-2 rounded-md border" style="background-color: ${activeColor}18; border-color: ${activeColor}55;">
+                <div class="flex items-center justify-between p-2 rounded-md border-2 border-zinc-950 bg-white">
                   <div class="flex items-center space-x-2">
-                    <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: ${activeColor}"></span>
-                    <span class="font-mono font-bold text-xs text-white">${escapeHtml(snap.activePid)}</span>
+                    <span class="w-2.5 h-2.5 rounded-full border border-zinc-950" style="background-color: ${activeColor}"></span>
+                    <span class="font-mono font-extrabold text-xs text-zinc-950">${escapeHtml(snap.activePid)}</span>
                   </div>
-                  <div class="text-right font-mono text-[10px] text-zinc-300 tabular-nums">
+                  <div class="text-right font-mono text-[10px] font-bold text-zinc-800 tabular-nums">
                     ${snap.activeDuration}u • sisa ${snap.activeRemainingBefore}→${snap.activeRemainingAfter}
                   </div>
                 </div>
               ` : `
-                <div class="p-2 rounded-md bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-400 text-center">
+                <div class="p-2 rounded-md bg-white border-2 border-zinc-950 text-xs font-mono font-bold text-zinc-800 text-center">
                   ${snap.status === 'completed' ? 'Semua Proses Selesai' : (snap.status === 'idle' ? 'CPU IDLE' : 'Menunggu Dispatch')}
                 </div>
               `}
             </div>
 
-            <div class="md:col-span-8 p-3 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+            <div class="md:col-span-8 p-3 rounded-lg bg-[#FAF7F0] border-2 border-zinc-950 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold">
                 <span>Ready Queue (t = ${snap.time})</span>
-                <span class="font-mono text-zinc-300">${snap.readyQueue.length} Antre</span>
+                <span class="font-mono text-zinc-950">${snap.readyQueue.length} Antre</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 min-h-[34px]">
                 ${snap.readyQueue.length > 0 ? snap.readyQueue.map((q, qIdx) => {
                   const qColor = GanttChartComponent.getColor(q.pid);
                   return `
-                    <div class="inline-flex items-center space-x-1.5 px-2 py-1 rounded-md bg-zinc-950 border border-zinc-800 text-[11px] font-mono">
-                      <span class="text-[9px] text-zinc-500">#${qIdx + 1}</span>
-                      <span class="w-2 h-2 rounded-full" style="background-color: ${qColor}"></span>
-                      <strong class="text-white">${escapeHtml(q.pid)}</strong>
-                      <span class="text-zinc-400">(${q.remainingTime}u)</span>
+                    <div class="inline-flex items-center space-x-1.5 px-2 py-1 rounded-md bg-white border-2 border-zinc-950 text-[11px] font-mono">
+                      <span class="text-[9px] text-zinc-600 font-bold">#${qIdx + 1}</span>
+                      <span class="w-2 h-2 rounded-full border border-zinc-950" style="background-color: ${qColor}"></span>
+                      <strong class="text-zinc-950">${escapeHtml(q.pid)}</strong>
+                      <span class="text-zinc-700 font-semibold">(${q.remainingTime}u)</span>
                     </div>
                   `;
                 }).join('') : `
-                  <span class="text-xs text-zinc-500 italic">Kosong pada titik waktu ini</span>
+                  <span class="text-xs text-zinc-600 font-medium italic">Kosong pada titik waktu ini</span>
                 `}
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
-            <div class="p-2.5 rounded-lg bg-zinc-900/70 border border-zinc-800 flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mr-1">Belum Tiba:</span>
+            <div class="p-2.5 rounded-lg bg-white border-2 border-zinc-950 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold mr-1">Belum Tiba:</span>
               ${(snap.upcomingProcesses || []).length > 0 ? snap.upcomingProcesses.map(u => `
-                <span class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 font-mono text-zinc-300 tabular-nums">
-                  ${escapeHtml(u.pid)} <span class="text-zinc-500">@${u.arrivalTime}</span>
+                <span class="px-1.5 py-0.5 rounded bg-[#F3EFE4] border border-zinc-950 font-mono font-bold text-zinc-950 tabular-nums">
+                  ${escapeHtml(u.pid)} @${u.arrivalTime}
                 </span>
-              `).join('') : '<span class="text-zinc-500 italic">Semua tiba</span>'}
+              `).join('') : '<span class="text-zinc-600 font-medium italic">Semua tiba</span>'}
             </div>
-            <div class="p-2.5 rounded-lg bg-zinc-900/70 border border-zinc-800 flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold mr-1">Selesai (${snap.completedPids.length}/${allPids.length}):</span>
+            <div class="p-2.5 rounded-lg bg-white border-2 border-zinc-950 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] uppercase tracking-wider text-zinc-950 font-extrabold mr-1">Selesai (${snap.completedPids.length}/${allPids.length}):</span>
               ${snap.completedPids.length > 0 ? snap.completedPids.map(pid => `
-                <span class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 font-mono text-emerald-400">
+                <span class="px-1.5 py-0.5 rounded bg-[#DCFCE7] border border-zinc-950 font-mono font-bold text-zinc-950">
                   ✔ ${escapeHtml(pid)}
                 </span>
-              `).join('') : '<span class="text-zinc-500 italic">Belum ada</span>'}
+              `).join('') : '<span class="text-zinc-600 font-medium italic">Belum ada</span>'}
             </div>
           </div>
 
-          <div class="p-3 rounded-lg bg-zinc-900/80 border border-zinc-800 text-xs space-y-1">
+          <div class="p-3 rounded-lg bg-[#FEF9C3] border-2 border-zinc-950 text-xs space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-white">${escapeHtml(snap.title)}</span>
-              <span class="text-[10px] font-mono text-zinc-500">Klik blok Gantt / tekan ← → Space</span>
+              <span class="font-extrabold text-zinc-950">${escapeHtml(snap.title)}</span>
+              <span class="text-[10px] font-mono font-bold text-zinc-700">Klik blok Gantt / tekan ← → Space</span>
             </div>
-            <p class="text-zinc-300 leading-relaxed text-[11px]">${escapeHtml(snap.description)}</p>
+            <p class="text-zinc-900 font-medium leading-relaxed text-[11px]">${escapeHtml(snap.description)}</p>
           </div>
         </div>
       ` : ''}
