@@ -6,14 +6,17 @@
 
 import { runPreemptiveScheduler } from './preemptive-engine.js';
 
-export function runPriorityPreemptive(processes) {
-  return runPreemptiveScheduler(processes, {
+export function runPriorityPreemptive(processes, options = {}) {
+  const priorityOrder = options.priorityOrder === 'desc' ? 'desc' : 'asc';
+  const result = runPreemptiveScheduler(processes, {
     algorithm: 'priority-preemptive',
-    algorithmName: 'Priority Scheduling Preemptive',
-    getScore: (proc) => proc.priority,
+    algorithmName: priorityOrder === 'desc' ? 'Priority Scheduling Preemptive (Besar=Tinggi)' : 'Priority Scheduling Preemptive',
+    getScore: (proc) => (priorityOrder === 'desc' ? -proc.priority : proc.priority),
     formatCandidate: (proc) => `${proc.pid}(Priority=${proc.priority}, Sisa=${proc.remainingTime})`,
-    criterionLabel: 'Prioritas tertinggi (angka terkecil)'
+    criterionLabel: priorityOrder === 'desc' ? 'Prioritas tertinggi (angka terbesar)' : 'Prioritas tertinggi (angka terkecil)'
   });
+  result.priorityOrder = priorityOrder;
+  return result;
 }
 
 export default runPriorityPreemptive;

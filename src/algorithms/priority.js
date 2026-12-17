@@ -10,7 +10,8 @@
 
 import { MetricCalculations as calc } from '../utils/calculations.js';
 
-export function runPriority(processes) {
+export function runPriority(processes, options = {}) {
+  const priorityOrder = options.priorityOrder === 'desc' ? 'desc' : 'asc';
 
   // 1. Kloning proses, catat urutan input awal (originalIndex), dan inisialisasi status selesai
   const procs = processes.map((p, idx) => ({
@@ -72,7 +73,7 @@ export function runPriority(processes) {
     // 3. Tie-Breaker 2: Urutan input awal (originalIndex)
     readyQueue.sort((a, b) => {
       if (a.priority !== b.priority) {
-        return a.priority - b.priority;
+        return priorityOrder === 'desc' ? b.priority - a.priority : a.priority - b.priority;
       }
       if (a.arrivalTime !== b.arrivalTime) {
         return a.arrivalTime - b.arrivalTime;
@@ -152,7 +153,8 @@ export function runPriority(processes) {
 
   return {
     algorithm: 'priority',
-    algorithmName: 'Priority Scheduling Non-Preemptive',
+    algorithmName: priorityOrder === 'desc' ? 'Priority Scheduling Non-Preemptive (Besar=Tinggi)' : 'Priority Scheduling Non-Preemptive',
+    priorityOrder,
     ganttChart,
     processResults,
     averageWaitingTime,

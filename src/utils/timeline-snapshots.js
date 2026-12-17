@@ -41,7 +41,7 @@ export function buildTimelineSnapshots(processes = [], result = null) {
       } else if (algo === 'priority' || algo === 'priority-preemptive') {
         const pa = a.priority ?? 1;
         const pb = b.priority ?? 1;
-        if (pa !== pb) return pa - pb;
+        if (pa !== pb) return result.priorityOrder === 'desc' ? pb - pa : pa - pb;
       } else if (algo === 'hrn') {
         const rra = ((atTime - a.arrivalTime) + a.burstTime) / a.burstTime;
         const rrb = ((atTime - b.arrivalTime) + b.burstTime) / b.burstTime;

@@ -25,14 +25,19 @@ export const ComparisonChartComponent = {
    * @param {Array} processes - Dataset proses
    * @param {number} timeQuantum - Nilai Time Quantum
    */
-  runAllBenchmarks(processes, timeQuantum = 2) {
+  runAllBenchmarks(processes, timeQuantum = 2, options = {}) {
+    const priorityOrder = options.priorityOrder === 'desc' ? 'desc' : 'asc';
     return ALGORITHMS_META.map(meta => ({
       key: meta.key,
       name: meta.requiresQuantum ? `Round Robin (q=${timeQuantum})` : meta.name,
       shortName: meta.shortName,
       type: meta.type,
-      special: meta.requiresQuantum ? `Time Quantum = ${timeQuantum}` : meta.special,
-      result: meta.run(processes, timeQuantum)
+      special: meta.requiresQuantum
+        ? `Time Quantum = ${timeQuantum}`
+        : meta.requiresPriority
+          ? (priorityOrder === 'desc' ? 'Prioritas (Besar=Tinggi)' : 'Prioritas (Kecil=Tinggi)')
+          : meta.special,
+      result: meta.run(processes, timeQuantum, { priorityOrder })
     }));
   },
 
@@ -93,9 +98,10 @@ export const ComparisonChartComponent = {
     }
 
     const tq = Math.max(1, parseInt(rawTQ, 10) || 2);
+    const priorityOrder = state.priorityOrder === 'desc' ? 'desc' : 'asc';
 
-    // Jalankan seluruh 5 algoritma
-    const benchmarkResults = this.runAllBenchmarks(processes, tq);
+    // Jalankan seluruh 7 algoritma
+    const benchmarkResults = this.runAllBenchmarks(processes, tq, { priorityOrder });
 
     // Cari nilai terbaik (terkecil) untuk masing-masing metrik
     const minWT = Math.min(...benchmarkResults.map(b => b.result.averageWaitingTime));
@@ -147,18 +153,28 @@ export const ComparisonChartComponent = {
           </div>
         </div>
 
-        <!-- Parameter Time Quantum Control untuk Round Robin -->
-        <div class="flex items-center space-x-2 shrink-0 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-          <label for="compare-input-tq" class="text-xs font-semibold text-blue-300">Time Quantum (RR):</label>
-          <input 
-            type="number" 
-            id="compare-input-tq" 
-            min="1" 
-            step="1" 
-            value="${tq}" 
-            class="w-16 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
-          >
-          <button id="btn-update-tq" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-medium">Update</button>
+        <!-- Parameter Controls: Time Quantum (RR) & Skala Prioritas -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+            <label for="compare-input-tq" class="text-xs font-semibold text-blue-300">Quantum (RR):</label>
+            <input 
+              type="number" 
+              id="compare-input-tq" 
+              min="1" 
+              step="1" 
+              value="${tq}" 
+              class="w-14 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-blue-500"
+            >
+            <button id="btn-update-tq" class="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-medium">Update</button>
+          </div>
+
+          <div class="flex items-center space-x-2 bg-slate-800/80 p-2 rounded-xl border border-slate-700">
+            <label for="compare-priority-order" class="text-xs font-semibold text-amber-300">Prioritas:</label>
+            <select id="compare-priority-order" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs text-amber-200 focus:outline-none focus:border-amber-400">
+              <option value="asc" ${priorityOrder === 'asc' ? 'selected' : ''}>Kecil = Tinggi</option>
+              <option value="desc" ${priorityOrder === 'desc' ? 'selected' : ''}>Besar = Tinggi</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -546,6 +562,15 @@ export const ComparisonChartComponent = {
           state.timeQuantum = val;
           self.render(container, state, callbacks);
         }
+      });
+    }
+
+    // Update Skala Prioritas
+    const prioOrderSelect = container.querySelector('#compare-priority-order');
+    if (prioOrderSelect) {
+      prioOrderSelect.addEventListener('change', (e) => {
+        state.priorityOrder = e.target.value === 'desc' ? 'desc' : 'asc';
+        self.render(container, state, callbacks);
       });
     }
 

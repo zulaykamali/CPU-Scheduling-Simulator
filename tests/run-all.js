@@ -307,4 +307,22 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   console.log('✔ Test 13: Visual Export SVG Generator LULUS 100%');
 }
 
+// 14. Konvensi Skala Prioritas (Angka Kecil vs Angka Besar = Tinggi)
+{
+  const prioData = [
+    { pid: 'P1', arrivalTime: 0, burstTime: 4, priority: 1 },
+    { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 5 },
+    { pid: 'P3', arrivalTime: 1, burstTime: 2, priority: 3 }
+  ];
+  const npDesc = runPriority(prioData, { priorityOrder: 'desc' });
+  assert.deepStrictEqual(npDesc.ganttChart.map(g => g.pid), ['P1', 'P2', 'P3']);
+
+  const pDesc = runPriorityPreemptive(prioData, { priorityOrder: 'desc' });
+  assert.deepStrictEqual(
+    pDesc.ganttChart.map(g => `${g.pid}(${g.start}-${g.end})`),
+    ['P1(0-1)', 'P2(1-4)', 'P3(4-6)', 'P1(6-9)']
+  );
+  console.log('✔ Test 14: Konvensi Skala Prioritas (asc vs desc) LULUS 100%');
+}
+
 console.log('\nSEMUA REGRESSION TESTS BERHASIL LULUS 100%!');

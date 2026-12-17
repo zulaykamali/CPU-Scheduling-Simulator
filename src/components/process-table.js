@@ -80,6 +80,20 @@ export const ProcessTableComponent = {
         </div>
       </div>
 
+      <!-- Field Kondisional: Skala Prioritas (Hanya untuk Priority NP & P) -->
+      <div id="priority-scale-wrapper" class="${isPriority ? 'block' : 'hidden'} p-3 rounded-xl bg-amber-950/25 border border-amber-700/40 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-amber-300 flex items-center space-x-1.5">
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Konvensi Skala Prioritas</span>
+          </span>
+          <select id="select-priority-order" aria-label="Konvensi Skala Prioritas" class="bg-slate-900 border border-amber-700/50 rounded-lg px-2.5 py-1 text-[11px] text-amber-200 focus:outline-none focus:border-amber-400">
+            <option value="asc" ${(state.priorityOrder || 'asc') === 'asc' ? 'selected' : ''}>Angka Kecil = Tinggi (1 &gt; 3)</option>
+            <option value="desc" ${state.priorityOrder === 'desc' ? 'selected' : ''}>Angka Besar = Tinggi (3 &gt; 1)</option>
+          </select>
+        </div>
+      </div>
+
       <!-- Tabel Input Proses -->
       <div class="space-y-2">
         <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/50">
@@ -271,6 +285,15 @@ export const ProcessTableComponent = {
     if (tqInput) {
       tqInput.addEventListener('input', (e) => {
         state.timeQuantum = parseInt(e.target.value, 10) || 0;
+        markStale();
+      });
+    }
+
+    // 1b. Konvensi Skala Prioritas
+    const prioOrderSelect = container.querySelector('#select-priority-order');
+    if (prioOrderSelect) {
+      prioOrderSelect.addEventListener('change', (e) => {
+        state.priorityOrder = e.target.value === 'desc' ? 'desc' : 'asc';
         markStale();
       });
     }
@@ -525,7 +548,9 @@ export const ProcessTableComponent = {
     }
 
     try {
-      const result = runAlgorithmByKey(state.selectedAlgorithm, state.processes, state.timeQuantum);
+      const result = runAlgorithmByKey(state.selectedAlgorithm, state.processes, state.timeQuantum, {
+        priorityOrder: state.priorityOrder || 'asc'
+      });
       const messages = [
         `Simulasi ${result.algorithmName} berhasil dihitung (${result.processResults.length} proses).`,
         `Rata-rata: WT = ${result.averageWaitingTime}u | TAT = ${result.averageTurnaroundTime}u | RT = ${result.averageResponseTime}u`,

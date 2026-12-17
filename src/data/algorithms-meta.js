@@ -50,7 +50,7 @@ export const ALGORITHMS_META = [
     special: 'Prioritas Statis',
     requiresPriority: true,
     requiresQuantum: false,
-    run: (processes) => runPriority(processes)
+    run: (processes, _tq, options) => runPriority(processes, options)
   },
   {
     key: 'priority-preemptive',
@@ -60,7 +60,7 @@ export const ALGORITHMS_META = [
     special: 'Preempt Saat Prioritas Lebih Tinggi',
     requiresPriority: true,
     requiresQuantum: false,
-    run: (processes) => runPriorityPreemptive(processes)
+    run: (processes, _tq, options) => runPriorityPreemptive(processes, options)
   },
   {
     key: 'round-robin',
@@ -88,10 +88,10 @@ export function getAlgorithmMeta(key) {
   return ALGORITHMS_META.find(a => a.key === key) || ALGORITHMS_META[0];
 }
 
-export function runAlgorithmByKey(key, processes, timeQuantum = 2) {
+export function runAlgorithmByKey(key, processes, timeQuantum = 2, options = {}) {
   const meta = ALGORITHMS_META.find(a => a.key === key);
   if (!meta) throw new Error(`Algoritma tidak dikenal: ${key}`);
-  return meta.run(processes, timeQuantum);
+  return meta.run(processes, timeQuantum, options);
 }
 
 export default ALGORITHMS_META;

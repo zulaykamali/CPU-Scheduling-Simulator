@@ -16,8 +16,9 @@ import { LearningHubComponent } from './components/learning-hub.js';
 // Application State
 export const AppState = {
   currentView: 'dashboard',          // 'dashboard' | 'simulation' | 'comparison' | 'learning'
-  selectedAlgorithm: 'fcfs',         // 'fcfs' | 'sjf' | 'priority' | 'round-robin' | 'hrn'
+  selectedAlgorithm: 'fcfs',         // 'fcfs' | 'sjf' | 'srtf' | 'priority' | 'priority-preemptive' | 'round-robin' | 'hrn'
   timeQuantum: 2,
+  priorityOrder: 'asc',              // 'asc' (angka kecil = tinggi) | 'desc' (angka besar = tinggi)
   processes: [
     { pid: 'P1', arrivalTime: 0, burstTime: 5, priority: 2 },
     { pid: 'P2', arrivalTime: 1, burstTime: 3, priority: 1 },
