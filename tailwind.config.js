@@ -8,10 +8,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        'navy-bg': '#0F172A',
-        'navy-surface': '#1E293B',
-        'navy-hover': '#334155',
-        'navy-border': '#334155',
+        'navy-bg': '#070B14',
+        'navy-surface': '#0F172A',
+        'navy-hover': '#1E293B',
+        'navy-border': '#1E293B',
         'brand-blue': '#2563EB',
         'brand-blue-hover': '#1D4ED8',
         'brand-slate': '#64748B',
@@ -19,7 +19,8 @@ export default {
         'text-secondary': '#94A3B8'
       },
       fontFamily: {
-        sans: ['Poppins', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'sans-serif'],
+        display: ['Space Grotesk', 'Plus Jakarta Sans', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace']
       }
     }

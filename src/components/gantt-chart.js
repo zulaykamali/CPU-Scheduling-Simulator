@@ -39,7 +39,7 @@ export const GanttChartComponent = {
       <div class="overflow-x-auto pb-3 pt-1">
         <div style="width: ${minTrackWidth}px; min-width: 100%;">
           <!-- Blok-blok Gantt Chart -->
-          <div class="flex items-stretch h-14 w-full rounded-xl overflow-hidden border border-slate-700/80 bg-slate-900 shadow-inner">
+          <div class="flex items-stretch h-14 w-full rounded-xl overflow-hidden border border-slate-700/80 bg-slate-950/90 shadow-inner ring-1 ring-white/5">
             ${items.map((item, idx) => {
               const color = this.getColor(item.pid);
               const isHighlighted = idx === activeIndex;
@@ -52,7 +52,7 @@ export const GanttChartComponent = {
                   <div 
                     ${clickAttr}
                     class="relative flex flex-col items-center justify-center border-r border-slate-700/60 transition-all group select-none ${ringCls} ${clickCls}"
-                    style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: repeating-linear-gradient(45deg, rgba(51, 65, 85, 0.4), rgba(51, 65, 85, 0.4) 8px, rgba(30, 41, 59, 0.7) 8px, rgba(30, 41, 59, 0.7) 16px);"
+                    style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: repeating-linear-gradient(45deg, rgba(51, 65, 85, 0.35), rgba(51, 65, 85, 0.35) 7px, rgba(15, 23, 42, 0.8) 7px, rgba(15, 23, 42, 0.8) 14px);"
                     title="CPU IDLE (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                   >
                     <span class="text-[11px] font-mono font-bold text-slate-400 tracking-wider">IDLE</span>
@@ -64,25 +64,33 @@ export const GanttChartComponent = {
               return `
                 <div 
                   ${clickAttr}
-                  class="relative flex flex-col items-center justify-center border-r border-slate-900/60 transition-all hover:brightness-110 group select-none text-white shadow-sm ${ringCls} ${clickCls}"
-                  style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: linear-gradient(180deg, ${color}DD 0%, ${color} 100%);"
+                  class="relative flex flex-col items-center justify-center border-r border-slate-950/60 transition-all hover:brightness-110 group select-none text-white shadow-sm ${ringCls} ${clickCls}"
+                  style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px; background: linear-gradient(180deg, ${color}EE 0%, ${color}CC 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);"
                   title="Proses ${escapeHtml(item.pid)} (${item.start} - ${item.end}, durasi: ${item.duration})${isClickable ? ' • Klik untuk lompat ke langkah ini' : ''}"
                 >
                   <span class="text-xs font-bold font-mono tracking-wide drop-shadow-sm">${escapeHtml(item.pid)}</span>
-                  <span class="text-[10px] opacity-85 font-mono drop-shadow-sm">${item.duration}u</span>
+                  <span class="text-[10px] opacity-90 font-mono drop-shadow-sm">${item.duration}u</span>
                 </div>
               `;
             }).join('')}
           </div>
 
           <!-- Titik Waktu di Bawah Blok Gantt (Time Markers) -->
-          <div class="flex w-full pt-1.5 font-mono text-[11px] text-slate-400">
+          <div class="flex w-full pt-1 font-mono text-[11px] text-slate-400">
             ${items.map((item, idx) => {
               const isLast = idx === items.length - 1;
               return `
-                <div class="flex justify-between" style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px;">
-                  <span class="text-left -ml-1 text-slate-400 font-semibold tabular-nums">${item.start}</span>
-                  ${isLast ? `<span class="text-right -mr-1 text-emerald-400 font-bold tabular-nums">${item.end}</span>` : ''}
+                <div class="flex justify-between items-start relative" style="width: ${item.widthPx}px; flex: 1 0 ${item.widthPx}px;">
+                  <div class="flex flex-col items-start">
+                    <span class="w-px h-1.5 bg-slate-600/80 mb-0.5"></span>
+                    <span class="text-left -ml-1 text-slate-400 font-semibold tabular-nums">${item.start}</span>
+                  </div>
+                  ${isLast ? `
+                    <div class="flex flex-col items-end">
+                      <span class="w-px h-1.5 bg-emerald-400/90 mb-0.5"></span>
+                      <span class="text-right -mr-1 text-emerald-400 font-bold tabular-nums">${item.end}</span>
+                    </div>
+                  ` : ''}
                 </div>
               `;
             }).join('')}
