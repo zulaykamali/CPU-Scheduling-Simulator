@@ -8,6 +8,7 @@ import Chart from 'chart.js/auto';
 import { ALGORITHMS_META, runAlgorithmByKey } from '../data/algorithms-meta.js';
 import { InputValidation } from '../utils/validation.js';
 import { VisualExport } from '../utils/export-visual.js';
+import { CSVUtils } from '../utils/csv.js';
 import { GanttChartComponent } from './gantt-chart.js';
 import { refreshIcons } from '../utils/helpers.js';
 
@@ -153,6 +154,10 @@ export const ComparisonChartComponent = {
 
         <!-- Tombol Aksi Cepat -->
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-compare-export-csv" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Unduh tabel perbandingan dan analisis quantum ke CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Ekspor CSV</span>
+          </button>
           <button id="btn-compare-print" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all" title="Cetak atau Simpan Benchmark sebagai PDF">
             <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i>
             <span>Cetak / PDF</span>
@@ -484,7 +489,7 @@ export const ComparisonChartComponent = {
     `;
 
     // Pasang Event Listeners pada Halaman Komparasi
-    this.attachEventListeners(el, state, callbacks);
+    this.attachEventListeners(el, state, callbacks, { benchmarkResults, processes, quantumRows });
 
     // Inisialisasi Grafik Chart.js
     this.renderCharts(benchmarkResults, quantumRows);
@@ -685,7 +690,7 @@ export const ComparisonChartComponent = {
   /**
    * Setup event listeners interaktif pada halaman komparasi
    */
-  attachEventListeners(container, state, callbacks = {}) {
+  attachEventListeners(container, state, callbacks = {}, exportContext = null) {
     const self = this;
 
     // Tombol Edit Data: Pindah ke Workspace Simulasi
@@ -725,6 +730,19 @@ export const ComparisonChartComponent = {
       prioOrderSelect.addEventListener('change', (e) => {
         state.priorityOrder = e.target.value === 'desc' ? 'desc' : 'asc';
         self.render(container, state, callbacks);
+      });
+    }
+
+    // Ekspor Benchmark CSV
+    const btnCompareCsv = container.querySelector('#btn-compare-export-csv');
+    if (btnCompareCsv && exportContext) {
+      btnCompareCsv.addEventListener('click', () => {
+        const csvStr = CSVUtils.benchmarkToCSV(
+          exportContext.benchmarkResults,
+          exportContext.processes,
+          exportContext.quantumRows
+        );
+        CSVUtils.downloadCSV('benchmark-cpu-scheduling.csv', csvStr);
       });
     }
 

@@ -258,6 +258,11 @@ console.log('=== REGRESSION TEST SUITE (ES MODULES / VITE) ===\n');
   assert(aiPromptNoPrio.includes('pid,arrival,burst'));
   assert(!aiPromptNoPrio.includes('pid,arrival,burst,priority'));
 
+  const bench = ComparisonChartComponent.runAllBenchmarks(ComparisonChartComponent.defaultBenchmarkData, 2);
+  const benchCsv = CSVUtils.benchmarkToCSV(bench, ComparisonChartComponent.defaultBenchmarkData, [{ quantum: 1, awt: 5, atat: 9, art: 1, contextSwitches: 8 }]);
+  assert(benchCsv.includes('Algoritma,Tipe,Prinsip,Avg WT'));
+  assert(benchCsv.includes('Round Robin Quantum,Avg WT'));
+
   const rrProcs = [
     { pid: 'P1', arrivalTime: 0, burstTime: 5 },
     { pid: 'P2', arrivalTime: 1, burstTime: 3 },

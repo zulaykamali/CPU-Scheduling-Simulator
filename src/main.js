@@ -6,6 +6,8 @@
 
 import { refreshIcons } from './utils/helpers.js';
 import { getAlgorithmMeta } from './data/algorithms-meta.js';
+import { LearningMaterials } from './data/learning-materials.js';
+import { LearningProgress } from './utils/learning-progress.js';
 import { WorkspaceStorage } from './utils/workspace-storage.js';
 import { ProcessTableComponent } from './components/process-table.js';
 import { GanttChartComponent } from './components/gantt-chart.js';
@@ -89,7 +91,12 @@ export function switchView(viewId) {
     if (learnPlayer) TimelinePlayerComponent.stopPlayback(learnPlayer);
   }
 
-  // 4. Perbarui form input proses saat view simulation aktif
+  // 4. Perbarui dashboard activity strip saat view dashboard aktif
+  if (viewId === 'dashboard') {
+    renderDashboardActivity();
+  }
+
+  // 5. Perbarui form input proses saat view simulation aktif
   if (viewId === 'simulation') {
     ProcessTableComponent.render('process-input-container', AppState);
   }
@@ -278,7 +285,7 @@ function setupEventDelegation() {
       return;
     }
 
-    // 8. Tombol "Pelajari Materi Lengkap" dari kartu panduan cepat algoritma di Simulation Workspace
+  // 8. Tombol "Pelajari Materi Lengkap" dari kartu panduan cepat algoritma di Simulation Workspace
     const learnModBtn = e.target.closest('[data-learn-module]');
     if (learnModBtn) {
       e.preventDefault();
@@ -291,6 +298,47 @@ function setupEventDelegation() {
       return;
     }
   });
+}
+
+/**
+ * Merender ringkasan aktivitas belajar & workspace aktif di Dashboard
+ */
+export function renderDashboardActivity() {
+  const el = document.getElementById('dashboard-activity-strip');
+  if (!el) return;
+
+  const totalModules = LearningMaterials.getAllModules().length;
+  const stats = LearningProgress.getOverallStats(totalModules);
+  const progress = LearningProgress.getProgress();
+  const lastMod = progress.lastVisitedModule
+    ? LearningMaterials.getModuleById(progress.lastVisitedModule)
+    : LearningMaterials.getModuleById('fcfs');
+  const activeAlgoMeta = getAlgorithmMeta(AppState.selectedAlgorithm);
+
+  el.innerHTML = `
+    <div class="dashboard-card p-4 flex items-center justify-between gap-4 border-l-4 border-l-blue-500">
+      <div class="space-y-1 min-w-0">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Workspace Tersimpan</span>
+        <p class="text-xs font-bold text-white truncate">${activeAlgoMeta.name} • ${AppState.processes.length} Proses</p>
+        <p class="text-[11px] text-slate-400 truncate">Klik untuk melanjutkan simulasi dengan dataset terakhir Anda</p>
+      </div>
+      <button class="nav-switch-to-sim px-3 py-2 rounded-lg bg-blue-600/15 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-xs font-semibold shrink-0 transition-all">
+        Lanjutkan
+      </button>
+    </div>
+
+    <div class="dashboard-card p-4 flex items-center justify-between gap-4 border-l-4 border-l-emerald-500">
+      <div class="space-y-1 min-w-0">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Progres Belajar Anda</span>
+        <p class="text-xs font-bold text-white truncate">${stats.completedCount}/${stats.totalModules} Modul (${stats.percentage}%) • Skor Kuis Terbaik: ${stats.bestQuizScore}%</p>
+        <p class="text-[11px] text-slate-400 truncate">Terakhir dibuka: Modul ${lastMod?.code || 'C'} (${lastMod?.title || 'FCFS'})</p>
+      </div>
+      <button data-learn-module="${lastMod?.id || 'fcfs'}" class="px-3 py-2 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-semibold shrink-0 transition-all">
+        Buka Modul
+      </button>
+    </div>
+  `;
+  refreshIcons();
 }
 
 /**
@@ -351,6 +399,7 @@ export function initApp() {
   }
 
   selectAlgorithm(AppState.selectedAlgorithm);
+  renderDashboardActivity();
   ProcessTableComponent.render('process-input-container', AppState);
   GanttChartComponent.renderPlaceholder('gantt-chart-container');
   ResultTableComponent.renderPlaceholder('results-table-container');

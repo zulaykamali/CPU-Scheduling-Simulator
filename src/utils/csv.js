@@ -60,6 +60,37 @@ export const CSVUtils = {
   },
 
   /**
+   * Mengonversi hasil benchmark 7 algoritma & sensitivitas quantum menjadi string CSV
+   */
+  benchmarkToCSV(benchmarkResults = [], processes = [], quantumRows = []) {
+    const lines = ['Algoritma,Tipe,Prinsip,Avg WT,Avg TAT,Avg RT,CPU Util (%),Throughput,Context Switches,Total Durasi'];
+    benchmarkResults.forEach(b => {
+      const m = b.result.systemMetrics || {};
+      lines.push(
+        `"${b.name}","${b.type}","${b.special}",${b.result.averageWaitingTime},${b.result.averageTurnaroundTime},${b.result.averageResponseTime},${m.cpuUtilization ?? ''},${m.throughput ?? ''},${m.contextSwitches ?? 0},${b.result.totalExecutionTime}`
+      );
+    });
+
+    if (processes.length > 0) {
+      lines.push('');
+      lines.push('Dataset Proses,Arrival,Burst,Priority');
+      processes.forEach(p => {
+        lines.push(`${p.pid},${p.arrivalTime},${p.burstTime},${p.priority ?? 1}`);
+      });
+    }
+
+    if (quantumRows.length > 0) {
+      lines.push('');
+      lines.push('Round Robin Quantum,Avg WT,Avg TAT,Avg RT,Context Switches');
+      quantumRows.forEach(r => {
+        lines.push(`q=${r.quantum},${r.awt},${r.atat},${r.art},${r.contextSwitches}`);
+      });
+    }
+
+    return lines.join('\n') + '\n';
+  },
+
+  /**
    * Mem-parse teks CSV menjadi daftar proses tervalidasi
    * @param {string} rawText
    * @param {boolean} requirePriority
