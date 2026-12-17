@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Aplikasi simulasi dan media pembelajaran interaktif 7 algoritma penjadwalan CPU berbasis web (Neubrutalism, Timeline Player tick-by-tick, Swimlane, Formula Inspector, dan Bank Kuis 30 soal) — Kelompok 3 Sistem Operasi.",
-  "homepage": "https://cpuscedule-simulator.amali.loc.cc",
+  "homepage": "https://cpuschedule.amali.loc.cc",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zulaykamali/CPU-Scheduling-Simulator.git"

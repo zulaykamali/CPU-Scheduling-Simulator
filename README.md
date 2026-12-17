@@ -2,7 +2,7 @@
 
 Aplikasi simulasi dan media pembelajaran interaktif algoritma **Penjadwalan CPU (CPU Scheduling)** berbasis web dengan desain **Neubrutalism**, animasi *tick-by-tick* sesuai teori Sistem Operasi, pelacakan *per-process swimlane*, serta bank soal terverifikasi engine.
 
-Live Demo (GitHub Pages): [cpuscedule-simulator.amali.loc.cc](https://cpuscedule.amali.loc.cc)  
+Live Demo (GitHub Pages): [cpuschedule.amali.loc.cc](https://cpuschedule.amali.loc.cc)  
 Repository: [github.com/zulaykamali/CPU-Scheduling-Simulator](https://github.com/zulaykamali/CPU-Scheduling-Simulator)
 
 ---
@@ -61,8 +61,14 @@ Repository: [github.com/zulaykamali/CPU-Scheduling-Simulator](https://github.com
 
 ```text
 CPU-Scheduling-Simulator/
+├── .github/
+│   └── workflows/
+│       └── deploy-pages.yml    # Pipeline CI/CD build, test, & deploy GitHub Pages
+├── public/
+│   └── CNAME                   # Custom domain GitHub Pages (cpuschedule.amali.loc.cc)
 ├── index.html                  # Entry point HTML (Landing, Simulator, Comparison, Learning, Footer)
-├── package.json                # Konfigurasi npm & dependencies
+├── package.json                # Konfigurasi npm, metadata repository, & dependencies
+├── README.md                   # Dokumentasi proyek & panduan lokal
 ├── tailwind.config.js          # Konfigurasi tema Tailwind
 ├── vite.config.js              # Konfigurasi bundler Vite
 ├── tests/
@@ -106,3 +112,11 @@ npm run build
 # Pratinjau hasil build produksi secara lokal
 npm run preview
 ```
+
+---
+
+## Deployment (GitHub Pages)
+
+Aplikasi dideploy otomatis ke **https://cpuschedule.amali.loc.cc** melalui GitHub Actions ([deploy-pages.yml](.github/workflows/deploy-pages.yml)):
+1. Setiap *push* ke branch `master` menjalankan `npm ci`, `npm test` (28 test), dan `npm run build`.
+2. Berkas `public/CNAME` otomatis disalin ke root `dist/CNAME`, lalu folder `./dist` dipublikasikan ke **GitHub Pages** dengan HTTPS aktif.
